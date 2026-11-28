@@ -17,6 +17,7 @@ There is no build step and no bundler. **Run `node scripts/check.mjs` before con
 - the test suite;
 - `system.json` checks: it is valid JSON, the version is `x.y.z`, and every listed esmodule/style/language file exists;
 - no CSS file in `styles/` is left out of `system.json`;
+- every type registered in `CONFIG.<Doc>.dataModels` (Actor, Item, RegionBehavior…) is listed in `system.json` > `documentTypes` (the Região "A bordo" shipped without it in 1.116.0 and could not be created; a manifest change needs a Foundry restart);
 - every `templates/…hbs` cited in the code exists;
 - no mojibake (ç, ã… turned into two garbled characters when a script writes UTF-8 as Latin-1);
 - no local HTML-escape copy: nothing in `module/` outside `helpers/html.js` calls `escapeHTML(` or defines its own `esc` (`import { escapeHtml as esc }` is fine);

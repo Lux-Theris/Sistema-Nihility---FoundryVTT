@@ -40,7 +40,7 @@ import {
 } from "../core/config.js";
 import { runAsGm, mayActFor, isDesignatedGm } from "../helpers/gm-relay.js";
 import { RELAY_REASONS, refuse, relayFailureMessage } from "../helpers/gm-relay-rules.js";
-import { tokenElevation, effectRoundsUpdate } from "../helpers/foundry-compat.js";
+import { tokenElevation, effectRoundsUpdate, regionContainsPoint } from "../helpers/foundry-compat.js";
 import { reportError } from "../helpers/report.js";
 import { escapeHtml } from "../helpers/html.js";
 import { applyCondition } from "../environment/environment.js";
@@ -125,7 +125,7 @@ export function regionAnchorSources(scene, point, elevation = 0) {
       if (behavior.type !== ANCHOR_BEHAVIOR || behavior.disabled) continue;
       let inside = false;
       try {
-        inside = Boolean(region.testPoint?.({ x: point.x, y: point.y }, elevation));
+        inside = regionContainsPoint(region, point, elevation);
       } catch (err) {
         console.warn(`${SYSTEM_ID} | Âncora: não consegui testar a Região "${region.name}".`, err);
       }
@@ -780,12 +780,35 @@ async function deleteSpaceRegions(match) {
 }
 
 /** Fecha um Portal ou Domínio (os dois lados de um Portal). */
+/**
+ * Regiões de Espaço sendo apagadas agora (uuid). Fechar uma ponta apaga a outra, e o `deleteRegion` da outra tenta
+ * apagar a primeira de volta: sem esta trava, a segunda chamada chegava depois e dava "Region … does not exist"
+ * (sessão 11, Portal vencido por tempo).
+ */
+const closingSpace = new Set();
+
+/** Apaga a Região se ela ainda existe e ninguém já está apagando. */
+async function deleteSpaceRegionOnce(region) {
+  if (!region?.uuid || closingSpace.has(region.uuid) || !region.parent?.regions?.has(region.id)) return;
+  closingSpace.add(region.uuid);
+  try {
+    await region.delete();
+  } finally {
+    closingSpace.delete(region.uuid);
+  }
+}
+
 export async function closeSpaceRegion(region) {
   const info = region?.getFlag?.(SYSTEM_ID, SPACE_FLAG);
-  if (!info) return;
-  const pair = info.pairUuid ? await fromUuid(info.pairUuid).catch(() => null) : null;
-  if (pair) await pair.delete().catch(err => console.warn(`${SYSTEM_ID} | Portal: não consegui fechar a outra ponta.`, err));
-  if (region.parent?.regions?.has(region.id)) await region.delete();
+  if (!info || closingSpace.has(region.uuid)) return;
+  closingSpace.add(region.uuid);
+  try {
+    const pair = info.pairUuid ? await fromUuid(info.pairUuid).catch(() => null) : null;
+    if (pair) await deleteSpaceRegionOnce(pair).catch(err => console.warn(`${SYSTEM_ID} | Portal: não consegui fechar a outra ponta.`, err));
+    if (region.parent?.regions?.has(region.id)) await region.delete();
+  } finally {
+    closingSpace.delete(region.uuid);
+  }
 }
 
 /** Lado do Mestre de `removeStructuresFor`/`removeZones` para Portais e Domínios de uma Skill Ativa. */
@@ -1118,7 +1141,7 @@ function onPreMoveToken(document, movement, operation) {
   if (!points.length) return undefined;
   const test = (region, point) => {
     try {
-      return Boolean(region.testPoint({ x: point.x, y: point.y }, elevation));
+      return regionContainsPoint(region, point, elevation);
     } catch (err) {
       return false;
     }
@@ -1239,7 +1262,7 @@ export function registerSpace() {
     try {
       if (info.kind === "domain") await releaseDomainEffects(region.uuid);
       const pair = info.pairUuid ? await fromUuid(info.pairUuid).catch(() => null) : null;
-      if (pair) await pair.delete();
+      if (pair) await deleteSpaceRegionOnce(pair);
     } catch (err) {
       reportError("Espaço: falha ao fechar a Região.", err, { gmOnly: true });
     }

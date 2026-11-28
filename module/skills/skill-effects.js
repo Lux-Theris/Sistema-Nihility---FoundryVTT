@@ -616,6 +616,9 @@ async function dispatchMechanic({ sourceActor, skill, skillId, mech, label, opti
       sourceActor,
       skillId,
       subSkillIndex: options.subSkillIndex ?? null,
+      // Parte de uma Combinada (sessão 11): a Zona fica presa à Skill-mãe (`subSkillIndex` nulo), mas o Mestre
+      // lê "Escurece o mapa" e o tamanho na Sub-Skill desta parte.
+      combinedPartIndex: Number.isInteger(mech.combinedPartIndex) ? mech.combinedPartIndex : null,
       label,
       rounds: mech.zoneRounds,
       untilDeactivated: mech.hasUpkeep

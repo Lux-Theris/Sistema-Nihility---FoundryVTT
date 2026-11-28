@@ -115,6 +115,29 @@ function checkStylesListed(manifest) {
   if (!orphan.length) console.log(`  ✓ ${onDisk.length} folhas, todas listadas`);
 }
 
+// Todo tipo registrado em CONFIG.<Doc>.dataModels tem de estar em system.json > documentTypes.<Doc>:
+// sem a linha, o Foundry recusa criar o documento ("is not a valid type"). A Região "A bordo"
+// (nihilityAboard, 1.116.0) ficou assim até a sessão 10 de teste.
+function checkDocumentTypes(manifest) {
+  step("Tipos de documento no system.json");
+  if (!manifest) return;
+  const files = walk(join(ROOT, "module"), f => f.endsWith(".js"));
+  const consts = new Map();
+  const uses = [];
+  for (const file of files) {
+    const text = readFileSync(file, "utf8");
+    for (const m of text.matchAll(/(?:export\s+)?const\s+([A-Z_][A-Z0-9_]*)\s*=\s*["']([\w-]+)["']/g)) consts.set(m[1], m[2]);
+    for (const m of text.matchAll(/CONFIG\.(\w+)\.dataModels(?:\[([A-Z_][A-Z0-9_]*)\]|\.(\w+))\s*=[^=]/g)) uses.push({ doc: m[1], ident: m[2], name: m[3], file: rel(file) });
+  }
+  let bad = 0;
+  for (const u of uses) {
+    const type = u.name ?? consts.get(u.ident);
+    if (!type) { fail(`não achei o valor de ${u.ident} (${u.file})`); bad++; continue; }
+    if (!manifest.documentTypes?.[u.doc]?.[type]) { fail(`${u.doc} "${type}" registrado em ${u.file} mas fora de system.json > documentTypes.${u.doc}`); bad++; }
+  }
+  if (!bad) console.log(`  ✓ ${uses.length} tipos registrados, todos no system.json`);
+}
+
 function checkTemplates() {
   step("Templates citados no código");
   const files = walk(join(ROOT, "module"), f => f.endsWith(".js"));
@@ -194,6 +217,7 @@ const started = Date.now();
 await checkSyntax();
 const manifest = checkManifest();
 checkStylesListed(manifest);
+checkDocumentTypes(manifest);
 checkTemplates();
 checkEncoding();
 checkEscapeCopies();

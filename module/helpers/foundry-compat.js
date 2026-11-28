@@ -12,6 +12,16 @@
  * daqui. Quando o Foundry mover algo de lugar de novo, é este o único arquivo a mudar.
  */
 
+/**
+ * O ponto está dentro da Região? V14 mudou `RegionDocument#testPoint(point, elevation)` para `testPoint({x, y, elevation})`
+ * (sem a elevação no ponto o teste de altura dá falso e nada fica dentro: a Região Âncora nunca ancorava, sessão 11).
+ * Passar as duas formas serve às duas versões.
+ */
+export function regionContainsPoint(region, point, elevation = 0) {
+  const elev = Number(elevation) || 0;
+  return Boolean(region?.testPoint?.({ x: point.x, y: point.y, elevation: elev }, elev));
+}
+
 /** Renderiza um template Handlebars. */
 export function renderSystemTemplate(path, data) {
   return foundry.applications.handlebars.renderTemplate(path, data);

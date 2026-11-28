@@ -41,7 +41,7 @@ export function boardingTabContext(ship) {
   // A nave acoplada sempre pode abrir o grupo (a tripulação entra por lá, mesmo sem ninguém a bordo ainda).
   const groupHosts = [ship, partner].filter(h => h && isShipLike(h) && (h === partner || (h.system.boarders ?? []).length));
   const teleporters = modulesWithFunction(ship, "teleporter").map(module => {
-    const targets = game.scenes
+    const targets = game.scenes.contents
       .flatMap(scene => scene.tokens.filter(t => t.actor && isShipLike(t.actor) && t.actor.uuid !== ship.uuid && sharedScene(ship, t.actor)?.scene === scene).map(t => t.actor))
       .filter((actor, i, all) => all.findIndex(a => a.uuid === actor.uuid) === i)
       .map(target => ({ uuid: target.uuid, name: target.name, ...teleportCheck(ship, target, { module }) }));
@@ -131,7 +131,7 @@ export async function onTeleportBoard(event, target) {
 
 /** Os alvos possíveis de um Teletransportador, com o veredito de cada um. */
 function teleportTargets(ship, module) {
-  return game.scenes
+  return game.scenes.contents
     .flatMap(scene => scene.tokens.filter(t => t.actor && isShipLike(t.actor) && t.actor.uuid !== ship.uuid && sharedScene(ship, t.actor)?.scene === scene).map(t => t.actor))
     .filter((actor, i, all) => all.findIndex(a => a.uuid === actor.uuid) === i)
     .map(target => ({ uuid: target.uuid, name: target.name, ...teleportCheck(ship, target, { module }) }));

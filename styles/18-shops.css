@@ -77,12 +77,12 @@
 .nihility-shop-app .nsh-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1 1 auto; min-height: 0; }
 .nihility-shop-app .nsh-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .nihility-shop-app .nsh-end { justify-content: flex-end; }
-.nihility-shop-app button { height: 28px; min-height: 0; line-height: normal; font-family: inherit; font-size: 12.5px; background: #262b40; color: var(--nihility-text); border: 1px solid var(--nihility-border); border-radius: 6px; padding: 0 10px; cursor: pointer; width: auto; }
-.nihility-shop-app button:hover:not([disabled]) { border-color: var(--nihility-accent); }
-.nihility-shop-app button[disabled] { opacity: 0.45; cursor: default; }
-.nihility-shop-app button.pri { background: var(--nihility-gold); color: var(--nihility-bg-dark); border-color: var(--nihility-gold); font-weight: 700; }
-.nihility-shop-app button.dng { background: transparent; color: var(--nihility-danger); border-color: var(--nihility-danger); }
-.nihility-shop-app button.lg { height: 36px; font-size: 14px; padding: 0 16px; }
+.nihility-shop-app :where(.window-content) button { height: 28px; min-height: 0; line-height: normal; font-family: inherit; font-size: 12.5px; background: #262b40; color: var(--nihility-text); border: 1px solid var(--nihility-border); border-radius: 6px; padding: 0 10px; cursor: pointer; width: auto; }
+.nihility-shop-app :where(.window-content) button:hover:not([disabled]) { border-color: var(--nihility-accent); }
+.nihility-shop-app :where(.window-content) button[disabled] { opacity: 0.45; cursor: default; }
+.nihility-shop-app :where(.window-content) button.pri { background: var(--nihility-gold); color: var(--nihility-bg-dark); border-color: var(--nihility-gold); font-weight: 700; }
+.nihility-shop-app :where(.window-content) button.dng { background: transparent; color: var(--nihility-danger); border-color: var(--nihility-danger); }
+.nihility-shop-app :where(.window-content) button.lg { height: 36px; font-size: 14px; padding: 0 16px; }
 .nihility-shop-app input[type="number"], .nihility-shop-app input[type="search"], .nihility-shop-app select { background: var(--nihility-bg-dark); color: var(--nihility-text); border: 1px solid var(--nihility-border); border-radius: 5px; height: 28px; padding: 0 6px; font-size: 13px; min-width: 0; }
 .nihility-shop-app .nsh-search { width: 200px; }
 .nihility-shop-app .nsh-chip { height: 24px; border-radius: 12px; background: transparent; color: var(--nihility-text-dim); padding: 0 10px; }
@@ -303,9 +303,9 @@
 .pad-sp-stepper { display: inline-flex; align-items: center; gap: 6px; flex: none; }
 .pad-sp-stepper button { width: 26px; height: 26px; border-radius: 50%; background: var(--nihility-bg-panel-alt); border: 1px solid var(--nihility-border); color: var(--nihility-text); cursor: pointer; padding: 0; }
 .pad-sp-stepper b { font-family: var(--nihility-font-data); min-width: 16px; text-align: center; }
-.pad-sp-cta { margin-top: auto; height: 44px; border-radius: 22px; border: none; background: var(--nihility-accent); color: var(--nihility-bg-dark); font-weight: 700; font-size: 14px; cursor: pointer; width: 100%; }
-.pad-sp-cta.gold { background: var(--nihility-gold); }
-.pad-sp-cta[disabled] { opacity: 0.45; cursor: default; }
+.pad-sp .pad-sp-cta, .pad-sp .pad-sp-cta:hover { margin-top: auto; height: 44px; border-radius: 22px; border: none; background: var(--nihility-accent); color: var(--nihility-bg-dark); font-weight: 700; font-size: 14px; cursor: pointer; width: 100%; }
+.pad-sp .pad-sp-cta.gold, .pad-sp .pad-sp-cta.gold:hover { background: var(--nihility-gold); color: var(--nihility-bg-dark); }
+.pad-sp .pad-sp-cta[disabled] { opacity: 0.45; cursor: default; }
 
 .pad-sp-line { display: flex; align-items: center; gap: 8px; background: var(--nihility-bg-panel); border: 1px solid var(--nihility-border); border-radius: 12px; padding: 8px; }
 .pad-sp-thumb { width: 40px; height: 40px; border-radius: 10px; flex: none; display: flex; align-items: center; justify-content: center; }

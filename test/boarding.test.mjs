@@ -95,7 +95,7 @@ test("Abordar por teleporte: precisa ver o alvo; Interdição e Âncora bloqueia
   assert.match(teleportVerdict({ ...ok, distance: 150 }).reason, /fora do alcance/);
   assert.match(teleportVerdict({ ...ok, seen: false }).reason, /detectado no sensor/);
   assert.equal(teleportVerdict({ ...ok, hasSensor: false, seen: false }).ok, true, "sem sensor instalado, só o alcance conta");
-  assert.match(teleportVerdict({ ...ok, interdicted: ["Vésper"] }).reason, /Interdição de Vésper/);
+  assert.match(teleportVerdict({ ...ok, interdicted: ["Vésper"] }).reason, /Vésper está sob Interdição/);
   assert.match(teleportVerdict({ ...ok, anchored: ["a Âncora \"Doca\""] }).reason, /Âncora/);
 });
 

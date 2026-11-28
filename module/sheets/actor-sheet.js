@@ -1144,8 +1144,10 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     );
   }
 
-  _onRender(context, options) {
-    super._onRender(context, options);
+  async _onRender(context, options) {
+    // O `_onRender` do núcleo é assíncrono e desliga os campos (`_toggleDisabled`) DEPOIS do seu `await`:
+    // sem esperar por ele, o "Consertar…" religado abaixo era desligado de novo (sessão 10).
+    await super._onRender(context, options);
     // Ficha só leitura (Observador): o núcleo desliga todo botão do formulário, mas "Consertar…" é justamente
     // para quem não é dono (o pedido vai ao Mestre pelo relay; `canRepair` já decidiu se o botão aparece).
     if (!this.isEditable) for (const b of this.element.querySelectorAll('[data-action="deviceRepair"]')) b.disabled = false;

@@ -361,7 +361,7 @@ export function zonePlacementFrom(placed, reach = null) {
  *   recusa, avisa quem usou e devolve false — o card "criou a zona" e a XP não saem. Timeout conta
  *   como criada (o Mestre pode só ter demorado), igual às Estruturas.
  */
-export async function createZone(placement, { sourceActor, skillId, subSkillIndex, label, rounds, untilDeactivated = false }) {
+export async function createZone(placement, { sourceActor, skillId, subSkillIndex, combinedPartIndex = null, label, rounds, untilDeactivated = false }) {
   // O tamanho escolhido (m) viaja no payload; o Mestre refaz o nível efetivo na ficha, nunca confia no cliente.
   if (!canvas?.scene || !placement?.area) return false;
   const outcome = await runAsGm("createZone", {
@@ -373,6 +373,7 @@ export async function createZone(placement, { sourceActor, skillId, subSkillInde
       sourceUuid: sourceActor.uuid,
       skillId,
       subSkillIndex: subSkillIndex ?? null,
+      combinedPartIndex: Number.isInteger(combinedPartIndex) ? combinedPartIndex : null,
       label,
       // Skill Ativa: a Zona vive até a Skill ser desligada, sem contagem de rodadas.
       untilDeactivated: Boolean(untilDeactivated),
@@ -465,7 +466,8 @@ export const RELAY_HANDLERS = {
     // Concentração (1.119.0): nível e "+ por nível" lidos na ficha de quem lançou; o tamanho do payload só vale até o
     // máximo do nível, e o nível efetivo da Zona sai daí.
     const skillItem = source.items?.get(String(zone.skillId ?? ""));
-    const subIndex = Number.isInteger(zone.subSkillIndex) ? zone.subSkillIndex : null;
+    // A mecânica que diz o tamanho e o "Escurece o mapa": a Sub-Skill usada ou, numa Combinada, a da parte.
+    const subIndex = Number.isInteger(zone.subSkillIndex) ? zone.subSkillIndex : Number.isInteger(zone.combinedPartIndex) ? zone.combinedPartIndex : null;
     const zoneMech = subIndex !== null ? skillItem?.system?.subSkills?.[subIndex] : skillItem?.system;
     const effectiveLevel = zoneMech ? resolveMechArea(zoneMech, size).effectiveLevel : null;
     const { documentName, data } = zoneDocumentData(clean, {

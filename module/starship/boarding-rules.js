@@ -181,7 +181,7 @@ export function teleportVerdict({ operating = true, distance = 0, range = 0, has
   if (!(num(range) > 0)) return { ok: false, reason: "o Teletransportador não tem alcance" };
   if (num(distance, Infinity) > num(range)) return { ok: false, reason: "o alvo está fora do alcance do Teletransportador" };
   if (hasSensor && !seen) return { ok: false, reason: "o alvo não está detectado no sensor (abordar por teleporte exige ver o alvo)" };
-  if (interdicted.length) return { ok: false, reason: `bloqueado pela Interdição de ${interdicted.join(", ")}` };
+  if (interdicted.length) return { ok: false, reason: `bloqueado: ${interdicted.join(", ")} ${interdicted.length > 1 ? "estão" : "está"} sob Interdição` };
   if (anchored.length) return { ok: false, reason: `bloqueado pela Âncora de ${anchored.join(", ")}` };
   return { ok: true, reason: "" };
 }

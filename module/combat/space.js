@@ -992,9 +992,31 @@ async function trapActor(actor, region, info) {
   return true;
 }
 
-async function freeActor(actor, regionUuid) {
-  const ids = trappedEffectsOf(actor, regionUuid).map(effect => effect.id);
-  if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
+/**
+ * Efeitos de Preso sendo apagados agora, por `<id do Ator>:<id do efeito>`: o segundo pedido não vai ao servidor.
+ * A chave usa o id (não o uuid) porque o Ator sintético de um Token solto enxerga o efeito do Ator-base com o mesmo id
+ * e outro uuid (sessão 14).
+ */
+const freeingTrapped = new Set();
+
+async function freeActor(actor, regionUuid, done = null) {
+  // A saída da Região (TOKEN_EXIT) e o fim do Domínio soltam o mesmo Preso quase juntos (sessões 12 e 13). Os dois
+  // rodam no Mestre designado: o que já está sendo apagado por um caminho é pulado pelo outro, senão o núcleo
+  // registrava "ActiveEffect … does not exist!" no console.
+  const key = effect => `${actor.id}:${effect.id}`;
+  const effects = trappedEffectsOf(actor, regionUuid).filter(effect => actor.effects.has(effect.id) && !freeingTrapped.has(key(effect)) && !done?.has(key(effect)));
+  if (!effects.length) return;
+  for (const effect of effects) {
+    freeingTrapped.add(key(effect));
+    done?.add(key(effect));
+  }
+  try {
+    await actor.deleteEmbeddedDocuments("ActiveEffect", effects.map(effect => effect.id));
+  } catch (err) {
+    if (effects.some(effect => actor.effects.has(effect.id))) throw err;
+  } finally {
+    for (const effect of effects) freeingTrapped.delete(key(effect));
+  }
 }
 
 /** Quem está dentro do Domínio agora fica Preso (ao erguer e ao religar depois de um Parar). */
@@ -1014,9 +1036,11 @@ async function syncDomainInside(region) {
 async function releaseDomainEffects(regionUuid) {
   const actors = new Set([...(game.actors ?? [])]);
   for (const scene of game.scenes ?? []) for (const token of scene.tokens ?? []) if (token.actor && !token.actorLink) actors.add(token.actor);
+  // Os Atores do mundo vêm antes dos sintéticos (ordem do Set): o que um apagou, o Token solto do mesmo Ator-base pula.
+  const done = new Set();
   for (const actor of actors) {
     try {
-      await freeActor(actor, regionUuid);
+      await freeActor(actor, regionUuid, done);
     } catch (err) {
       console.warn(`${SYSTEM_ID} | Domínio: não consegui soltar "${actor.name}".`, err);
     }

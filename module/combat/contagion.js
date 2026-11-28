@@ -96,12 +96,14 @@ export async function tickContagion(combatant) {
       const caught = roll.total <= chance;
       // Imunidade/Resistência da origem (condition-guard.js) vale também para o contágio: cada contágio que iria pegar é
       // uma exposição (1 − X); ao pegar, a força e a duração saem × (1 − X).
-      const origin = caught ? await checkOriginCondition(actor, condition.id) : null;
-      if (caught && !origin.lands) {
-        rows.push(`<li>${escapeHtml(token.name)}: ${origin.kind === "immune" ? "imune" : `resistindo (${origin.hits}/${origin.needed})`} (${roll.total} ≤ ${chance}%)</li>`);
+      // (Era `origin`, o mesmo nome do centro de quem espalha lá em cima: a zona morta do `const` quebrava o laço
+      // inteiro com "Cannot access 'origin' before initialization", sessão 14.)
+      const guard = caught ? await checkOriginCondition(actor, condition.id) : null;
+      if (caught && !guard.lands) {
+        rows.push(`<li>${escapeHtml(token.name)}: ${guard.kind === "immune" ? "imune" : `resistindo (${guard.hits}/${guard.needed})`} (${roll.total} ≤ ${chance}%)</li>`);
         continue;
       }
-      if (caught) await infect(actor, condition, origin.kind === "resist" ? 1 - origin.factor : 0);
+      if (caught) await infect(actor, condition, guard.kind === "resist" ? 1 - guard.factor : 0);
       rows.push(`<li>${escapeHtml(token.name)}: ${caught ? "<strong>pegou</strong>" : "resistiu"} (${roll.total} ${caught ? "≤" : ">"} ${chance}%)</li>`);
     }
     if (!rows.length) continue;

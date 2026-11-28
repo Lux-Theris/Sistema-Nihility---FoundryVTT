@@ -156,8 +156,10 @@ export function anchorReason({ endpoint, source }) {
   const who = endpoint?.name || "Alguém";
   const thing = source?.label ? `${source.label} (nível ${level})` : `uma Âncora (nível ${level})`;
   if (source?.kind === "condition") return `${who} está Ancorado (nível ${level})`;
-  if (endpoint?.role === "destination") return `o ponto de chegada de ${who} está dentro de ${thing}`;
-  return `${who} está dentro de ${thing}`;
+  // "dentro de" + "a Âncora …" vira "dentro da Âncora …" (sessão 12).
+  const inside = /^a /.test(thing) ? `dentro d${thing}` : `dentro de ${thing}`;
+  if (endpoint?.role === "destination") return `o ponto de chegada de ${who} está ${inside}`;
+  return `${who} está ${inside}`;
 }
 
 /** A frase do aviso na tela. Sem energia no texto de propósito (a energia não tem gênero fixo). */

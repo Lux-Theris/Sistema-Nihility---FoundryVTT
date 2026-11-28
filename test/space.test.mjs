@@ -242,7 +242,7 @@ test("Portal: raio padrão, alcance das duas pontas e a Âncora que impede abrir
   assert.equal(portalInRange([10, 45], 0).ok, true, "alcance 0 = sem limite");
   const verdict = anchorVerdict({ skillLevel: 4, endpoints: [{ name: "a ponta A", role: "origin", sources: [{ kind: "region", level: 8, label: "a Âncora \"Cripta\"" }] }] });
   assert.equal(verdict.blocked, true);
-  assert.match(portalBlockText("Portal", verdict), /Portal não abre: a ponta A está dentro de a Âncora "Cripta" \(nível 8\)\. Nada foi gasto\./);
+  assert.match(portalBlockText("Portal", verdict), /Portal não abre: a ponta A está dentro da Âncora "Cripta" \(nível 8\)\. Nada foi gasto\./);
   const anchored = anchorVerdict({ skillLevel: 4, endpoints: [{ name: "Gruk", role: "origin", sources: [{ kind: "condition", level: 4 }] }] });
   assert.match(portalCrossText("Gruk", anchored), /Gruk não atravessa o portal: Gruk está Ancorado \(nível 4\)/);
   const stronger = anchorVerdict({ skillLevel: 5, endpoints: [{ name: "Gruk", role: "origin", sources: [{ kind: "condition", level: 4 }] }] });

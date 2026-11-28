@@ -233,27 +233,42 @@ export async function placeNpcTokens(actors, point) {
   await scene.createEmbeddedDocuments("Token", data);
 }
 
-/** Espera um clique no mapa (Esc / botão direito cancela). Devolve o ponto ou `null`. */
+/** O pedido de clique em aberto: um novo cancela o anterior (senão um clique resolvia todos e gastava a Skill várias vezes, sessão 12). */
+let cancelOpenPick = null;
+
+/**
+ * Espera um clique no mapa (Esc / botão direito cancela). Devolve o ponto ou `null`.
+ * Ouve na fase de captura do palco: um clique em cima de um Token (a nave do "Saltar sobre nave") chegava ao Token,
+ * que o selecionava, e nunca ao palco (sessão 12).
+ */
 export function pickCanvasPoint(message = "Clique no mapa onde os NPCs vão ficar (Esc cancela).") {
   if (!canvas?.ready || !canvas.scene) return Promise.resolve(null);
+  cancelOpenPick?.();
   ui.notifications.info(message);
   return new Promise(resolve => {
     const stage = canvas.stage;
     const finish = point => {
-      stage.off("pointerdown", onDown);
+      stage.removeEventListener("pointerdown", onDown, { capture: true });
       window.removeEventListener("keydown", onKey);
+      if (cancelOpenPick === cancel) cancelOpenPick = null;
       resolve(point);
     };
+    const cancel = () => finish(null);
     const onDown = event => {
-      if (event.button === 2) return finish(null);
+      if (event.button === 2) {
+        event.stopPropagation();
+        return finish(null);
+      }
       if (event.button !== 0) return;
+      event.stopPropagation();
       const p = event.getLocalPosition ? event.getLocalPosition(stage) : canvas.mousePosition;
       finish({ x: p.x, y: p.y });
     };
     const onKey = event => {
       if (event.key === "Escape") finish(null);
     };
-    stage.on("pointerdown", onDown);
+    cancelOpenPick = cancel;
+    stage.addEventListener("pointerdown", onDown, { capture: true });
     window.addEventListener("keydown", onKey);
   });
 }

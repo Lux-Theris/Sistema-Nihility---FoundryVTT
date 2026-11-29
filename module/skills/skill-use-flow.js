@@ -19,6 +19,7 @@ import { formUseBlock, formUseCheck } from "./forms.js";
 import { analysisBlockReason } from "./analysis.js";
 import { predationBlockReason } from "./predation.js";
 import { skillOnlyIfBlock, reportOnlyIfRefusal } from "./skill-only-if.js";
+import { pickInvasionTarget } from "../invasion/terminal.js";
 
 /**
  * "Usar Habilidade" — o MESMO caminho para a ficha de Personagem, a de Nave/Veículo e a hotbar.
@@ -235,6 +236,13 @@ async function useTargeted({ actor, skill, mech, subSkillIndex, rollOptions, man
   await guardedUse(async () => {
     // Alvo único. Todo dano pode ser reduzido pelo alvo, então dano e efeito temporário pedem
     // alvo — o seletor já vem com quem usa marcado (inclusive a própria nave).
+    // Invasão (lote 3): um programa com alvo Terminal/Os dois pode escolher um Terminal/Selo (uma Região) em vez de um Ator.
+    const invasionTarget = await pickInvasionTarget(actor, skill, mech);
+    if (invasionTarget === null) return;
+    if (invasionTarget?.terminal) {
+      await useSkill({ invasionTerminal: invasionTarget.terminal, subSkillIndex, rollOptions, manaInvested });
+      return;
+    }
     const targetActor = await pickTarget?.();
     if (!targetActor) return;
     // Alcance (H4): fora dele, só pela Marca (ou o Mestre ignora).

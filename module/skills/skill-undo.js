@@ -403,6 +403,19 @@ async function performSkillUndo(message, record) {
   ui.notifications.info(`Uso de ${escapeHtml(record.label)} desfeito.`);
 }
 
+/**
+ * Desfaz o uso `useId` sem a janela de confirmação (quem chama já perguntou ao Mestre; o "Virar para falha" da Invasão).
+ * Respeita o prazo do Desfazer. Devolve se desfez.
+ */
+export async function undoUseById(useId) {
+  if (!useId) return false;
+  const message = game.messages.find(m => recordOf(m)?.useId === useId && !m.getFlag(SYSTEM_ID, "skillUndone"));
+  const record = message ? recordOf(message) : null;
+  if (!message || !record || !windowOpen(message, record)) return false;
+  await performSkillUndo(message, record);
+  return true;
+}
+
 /* ------------------------------------------------------------------ Registro */
 
 /** Chamado no `init`. */

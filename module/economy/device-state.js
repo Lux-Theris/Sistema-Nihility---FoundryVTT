@@ -11,7 +11,7 @@
  *    `installedMods` da parte (nunca por caminho de índice). O uid é gravado ao instalar (anatomy.js).
  * O resto do código só fala com hospedeiros (`actorDevices`, `findDeviceHost`) e nunca olha de onde vêm.
  */
-import { isDevicesEnabled } from "../core/config.js";
+import { isDevicesEnabled, isDeviceNatureEnabled } from "../core/config.js";
 import { sourceSuppressed } from "../core/suppression.js";
 import { normalizeDevice, offExpired, deviceWorks, deviceBlockReason, modHostRef, modUidOf, findModIndex, parseHostRef, parseDeviceSourceKey } from "./device-rules.js";
 
@@ -71,7 +71,10 @@ export class ModDeviceHost {
 /** O `system.device` do Item (ou hospedeiro), normalizado, ou null se não for uma placa. */
 export function deviceOf(item) {
   const raw = item?.system?.device;
-  return raw?.enabled ? normalizeDevice(raw) : null;
+  if (!raw?.enabled) return null;
+  const device = normalizeDevice(raw);
+  // Placa de um bloco desligado não conta (os dados ficam; ver isDeviceNatureEnabled).
+  return isDeviceNatureEnabled(device.nature) ? device : null;
 }
 
 /** A placa conta como "vestida"? Implante instalado sim; Item solto só equipado. */
@@ -93,8 +96,8 @@ function modHosts(actor) {
 
 /** As placas do Ator: Itens com placa e placas dentro de implantes instalados (cada uma é um hospedeiro). */
 export function actorDevices(actor) {
-  const items = (actor?.items ?? []).filter(i => i.type === "item" && i.system?.device?.enabled);
-  return [...items, ...modHosts(actor)];
+  const items = (actor?.items ?? []).filter(i => i.type === "item" && deviceOf(i));
+  return [...items, ...modHosts(actor).filter(host => deviceOf(host))];
 }
 
 /** O hospedeiro de um endereço (`host.id`), ou null se saiu (a peça foi tirada, a parte apagada). */

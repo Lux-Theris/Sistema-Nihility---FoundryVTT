@@ -74,14 +74,15 @@ export function skillIsTech(sys = {}, actor = null) {
  */
 export function itemIsTech(sys = {}) {
   // Placa (Lote 9): sempre tecnológica, mesmo com a caixa desmarcada à mão.
-  if (sys.device?.enabled) return true;
+  // (o Foco arcano, natureza "magic", é a exceção: só mágico, o PEM não o alcança.)
+  if (sys.device?.enabled) return sys.device.nature !== "magic";
   if (typeof sys.tech === "boolean") return sys.tech;
   return Boolean(sys.implant?.enabled) || Boolean(sys.isPadDevice);
 }
 
-/** Item Geral é mágico? Caixa `magic`, ou placa tecnomágica (Lote 9). Pura. */
+/** Item Geral é mágico? Caixa `magic`, placa tecnomágica (Lote 9) ou Foco arcano (Invasão). Pura. */
 export function itemIsMagic(sys = {}) {
-  return Boolean(sys.magic) || Boolean(sys.device?.enabled && sys.device.nature === "technomagic");
+  return Boolean(sys.magic) || Boolean(sys.device?.enabled && (sys.device.nature === "technomagic" || sys.device.nature === "magic"));
 }
 
 /** Natureza `{magic, tech}` de um Item Geral (para a Skill que ele concede herdar). */

@@ -23,6 +23,8 @@ export const RELAY_ACTION_NAMES = Object.freeze([
   "engageTractor",
   "ensureUploadFolder",
   "forcedMove",
+  "invasionResult",
+  "invasionTerminal",
   "listUploadFolder",
   "lootTake",
   "pileDrop",

@@ -54,6 +54,7 @@ import { getAntimagicReach,
   isInventoryEnabled,
   isAnatomyEnabled,
   isDevicesEnabled,
+  isInvasionEnabled,
   getActiveSpeciesPresets,
   getActiveHeritages,
   getActiveBodyFunctions,
@@ -105,6 +106,7 @@ import { isSenseTarget, SENSE_LABELS, describeSenseRange, senseRangeValue } from
 import { isWeaponMasteryEnabled, masteryConfig, masterySentenceFor, weaponTypeChoices, weaponTypeDisplay } from "../combat/weapon-mastery.js";
 import { masteryLevelUpBlock } from "../combat/weapon-mastery-rules.js";
 import { escapeHtml } from "../helpers/html.js";
+import { normalizeInvasion, resolveMinigame, INVASION_MINIGAMES, INVASION_TARGETS, MINIGAME_LABELS, TARGET_LABELS } from "../invasion/invasion-rules.js";
 import { markVisibleEditorParts, refreshEditorOnTabShow } from "../helpers/sheet-tabs.js";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
@@ -656,6 +658,8 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     context.config = NIHILITY;
     context.itemType = item.type;
     context.inventoryEnabled = isInventoryEnabled();
+    // Invasão (1.127.0): os campos Firewall / Proteção arcana de "Enquanto equipado" só aparecem com alguma Invasão ligada.
+    context.invasionOn = isInvasionEnabled();
     // Alcance e Marcas (H4): desligado, os campos somem da ficha (o que está salvo fica).
     context.skillRangeOn = isSkillRangeEnabled();
     context.luckEnabled = isLuckEnabled();
@@ -1261,7 +1265,8 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     context.devicesEnabled = isDevicesEnabled();
     if (context.devicesEnabled) {
       const device = normalizeDevice(this.item.system.device);
-      context.deviceNatureSeg = seg([["tech", "Tecnológica"], ["technomagic", "Tecnomágica"]], device.nature);
+      context.deviceNatureSeg = seg([["tech", "Tecnológica"], ["technomagic", "Tecnomágica"], ["magic", "Foco arcano"]], device.nature);
+      context.deviceIsMagic = device.nature === "magic";
       context.deviceAcceptsSeg = seg([["any", "Qualquer programa"], ["invasion", "Só de Invasão"], ["weapon", "Só de arma"]], device.accepts);
       context.deviceStateLabel = { normal: "normal", off: "desligada (curto leve)", damaged: "danificada" }[device.state];
       const layout = slotLayout(device, device.programs);
@@ -1271,6 +1276,11 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       context.deviceIsGM = game.user.isGM;
       context.programFitsSeg = seg([["any", "Qualquer placa"], ["weapon", "Só de arma"]], this.item.system.program?.fits ?? "any");
       const invasion = this.item.system.program?.invasion ?? {};
+      const invasionNow = normalizeInvasion(invasion);
+      context.invasionOn = isInvasionEnabled();
+      context.programMinigameOptions = INVASION_MINIGAMES.map(id => ({ value: id, label: MINIGAME_LABELS[id], selected: id === invasionNow.minigame }));
+      context.programTargetOptions = INVASION_TARGETS.map(id => ({ value: id, label: TARGET_LABELS[id], selected: id === invasionNow.target }));
+      context.programMinigameHint = resolveMinigame(invasionNow.minigame).hint;
       context.programInvasionFold = advancedFold(
         [
           { label: "Minigame", used: Boolean(invasion.enabled) },

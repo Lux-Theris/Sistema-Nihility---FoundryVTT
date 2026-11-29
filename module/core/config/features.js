@@ -314,9 +314,38 @@ export function isStatusConditionsEnabled() {
 export function isInterferenceEnabled() {
   return isFeatureEnabled("interference");
 }
-/** Placas e programas (Lote 9). Desligado: Reserva, programas e curto-circuito não contam; nada salvo é apagado. */
+/**
+ * Placas e programas (Lote 9). Desligado: Reserva, programas e curto-circuito não contam; nada salvo é apagado.
+ * A Invasão mágica (foco arcano) é uma placa sem Reserva e usa o mesmo motor: com ela ligada, o motor roda mesmo com o
+ * bloco "Placas e programas" desligado (fantasia pura).
+ */
 export function isDevicesEnabled() {
-  return isFeatureEnabled("devices");
+  return isFeatureEnabled("devices") || isFeatureEnabled("invasionMagic");
+}
+
+/**
+ * Esta natureza de placa está ligada neste mundo? O motor das placas roda se qualquer um dos dois blocos estiver ligado
+ * (`isDevicesEnabled`), mas cada hospedeiro só conta se o bloco DELE estiver: foco arcano (`magic`) pela Invasão mágica,
+ * placa tecnológica/tecnomágica por "Placas e programas". Num mundo de fantasia só com a Invasão mágica, uma placa
+ * tecnológica que sobrou nos dados não volta a funcionar (revisão do Claude, 1.127.0).
+ */
+export function isDeviceNatureEnabled(nature) {
+  return nature === "magic" ? isFeatureEnabled("invasionMagic") : isFeatureEnabled("devices");
+}
+
+/** Invasão tecnológica (cyberdeck e software). Filha de "Placas e programas". */
+export function isInvasionTechEnabled() {
+  return isFeatureEnabled("invasionTech");
+}
+
+/** Invasão mágica (foco arcano e feitiços de quebra). */
+export function isInvasionMagicEnabled() {
+  return isFeatureEnabled("invasionMagic");
+}
+
+/** Alguma das duas Invasões está ligada (a aba Invasão da ficha só existe assim). */
+export function isInvasionEnabled() {
+  return isInvasionTechEnabled() || isInvasionMagicEnabled();
 }
 export function isEnvironmentEnabled() {
   return isFeatureEnabled("environment");

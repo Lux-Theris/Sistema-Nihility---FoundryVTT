@@ -12,7 +12,7 @@ Status: **logic (1.125.0) + screens (1.126.0)**. The screens follow the approved
 
 ## Data model (Item Geral, `system.*`)
 
-- `device`: `enabled`, `nature` (`tech` | `technomagic`), `slots` (int >= 0, default 2), `reserveMax` (50), `reserve` (50), `accepts` (`any` | `invasion` | `weapon`), `rechargeRest` (true), `rechargeCell` (true), `rechargeAction` (false), `actionAmount` (10), `infinite` (false), `state` (`normal` | `off` | `damaged`), `offMode` (`combat` | `time`), `offCombatId`, `offSince` (world seconds), `offRounds` (3), `programs: [{uid, sourceItem}]`.
+- `device`: `enabled`, `nature` (`tech` | `technomagic` | `magic`: o Foco arcano da Invasão, sem Reserva e que paga em Mana, ver [invasao.md](invasao.md)), `slots` (int >= 0, default 2), `reserveMax` (50), `reserve` (50), `accepts` (`any` | `invasion` | `weapon`), `rechargeRest` (true), `rechargeCell` (true), `rechargeAction` (false), `actionAmount` (10), `infinite` (false), `state` (`normal` | `off` | `damaged`), `offMode` (`combat` | `time`), `offCombatId`, `offSince` (world seconds), `offRounds` (3), `programs: [{uid, sourceItem}]`.
 - `program`: `enabled`, `slotsUsed` (>= 1), `costPerUse` (0 = use the granted Skill's Cost; > 0 replaces it), `fits` (`any` | `weapon`), `invasion: {enabled, minigame: "sequence", target: "tech", prepRounds}` (stored only; the Invasão lot uses it).
 - `consumable.energyCell` (boolean): marks the "Célula de energia".
 - Skill `engineering` (boolean, "Engenharia"): configuration, not state, so it is in every copy list (`GRANTED_MECHANIC_FIELDS`, `evolveSkill`, `REQUEST_MECHANIC_FIELDS`, `sanitizeSkillMechanics`) and has a checkbox in `item-skill-general.hbs`.
@@ -62,7 +62,7 @@ A **host** is a placa's address. One scheme, used by every function in `devices.
 
 ## Still to do
 
-Program `regen`, Validar Mundo for mod hosts, an Aprovar/Recusar repair card, refunding a mod host's Reserva on Desfazer uso, the Invasão lot (uses `program.invasion`).
+Program `regen`, Validar Mundo for mod hosts, an Aprovar/Recusar repair card, refunding a mod host's Reserva on Desfazer uso, the Invasão lot 1 is built (1.127.0, [invasao.md](invasao.md): `program.invasion` is live, the Foco arcano is a placa with `nature: "magic"`); lots 2 and 3 remain.
 
 ## Fixes from test session 9 (1.126.1, 28/11)
 

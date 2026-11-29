@@ -1,6 +1,5 @@
 {
   "_comment": "Only the TYPES.* keys do anything: Foundry uses them to name document types (create dialog, default titles). The rest of the interface is hardcoded pt-BR in the templates/JS — the system does not call game.i18n. The NIHILITY.* keys that used to live here were never read by anything and were removed so this file stops promising a translation that does not happen. Actually translating the system would require an internationalization pass, not just filling in this file.",
-
   "TYPES.Actor.character": "Character",
   "TYPES.Actor.starship": "Starship",
   "TYPES.Actor.vehicle": "Vehicle",
@@ -14,5 +13,8 @@
   "TYPES.RegionBehavior.nihilityTrap": "Trap (Nihility)",
   "TYPES.RegionBehavior.nihilityTimeRate": "Time rate (Nihility)",
   "TYPES.RegionBehavior.nihilityAnchor": "Anchor (Nihility)",
-  "TYPES.RegionBehavior.nihilityDomain": "Domain (Nihility)"
+  "TYPES.RegionBehavior.nihilityDomain": "Domain (Nihility)",
+  "TYPES.RegionBehavior.nihilityAboard": "Aboard (Nihility)",
+  "TYPES.RegionBehavior.nihilityTerminal": "Terminal (Nihility)",
+  "TYPES.RegionBehavior.nihilitySelo": "Seal (Nihility)"
 }

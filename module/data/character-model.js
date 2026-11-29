@@ -319,7 +319,12 @@ function sumItemAttributeBonus(actor, key) {
  * @param {"hp"|"energy"} stat
  */
 export function statModifierSources(actor, stat) {
-  const list = [...titleBonusSources(actor, stat), ...originStatRows(layersOf(actor), stat)];
+  return [...titleBonusSources(actor, stat), ...originStatRows(layersOf(actor), stat), ...itemStatSources(actor, stat)];
+}
+
+/** A parte de `statModifierSources` que vem de Skills, Itens equipados, implantes e programas (serve também à Firewall e à Proteção arcana). */
+export function itemStatSources(actor, stat) {
+  const list = [];
   const add = (modifiers, label, uuid, kind) => {
     const value = Number(modifiers?.[stat]) || 0;
     if (value) list.push({ label, value, uuid, kind });
@@ -334,6 +339,20 @@ export function statModifierSources(actor, stat) {
   }
   for (const program of workingPrograms(actor)) add(program.item.system.statModifiers, `${program.host.name} › ${program.item.name}`, program.host.uuid, "item");
   return list;
+}
+
+/**
+ * Firewall e Proteção arcana (Invasão): base do Mestre + o que Skills, Itens equipados, implantes e programas somam
+ * (`statModifiers.firewall`/`.arcane`; fonte suprimida não conta). Só o número, nada é salvo.
+ */
+function deriveInvasionDefense(dataModel) {
+  const out = {};
+  for (const [key, base] of [["firewall", dataModel.invasion?.firewall], ["arcane", dataModel.invasion?.arcane]]) {
+    const baseValue = Math.max(0, Math.floor(Number(base) || 0));
+    const bonus = sumSources(itemStatSources(dataModel.parent, key));
+    out[key] = { base: baseValue, bonus, total: Math.max(0, baseValue + bonus) };
+  }
+  dataModel.invasionDefense = out;
 }
 
 function sumPermanentStatModifier(actor, stat) {
@@ -617,6 +636,15 @@ export class CharacterDataModel extends foundry.abstract.TypeDataModel {
       /** Forma (H5): marca esta ficha como molde de forma (fora das listas dos jogadores e do Simulador). */
       formTemplate: new fields.BooleanField({ required: false, initial: false }),
       /**
+       * Invasão (1.127.0): a defesa de BASE que o Mestre dá (Firewall contra a versão tecnológica, Proteção arcana
+       * contra a mágica). O que Itens, implantes e Skills somam (`statModifiers.firewall`/`.arcane`) entra por fora em
+       * `invasionDefense` (derivado, não salvo). Ver invasion/invasion-rules.js.
+       */
+      invasion: new fields.SchemaField({
+        firewall: new fields.NumberField({ required: false, integer: true, initial: 0, min: 0 }),
+        arcane: new fields.NumberField({ required: false, integer: true, initial: 0, min: 0 })
+      }),
+      /**
        * Loja (G2): quando `enabled`, esta ficha é uma loja (aba "Loja", só do Mestre) e os Itens dela são
        * o estoque. `kind`: "vendor" (NPC; o Mestre narra a compra de volta) ou "auto" (ponto automático,
        * compra de volta pela fração). Moedas do vendedor = as da própria ficha. Ver economy/shop-rules.js.
@@ -690,5 +718,6 @@ export class CharacterDataModel extends foundry.abstract.TypeDataModel {
     this.luck = totalLuck(this.parent);
     deriveConditionalAttributes(this);
     deriveExperience(this);
+    deriveInvasionDefense(this);
   }
 }

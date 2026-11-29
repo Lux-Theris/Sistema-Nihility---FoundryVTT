@@ -497,6 +497,23 @@ export const FEATURES = {
       shortGraveMax: { label: "Curto grave: até o d100", hint: "A placa fica danificada até ser consertada. Acima disto é desastre: danifica e, num implante ou prótese, dá dano Elétrico em quem veste. Padrão: 61–95; desastre 96–100.", type: "number", default: 95, min: 0 }
     }
   },
+  invasionTech: {
+    setting: "invasionTechEnabled",
+    parent: "devices",
+    name: "Invasão tecnológica (cyberdeck e software)",
+    hint: "Programas de Invasão instalados numa placa (cyberdeck) concedem Habilidades que invadem quem tem tecnologia: o custo sai da Reserva, a dificuldade vem da Firewall do alvo contra o nível da Skill e o minigame (Sequência) roda no relógio real, na tela de quem invade. Sucesso aplica os efeitos da Skill; falha gasta o custo e dá ao Mestre o card de penalidades (Alarme, Choque, deck travado, Curto). PEM e Interferência barram. Desligar só esconde a aba e bloqueia novos usos; nada salvo é apagado.",
+    default: false,
+    options: {
+      invasionTimePercent: { label: "Tempo dos minigames (%)", hint: "Escala o tempo limite de todo minigame de Invasão (100 = o da tabela de dificuldade).", type: "number", default: 100, min: 10 },
+      invasionLockRounds: { label: "Deck travado: rodadas", hint: "Quantas rodadas a placa (ou foco) fica desligada na penalidade \"Deck travado\" do card de falha.", type: "number", default: 2, min: 1 }
+    }
+  },
+  invasionMagic: {
+    setting: "invasionMagicEnabled",
+    name: "Invasão mágica (foco arcano e feitiços de quebra)",
+    hint: "A versão mágica da Invasão: o foco arcano (uma placa sem Reserva) guarda feitiços de quebra que pagam o Custo da Habilidade em Mana normal e invadem quem tem magia, contra a Proteção arcana do alvo; o minigame usa a pele de runas e a Manipulação de Mana dá tempo extra. A Antimagia barra. Liga e desliga separado da tecnológica (fantasia: só esta; sci-fi: só a outra; misto: as duas). Usa o motor das placas mesmo com \"Placas e programas\" desligado. Desligar só esconde a aba e bloqueia novos usos; nada salvo é apagado.",
+    default: false
+  },
   scale: {
     setting: "scaleEnabled",
     name: "Escala (Personagem × Nave)",
@@ -542,7 +559,7 @@ export const CAMPAIGN_PRESETS = {
     features: {
       economy: true, shops: true, titles: true, anatomy: true, vessels: false, skillFusion: true,
       skillPoints: true, attributePool: true, resistances: true, statusConditions: true,
-      areaEffects: true, aiAssistant: true, pad: false, movement: true, shipManeuver: false, scale: false, structures: true, interference: false, devices: false
+      areaEffects: true, aiAssistant: true, pad: false, movement: true, shipManeuver: false, scale: false, structures: true, interference: false, devices: false, invasionTech: false, invasionMagic: true
     }
   },
   scifi: {
@@ -555,7 +572,7 @@ export const CAMPAIGN_PRESETS = {
     features: {
       economy: true, shops: true, titles: false, anatomy: true, vessels: true, skillFusion: false,
       skillPoints: true, attributePool: true, resistances: true, statusConditions: true,
-      areaEffects: true, aiAssistant: true, pad: true, movement: true, shipManeuver: true, scale: true, structures: true, interference: true, devices: true
+      areaEffects: true, aiAssistant: true, pad: true, movement: true, shipManeuver: true, scale: true, structures: true, interference: true, devices: true, invasionTech: true, invasionMagic: false
     }
   },
   misto: {
@@ -568,7 +585,7 @@ export const CAMPAIGN_PRESETS = {
     features: {
       economy: true, shops: true, titles: true, anatomy: true, vessels: true, skillFusion: true,
       skillPoints: true, attributePool: true, resistances: true, statusConditions: true,
-      areaEffects: true, aiAssistant: true, pad: true, movement: true, shipManeuver: true, scale: true, structures: true, interference: true, devices: true
+      areaEffects: true, aiAssistant: true, pad: true, movement: true, shipManeuver: true, scale: true, structures: true, interference: true, devices: true, invasionTech: true, invasionMagic: true
     }
   }
 };
@@ -603,6 +620,8 @@ const FEATURE_LAYOUT = {
   structures: ["combat", "Skills que erguem paredes e barreiras no mapa."],
   interference: ["combat", "PEM: a Antimagia da tecnologia (Skill, campo e selo)."],
   devices: ["combat", "Placas com Reserva e encaixes: programas dão bônus ou Habilidades; PEM e curto-circuito."],
+  invasionTech: ["combat", "Software no cyberdeck invade quem tem tecnologia, num minigame de tempo real."],
+  invasionMagic: ["combat", "Feitiços de quebra no foco arcano invadem quem tem magia, pagos em Mana."],
   movement: ["combat", "Limita quantos metros o Token anda no turno.", true],
   incapacitation: ["combat", "PJ em 0 cai e tem rodadas até a morte; NPC morre direto."],
   scale: ["combat", "Pessoa contra Nave: o dano cresce ou diminui pela Escala.", true],

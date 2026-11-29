@@ -200,10 +200,12 @@ async function writeList(actor, list) {
  * @param {number[]} args.payments  as partes do Custo (a 1ª já paga)
  * @param {number} args.investRatio
  * @param {object} args.options  `packUseOptions(...)` do uso
+ * @param {number} [args.turns]  rodadas de Preparo do uso, quando não são as da Skill (software de Invasão)
  */
-export async function startPreparation({ actor, skill, subSkillIndex = null, payments, investRatio = 1, options = {} }) {
+export async function startPreparation({ actor, skill, subSkillIndex = null, payments, investRatio = 1, options = {}, turns: turnsOverride = 0 }) {
   const { mech, label } = mechOf(skill, subSkillIndex);
-  const turns = Math.max(1, Number(mech.prepTurns) || 1);
+  // `turns`: o Preparo que o uso resolveu (o upload de um software de Invasão vem do programa, não da Skill).
+  const turns = Math.max(1, Number(turnsOverride) || Number(mech.prepTurns) || 1);
   const entry = {
     id: foundry.utils.randomID(),
     skillUuid: skill.uuid,

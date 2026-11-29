@@ -129,13 +129,22 @@ function checkDocumentTypes(manifest) {
     for (const m of text.matchAll(/(?:export\s+)?const\s+([A-Z_][A-Z0-9_]*)\s*=\s*["']([\w-]+)["']/g)) consts.set(m[1], m[2]);
     for (const m of text.matchAll(/CONFIG\.(\w+)\.dataModels(?:\[([A-Z_][A-Z0-9_]*)\]|\.(\w+))\s*=[^=]/g)) uses.push({ doc: m[1], ident: m[2], name: m[3], file: rel(file) });
   }
+  // E cada tipo precisa do nome em todo arquivo de idioma (TYPES.<Doc>.<tipo>): sem ele a lista do Foundry mostra o
+  // id cru ("nihilityTerminal") e a ficha do comportamento "TYPES.RegionBehavior.nihilityTerminal" (sessão 18).
+  const langs = [];
+  for (const l of manifest.languages ?? []) {
+    try { langs.push({ path: l.path, keys: JSON.parse(readFileSync(join(ROOT, l.path), "utf8")) }); } catch { /* checkManifest já reclama */ }
+  }
   let bad = 0;
   for (const u of uses) {
     const type = u.name ?? consts.get(u.ident);
     if (!type) { fail(`não achei o valor de ${u.ident} (${u.file})`); bad++; continue; }
     if (!manifest.documentTypes?.[u.doc]?.[type]) { fail(`${u.doc} "${type}" registrado em ${u.file} mas fora de system.json > documentTypes.${u.doc}`); bad++; }
+    for (const lang of langs) {
+      if (!lang.keys[`TYPES.${u.doc}.${type}`]) { fail(`${lang.path} sem o nome de TYPES.${u.doc}.${type}`); bad++; }
+    }
   }
-  if (!bad) console.log(`  ✓ ${uses.length} tipos registrados, todos no system.json`);
+  if (!bad) console.log(`  ✓ ${uses.length} tipos registrados, todos no system.json e com nome nos ${langs.length} idiomas`);
 }
 
 function checkTemplates() {

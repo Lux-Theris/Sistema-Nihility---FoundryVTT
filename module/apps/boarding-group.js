@@ -204,8 +204,20 @@ export class BoardingGroupApp extends HandlebarsApplicationMixin(ApplicationV2) 
     event.preventDefault();
     const op = target.dataset.op;
     if (!BOARDING_ACTIONS[op] || !this.#actorUuid || !this.#moduleId) return;
-    const success = op === "sabotage" ? "" : "Pedido enviado ao Mestre.";
-    await askBoarding("boardingAction", { op, shipUuid: this.host.uuid, actorUuid: this.#actorUuid, moduleId: this.#moduleId }, { success });
+    // O Mestre aplica direto (sem pedido): a mensagem "Pedido enviado ao Mestre" não vale para ele (sessão 18).
+    let success = op === "sabotage" || game.user.isGM ? "" : "Pedido enviado ao Mestre.";
+    const extra = {};
+    // Invasão (lote 3): o Hackear passa pelo minigame antes do pedido (o Mestre aprova direto, sem jogar).
+    if (op === "hack" && !game.user.isGM) {
+      const { hackNeedsMinigame, playShipHack } = await import("../invasion/ship-hack.js");
+      if (hackNeedsMinigame()) {
+        const boarder = await fromUuid(this.#actorUuid).catch(() => null);
+        if (!boarder) return;
+        extra.hackResult = await playShipHack({ host: this.host, boarder });
+        success = extra.hackResult.success ? "Pedido enviado ao Mestre." : "";
+      }
+    }
+    await askBoarding("boardingAction", { op, shipUuid: this.host.uuid, actorUuid: this.#actorUuid, moduleId: this.#moduleId, ...extra }, { success });
   }
 
   static async #onLeave(event, target) {

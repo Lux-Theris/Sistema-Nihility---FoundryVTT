@@ -22,7 +22,8 @@ import {
   vesselSizeLabel,
   sizeFitsClass,
   describeClassSizeRange,
-  isInventoryEnabled
+  isInventoryEnabled,
+  isInvasionTechEnabled
 } from "../core/config.js";
 import { syncShipOwnershipToCrew } from "./crew-ownership.js";
 import { sensorsOn, sensorsTabContext, scanWithSensor } from "./sensors.js";
@@ -341,6 +342,7 @@ class TabbedActorSheetV2 extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.shipManeuverEnabled = isShipManeuverEnabled();
     context.traits = traitContext(actor);
     context.isGM = game.user.isGM;
+    context.invasionTechOn = isInvasionTechEnabled();
     context.evasionPercent = Math.round(actor.system.evasion * 100);
     context.energyLabel = getStarshipEnergyLabel();
     context.energyAbbr = getStarshipEnergyAbbr();

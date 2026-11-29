@@ -1,5 +1,15 @@
 <section class="tab sheet-body {{tabs.sistemas.cssClass}}" data-group="primary" data-tab="sistemas">
       {{> nihility.setStrips}}
+      {{#if invasionTechOn}}
+      <div class="block">
+        <p class="block-title">Firewall (Invasão)</p>
+        <div class="form-group">
+          <label>Firewall</label>
+          <input type="number" name="system.firewall" value="{{system.firewall}}" min="0" step="1" {{#unless isGM}}disabled{{/unless}}/>
+        </div>
+        <p class="hint-inline">A defesa da nave contra o "Hackear" da abordagem (e contra um software de Invasão). Defesa igual ao nível da Habilidade de quem invade é o minigame "médio"; sem Habilidade, o Hackear conta como nível 1. Só o Mestre muda.</p>
+      </div>
+      {{/if}}
       <div class="block">
         <p class="block-title">Grid de Energia — {{energyLabel}}</p>
         {{!-- Atalhos de energia (os "pips" do Elite): foco em um sistema, ver applyPowerFocus. --}}

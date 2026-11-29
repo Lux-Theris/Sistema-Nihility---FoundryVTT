@@ -7,8 +7,11 @@
  * placa funciona. Tudo aqui recebe os números (tuning) como parâmetro e não toca em Foundry.
  */
 
-/** Natureza da placa: sempre tecnológica; tecnomágica também é mágica (a Antimagia a alcança). */
-export const DEVICE_NATURES = ["tech", "technomagic"];
+/**
+ * Natureza da placa: tecnológica (PEM), tecnomágica (as duas; também é mágica, a Antimagia a alcança) ou mágica
+ * (o "Foco arcano" da Invasão mágica: sem Reserva, os programas pagam a Mana normal; só a Antimagia o suprime, sem curto).
+ */
+export const DEVICE_NATURES = ["tech", "technomagic", "magic"];
 /** O que a placa aceita instalar. */
 export const DEVICE_ACCEPTS = ["any", "invasion", "weapon"];
 /** Estados da placa. */
@@ -98,11 +101,14 @@ export function programCost({ skillCost = 0, costPerUse = 0 } = {}) {
  * - Reserva basta: sai da Reserva, Mana 0.
  * - Falta Reserva: placa tecnológica bloqueia ("sem Reserva", nada se gasta); tecnomágica gasta o que
  *   resta da Reserva e paga a diferença em Mana (`manaCost`).
- * @returns {{ok:boolean, reserveAfter:number, manaCost:number, reason:string}} `reason`: "" | "free" | "infinite" | "reserve" | "mana" | "sem Reserva"
+ * - Foco arcano (`nature: "magic"`): sem Reserva, paga tudo em Mana normal.
+ * @returns {{ok:boolean, reserveAfter:number, manaCost:number, reason:string}} `reason`: "" | "free" | "infinite" | "reserve" | "mana" | "mana-only" | "sem Reserva"
  */
 export function payProgramCost({ cost = 0, reserve = 0, nature = "tech", infinite = false } = {}) {
   const amount = natural(cost);
   const have = natural(reserve);
+  // Foco arcano: não tem Reserva (nem infinita); o Custo inteiro sai da Mana normal.
+  if (nature === "magic") return { ok: true, reserveAfter: have, manaCost: amount, reason: amount > 0 ? "mana-only" : "free" };
   if (infinite) return { ok: true, reserveAfter: have, manaCost: 0, reason: "infinite" };
   if (amount <= 0) return { ok: true, reserveAfter: have, manaCost: 0, reason: "free" };
   if (have >= amount) return { ok: true, reserveAfter: have - amount, manaCost: 0, reason: "reserve" };
@@ -113,7 +119,7 @@ export function payProgramCost({ cost = 0, reserve = 0, nature = "tech", infinit
 /** Descanso (curto ou completo) enche a Reserva das placas com "Descanso". */
 export function restRecharge(device) {
   const d = normalizeDevice(device);
-  if (!d.enabled || !d.rechargeRest || d.infinite) return { changed: false, reserve: d.reserve };
+  if (!d.enabled || !d.rechargeRest || d.infinite || d.nature === "magic") return { changed: false, reserve: d.reserve };
   return { changed: d.reserve < d.reserveMax, reserve: d.reserveMax };
 }
 
@@ -121,6 +127,7 @@ export function restRecharge(device) {
 export function cellRecharge(device) {
   const d = normalizeDevice(device);
   if (!d.enabled) return { ok: false, reserve: d.reserve, reason: "não é uma placa" };
+  if (d.nature === "magic") return { ok: false, reserve: d.reserve, reason: "o foco arcano não tem Reserva" };
   if (d.infinite) return { ok: false, reserve: d.reserve, reason: "a Reserva é infinita" };
   if (!d.rechargeCell) return { ok: false, reserve: d.reserve, reason: "a placa não aceita Célula de energia" };
   if (d.reserve >= d.reserveMax) return { ok: false, reserve: d.reserve, reason: "a Reserva já está cheia" };
@@ -131,6 +138,7 @@ export function cellRecharge(device) {
 export function actionRecharge(device, inCombat = false) {
   const d = normalizeDevice(device);
   if (!d.enabled) return { ok: false, reserve: d.reserve, reason: "não é uma placa" };
+  if (d.nature === "magic") return { ok: false, reserve: d.reserve, reason: "o foco arcano não tem Reserva" };
   if (d.infinite) return { ok: false, reserve: d.reserve, reason: "a Reserva é infinita" };
   if (!d.rechargeAction) return { ok: false, reserve: d.reserve, reason: "a placa não recarrega por ação" };
   if (inCombat) return { ok: false, reserve: d.reserve, reason: "só fora de combate" };
@@ -181,8 +189,8 @@ export function deviceWorks(device, { techSuppressed = false } = {}) {
 export function deviceBlockReason(device, { techSuppressed = false } = {}) {
   const d = normalizeDevice(device);
   if (!d.enabled) return "este Item não é uma placa";
-  if (techSuppressed) return "a tecnologia está suprimida (PEM)";
-  if (d.state === "off") return "a placa está desligada (curto-circuito leve)";
+  if (techSuppressed) return d.nature === "magic" ? "o foco está suprimido (Antimagia)" : "a tecnologia está suprimida (PEM)";
+  if (d.state === "off") return d.nature === "magic" ? "o foco está travado" : "a placa está desligada (curto leve ou travada)";
   if (d.state === "damaged") return "a placa está danificada";
   return "";
 }
@@ -335,6 +343,7 @@ export function rechargeOptions(device, { cells = 0, inCombat = false } = {}) {
   const d = normalizeDevice(device);
   const options = [];
   if (!d.enabled) return { options, reason: "não é uma placa" };
+  if (d.nature === "magic") return { options, reason: "o foco arcano não tem Reserva" };
   if (d.infinite) return { options, reason: "a Reserva é infinita" };
   if (d.reserve >= d.reserveMax) return { options, reason: "a Reserva já está cheia" };
   if (d.rechargeCell && natural(cells) > 0) options.push({ id: "cell", label: `Usar Célula de energia (${natural(cells)} no inventário)` });
@@ -363,10 +372,12 @@ export function programCostTag({ cost = 0, infinite = false } = {}) {
 export function skillDeviceStatus({ device, cost = 0, hostName = "", energyLabel = "Mana", suppressed = false } = {}) {
   const d = normalizeDevice(device);
   const host = hostName ? ` · ${hostName}` : "";
+  if (suppressed && d.nature === "magic") return { text: `foco suprimido (Antimagia)${host}`, tone: "bad", disabled: true, reason: "o foco está suprimido (Antimagia)" };
   if (suppressed) return { text: `placa suprimida (PEM)${host}`, tone: "bad", disabled: true, reason: "a tecnologia está suprimida (PEM)" };
-  if (d.state === "off") return { text: `placa desligada${host}`, tone: "bad", disabled: true, reason: "a placa está desligada (curto-circuito leve)" };
+  if (d.state === "off") return { text: `placa desligada${host}`, tone: "bad", disabled: true, reason: "a placa está desligada (curto leve ou travada)" };
   if (d.state === "damaged") return { text: `placa danificada${host}`, tone: "bad", disabled: true, reason: "a placa está danificada" };
   const pay = payProgramCost({ cost, reserve: d.reserve, nature: d.nature, infinite: d.infinite });
+  if (d.nature === "magic") return { text: `${natural(cost) > 0 ? `${natural(cost)} de ${energyLabel}` : "sem custo"}${host}`, tone: "ok", disabled: false, reason: "" };
   if (!pay.ok) return { text: `sem Reserva (${natural(cost)})${host}`, tone: "bad", disabled: true, reason: `${hostName || "a placa"} está sem Reserva (precisa de ${natural(cost)}, tem ${d.reserve})` };
   if (pay.reason === "mana") return { text: `sem Reserva → ${pay.manaCost} ${energyLabel}${host}`, tone: "warn", disabled: false, reason: "" };
   return { text: `${programCostTag({ cost, infinite: d.infinite })}${host}`, tone: "ok", disabled: false, reason: "" };
@@ -429,6 +440,11 @@ export function deviceProgramIssues(device, { hostIsWeapon = false } = {}) {
     if (d.accepts === "invasion" && !program.invasion?.enabled) out.push(`${name}: a placa só aceita programas de Invasão`);
     if (d.accepts === "weapon" && program.fits !== "weapon") out.push(`${name}: a placa só aceita programas de arma`);
     if (program.fits === "weapon" && !hostIsWeapon) out.push(`${name}: o programa só roda em arma e a placa não é uma`);
+    // Invasão: o feitiço de quebra (alvo "magic") não roda numa placa só tecnológica, nem o software (alvo "tech") num foco arcano.
+    if (program.invasion?.enabled) {
+      if (program.invasion.target === "magic" && d.nature === "tech") out.push(`${name}: feitiço de quebra (alvo mágico) numa placa só tecnológica`);
+      if (program.invasion.target === "tech" && d.nature === "magic") out.push(`${name}: software de invasão (alvo tecnológico) num foco arcano`);
+    }
   }
   if (used > d.slots) out.push(`os programas ocupam ${used} encaixes e a placa tem ${d.slots}`);
   return out;

@@ -109,6 +109,9 @@ export function buildGrantedSkillData(grantsSkill, grantableTiers, sourceNature 
   }
   if (sourceNature?.magic && typeof system.isMagic !== "boolean") system.isMagic = true;
   if (sourceNature?.tech && typeof system.isTech !== "boolean") system.isTech = true;
+  // Fonte só tecnológica (placa, Módulo): a Habilidade não é mágica, mesmo com dano (o `magicTag: "auto"` a contava como
+  // mágica e a Antimagia barrava um software tecnológico, sessão 16).
+  if (sourceNature?.tech && sourceNature.magic === false && typeof system.isMagic !== "boolean") system.isMagic = false;
   system.level = Math.max(1, Number(system.level) || 1);
   system.cost = Number(system.cost) || 0;
   system.description = system.description || "";

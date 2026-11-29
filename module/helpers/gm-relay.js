@@ -69,6 +69,28 @@ export function actorsOwnedBy(user) {
 }
 
 /**
+ * Avisos para TODOS os clientes (não pedem nada ao Mestre): o texto sobre o Token da Invasão. `kind` → função que
+ * recebe `(payload, senderId)`; o payload não é confiável (a função valida e só desenha). Quem emite também chama
+ * a própria função (o socket não devolve a mensagem a quem a enviou).
+ */
+const BROADCASTS = {};
+
+/** Registra o tratador de um aviso para todos (`broadcast(kind, payload)`). Nome repetido é erro. */
+export function registerBroadcast(kind, handler) {
+  if (typeof handler !== "function" || BROADCASTS[kind]) throw new Error(`Aviso "${kind}" inválido ou repetido.`);
+  BROADCASTS[kind] = handler;
+}
+
+/** Manda um aviso leve a todos os outros clientes conectados. Sem socket (teste), não faz nada. */
+export function broadcast(kind, payload) {
+  try {
+    game.socket.emit(CHANNEL, { broadcast: kind, payload });
+  } catch (err) {
+    console.warn(`${SYSTEM_ID} | Aviso "${kind}" não saiu.`, err);
+  }
+}
+
+/**
  * Ações que o Mestre sabe executar em nome de outro cliente. Todas recebem `(payload, user)`.
  * Começa vazio: cada subsistema exporta as suas em `RELAY_HANDLERS` e `core/relay-actions.js`
  * chama `registerRelayActions` com elas, no `ready`, antes de `registerGmRelay`.
@@ -117,6 +139,16 @@ export function registerGmRelay() {
       if (message.replyTo !== game.user?.id) return;
       if (!game.users.get(senderId)?.isGM) return;
       pendingReplies.resolve(message.requestId, { ok: message.ok, reason: message.reason, ...(message.value !== undefined ? { value: message.value } : {}) });
+      return;
+    }
+
+    // Aviso para todos (texto sobre o Token): cada cliente trata o seu; nunca passa pelo Mestre.
+    if (typeof message?.broadcast === "string") {
+      try {
+        BROADCASTS[message.broadcast]?.(message.payload ?? {}, senderId);
+      } catch (err) {
+        console.warn(`${SYSTEM_ID} | Aviso "${message.broadcast}" falhou.`, err);
+      }
       return;
     }
 

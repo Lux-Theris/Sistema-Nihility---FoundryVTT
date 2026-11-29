@@ -10,7 +10,7 @@
  */
 import { SYSTEM_ID, isDevicesEnabled, getFeatureOption, combatantIsActor, getAttributeLabel, effectiveSkillCost, getEnergyLabelForActor } from "../core/config.js";
 import { floatTextOnActor } from "../combat/floating-numbers.js";
-import { itemIsMagic } from "../core/magic-rules.js";
+import { itemIsMagic, itemIsTech } from "../core/magic-rules.js";
 import { createGrantedSkill, removeGrantedSkill } from "../skills/skill-economy.js";
 import { isDesignatedGm, mayActFor, ownedDoc, owns, runAsGm } from "../helpers/gm-relay.js";
 import { RELAY_REASONS, refuse } from "../helpers/gm-relay-rules.js";
@@ -25,6 +25,7 @@ import {
 } from "./device-rules.js";
 import { deviceOf, actorDevices, findDeviceHost, hostEquipped, liveDevice, deviceWorksNow, deviceBlockedReason, deviceSkillHost } from "./device-state.js";
 import { sourceSuppressed } from "../core/suppression.js";
+import { normalizeInvasion, softwareTags } from "../invasion/invasion-rules.js";
 
 const SHORT_FLAG = "deviceShort";
 const PROGRESS_FLAG = "deviceSkillProgress";
@@ -51,9 +52,9 @@ export function curtoChanceOnEmp() {
 
 /* ------------------------------------------------------------------ instalar / tirar programa */
 
-/** A natureza da Habilidade de um programa: tecnológica, e mágica se a placa (ou o programa) for. */
+/** A natureza da Habilidade de um programa: a da placa (tecnológica, tecnomágica ou o foco arcano, só mágico); mágica também se o programa for. */
 function programNature(host, programItem) {
-  return { magic: itemIsMagic(host.system) || itemIsMagic(programItem.system ?? {}), tech: true };
+  return { magic: itemIsMagic(host.system) || itemIsMagic(programItem.system ?? {}), tech: itemIsTech(host.system) };
 }
 
 /**
@@ -156,7 +157,7 @@ export async function rekeyHostGrants(actor, fromRef, toRef, programs, hostSyste
     const old = actor.items.find(i => i.type === "skill" && i.flags?.[SYSTEM_ID]?.grantedBySource === oldKey);
     const progress = old ? { level: Number(old.system.level) || 1, xp: Number(old.system.xp) || 0 } : null;
     if (old) await removeGrantedSkill(actor, oldKey);
-    const nature = { magic: itemIsMagic(hostSystem) || itemIsMagic(entry.sourceItem.system ?? {}), tech: true };
+    const nature = { magic: itemIsMagic(hostSystem) || itemIsMagic(entry.sourceItem.system ?? {}), tech: itemIsTech(hostSystem) };
     const created = await createGrantedSkill(actor, grants, deviceSourceKey(toRef, entry.uid), nature);
     if (created && progress) await created.update({ "system.level": progress.level, "system.xp": progress.xp });
   }
@@ -295,19 +296,25 @@ function offFields(device) {
 
 /** O dano Elétrico do desastre (implante/prótese): rola, aplica as defesas de quem veste e posta o card com Aplicar. */
 async function dealDisasterDamage(actor, host, device) {
-  const formula = disasterDamageFormula(device.reserveMax);
+  return dealElectricDamage(actor, { formula: disasterDamageFormula(device.reserveMax), label: `Desastre em ${host.name}`, rollLabel: "Rolagem (desastre)" });
+}
+
+/**
+ * Dano Elétrico de uma fórmula sobre `actor`: rola, aplica as defesas de quem leva e posta o card de dano normal com
+ * Aplicar (o desastre do curto e o Choque da falha de Invasão usam o mesmo caminho). Devolve o dano final.
+ */
+export async function dealElectricDamage(actor, { formula, label, rollLabel = "Rolagem" }) {
   let roll;
   try {
     roll = await new Roll(formula).evaluate();
   } catch (err) {
-    reportError(`Desastre em ${host.name}: fórmula de dano inválida (${formula}).`, err, { gmOnly: true });
+    reportError(`${label}: fórmula de dano inválida (${formula}).`, err, { gmOnly: true });
     return 0;
   }
   const { applyDamageReductions, personalTraceTail } = await import("../combat/damage-roll.js");
   const { damageApplyFlags, withDamageTrace } = await import("../combat/damage-apply.js");
   const mech = { damageElements: ["lightning"], isMagicDamage: false, isAbsoluteDamage: false };
   const reduction = applyDamageReductions(roll.total, mech, actor, { attacker: null });
-  const label = `Desastre em ${host.name}`;
   await roll.toMessage({
     speaker: ChatMessage.getSpeaker({ actor }),
     flavor: `${escapeHtml(label)} — ${escapeHtml(actor.name)}: ${reduction.finalDamage} de dano Elétrico`,
@@ -322,7 +329,7 @@ async function dealDisasterDamage(actor, host, device) {
         sever: reduction.sever,
         label
       }),
-      [{ name: actor.name, rows: [{ label: "Rolagem (desastre)", value: String(roll.total) }, ...personalTraceTail(reduction, actor)] }]
+      [{ name: actor.name, rows: [{ label: rollLabel, value: String(roll.total) }, ...personalTraceTail(reduction, actor)] }]
     )
   });
   return reduction.finalDamage;
@@ -338,6 +345,11 @@ export async function shortCircuit(actor, hostRef, { roll = null } = {}) {
   const host = findDeviceHost(actor, hostRef);
   const device = deviceOf(host);
   if (!device) return null;
+  // O foco arcano não dá curto (a Invasão mágica não tem circuito): a penalidade dele é o foco travado.
+  if (device.nature === "magic") {
+    ui.notifications.warn(`${host.name} é um foco arcano: não dá curto-circuito.`);
+    return null;
+  }
   const d100 = roll ?? (await new Roll("1d100").evaluate()).total;
   const result = rollShortCircuit(d100, shortBands());
   const before = offFields(device);
@@ -378,6 +390,25 @@ export async function shortCircuit(actor, hostRef, { roll = null } = {}) {
   });
   floatTextOnActor(actor, `Curto: ${host.name}`, { fill: "#ff8a8a", fontSize: 26 });
   return { ...result, d100, damage };
+}
+
+/**
+ * "Deck travado" (penalidade de falha da Invasão): a placa (ou o foco arcano) desliga por `rounds` rodadas do relógio do
+ * mundo, o mesmo estado "off" do curto leve. Placa danificada não muda (já está pior). Devolve se travou.
+ */
+export async function lockDevice(actor, hostRef, rounds = 2) {
+  const host = findDeviceHost(actor, hostRef);
+  const device = deviceOf(host);
+  if (!device || device.state === "damaged") return false;
+  await host.update({
+    "system.device.state": "off",
+    "system.device.offMode": "time",
+    "system.device.offCombatId": "",
+    "system.device.offSince": game.time?.worldTime ?? 0,
+    "system.device.offRounds": Math.max(1, Math.floor(Number(rounds)) || 1)
+  });
+  floatTextOnActor(actor, `Travado: ${host.name}`, { fill: "#ff8a8a", fontSize: 26 });
+  return true;
 }
 
 /** O Mestre desfaz um curto (a placa volta ao estado de antes; o dano Elétrico tem o próprio Desfazer). */
@@ -427,6 +458,8 @@ export async function empHitDevices(actor, { reach = 0 } = {}) {
   for (const host of actorDevices(actor)) {
     if (!hostEquipped(host)) continue;
     const device = normalizeDevice(host.system.device);
+    // O PEM não alcança o foco arcano (só a Antimagia o suprime).
+    if (device.nature === "magic") continue;
     const parts = [];
     if (!device.infinite) {
       const drain = empReserveDrain(device.reserve, reach, device.reserveMax);
@@ -586,9 +619,12 @@ export function devicePanelContext(actor) {
       let costTag = "";
       if (grants?.name) {
         const cost = programCost({ skillCost: skill ? effectiveSkillCost(skill.system.cost, skill.system) : Number(grants.cost) || 0, costPerUse: item.system?.program?.costPerUse });
-        costTag = programCostTag({ cost, infinite: device.infinite });
+        costTag = device.nature === "magic" ? (cost > 0 ? `${cost} ${energyLabel}` : "sem custo") : programCostTag({ cost, infinite: device.infinite });
       }
+      const invasion = normalizeInvasion(item.system?.program?.invasion);
       return {
+        invasion: invasion.enabled ? invasion : null,
+        invasionTags: invasion.enabled ? softwareTags({ costText: costTag, invasion }) : [],
         uid: entry.uid,
         name: item.name || "Programa",
         img: item.img || "",
@@ -600,16 +636,19 @@ export function devicePanelContext(actor) {
     });
     const recharge = rechargeOptions(device, { cells, inCombat });
     return {
+      hostNature: device.nature,
+      invasionHost: device.nature === "magic" || programs.some(p => p.invasion),
       ref: host.id,
       name: host.name,
       where: host.isMod ? host.where : `${host.system.weapon?.enabled ? "arma" : "equipado"}${host.system.weapon?.enabled ? " · equipada" : ""}`,
       technomagic: device.nature === "technomagic",
-      stateTag: works ? "" : block.includes("PEM") ? "suprimida" : STATE_TEXT[device.state] ?? "",
+      magic: device.nature === "magic",
+      stateTag: works ? "" : block.includes("PEM") || block.includes("Antimagia") ? "suprimida" : STATE_TEXT[device.state] ?? "",
       blocked: block,
       damaged: device.state === "damaged",
       off: device.state === "off",
       infinite: device.infinite,
-      reserveText: device.infinite ? "infinita" : `${reserve.current}/${reserve.max}`,
+      reserveText: device.nature === "magic" ? `${energyLabel} normal` : device.infinite ? "infinita" : `${reserve.current}/${reserve.max}`,
       pips: pips.pips.map(on => ({ on })),
       programs,
       freeSlots: layout.freeSlots,
@@ -619,7 +658,7 @@ export function devicePanelContext(actor) {
       rechargeReason: recharge.reason,
       canRecharge: canEdit && recharge.options.length > 0,
       canEdit,
-      canShort: isGM,
+      canShort: isGM && device.nature !== "magic",
       canRepair: canRepairHere && (device.state !== "normal"),
       energyLabel
     };
@@ -652,7 +691,8 @@ export function deviceSentenceContext(actor, skill) {
   if (!isDevicesEnabled()) return null;
   const found = deviceSkillHost(actor, skill, SYSTEM_ID);
   const device = found ? liveDevice(found.host) : null;
-  if (!device) return null;
+  // O foco arcano paga em Mana normal: a frase da Habilidade fica com o custo de sempre.
+  if (!device || device.nature === "magic") return null;
   return {
     name: found.host.name,
     infinite: device.infinite,

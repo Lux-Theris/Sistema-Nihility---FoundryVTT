@@ -326,7 +326,7 @@ export async function postRequestCard({ kind, hostUuid, moduleId = "", actorUuid
 async function resolveRequest(message, approve, rounds) {
   const req = message.getFlag(SYSTEM_ID, REQUEST_FLAG);
   if (!req || req.status !== "open") return;
-  let result = approve ? "" : "Recusado.";
+  let result = "";
   if (approve) {
     try {
       result = await applyRequest(req, rounds);
@@ -590,6 +590,13 @@ export const RELAY_HANDLERS = {
       if ((module.system.hp?.value ?? 0) <= 0) return refuse(`${module.name} já está destruído`);
       await sabotageAsGm({ host, boarder, module, weaponId: typeof payload.weaponId === "string" ? payload.weaponId : "" });
       return;
+    }
+    // Invasão (lote 3): o Hackear passa pelo minigame antes do card (só com a Invasão tecnológica ligada; o Mestre não joga).
+    if (action === "hack" && !user.isGM) {
+      const { shipHackGate } = await import("../invasion/ship-hack.js");
+      const gate = await shipHackGate({ payload, host, boarder, module });
+      if (gate.refuse) return refuse(gate.refuse);
+      if (!gate.pass) return;
     }
     if (user.isGM) {
       // O Mestre que aperta o botão é quem aprova: aplica na hora.

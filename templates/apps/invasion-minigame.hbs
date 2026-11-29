@@ -1,0 +1,55 @@
+<div class="inv-body inv-skin-{{skin}} inv-game-{{gameId}}">
+  <div class="inv-top">
+    <b class="inv-title">{{gameName}}</b>
+    <span class="inv-time" title="Tempo que resta (relógio real)">{{timeText}}</span>
+    <span class="inv-tag" title="{{attemptsTitle}}">{{attemptsText}}</span>
+  </div>
+
+  {{#if isSequence}}
+  <div class="inv-seq-row">
+    <span class="inv-hint">{{sequenceLabel}}:</span>
+    <span class="inv-seq">{{#each sequence as |s|}}<b class="{{#if s.done}}done{{/if}} {{#if s.next}}next{{/if}}">{{s.code}}</b>{{/each}}</span>
+  </div>
+  <div class="inv-grid" style="--inv-size: {{size}}" role="grid" aria-label="Grade de códigos">
+    {{#each rows as |row|}}{{#each row.cells as |cell|}}<button type="button" class="inv-cell {{#if cell.line}}line{{/if}} {{#if cell.used}}used{{/if}} {{#if cell.pick}}pick{{/if}}" data-action="pick" data-r="{{cell.r}}" data-c="{{cell.c}}" {{#if cell.used}}disabled{{/if}}>{{cell.code}}</button>{{/each}}{{/each}}
+  </div>
+  <div class="inv-hint">Escolha na {{lineHint}} marcada, depois na coluna do que escolheu, alternando; cada casa uma vez.</div>
+  {{/if}}
+
+  {{#if isCircuit}}
+  <div class="inv-circuit" style="--inv-cols: {{cols}}" role="grid" aria-label="Circuito">
+    {{#each circuitRows as |row|}}
+    <span class="inv-gut {{#if row.source}}on{{/if}}" title="{{../sourceLabel}}">{{#if row.source}}▶{{/if}}</span>
+    {{#each row.cells as |cell|}}<button type="button" class="inv-tile {{#if cell.lit}}lit{{/if}}" data-action="rotate" data-r="{{cell.r}}" data-c="{{cell.c}}" title="Girar a peça">{{{cell.svg}}}</button>{{/each}}
+    <span class="inv-gut {{#if row.sink}}on{{/if}}" title="{{../sinkLabel}}">{{#if row.sink}}◉{{/if}}</span>
+    {{/each}}
+  </div>
+  <div class="inv-hint">{{sourceLabel}} à esquerda, {{sinkLabel}} à direita. Peças acesas já recebem corrente.</div>
+  {{/if}}
+
+  {{#if isPassword}}
+  <div class="inv-guess">
+    {{#each guessed as |g|}}<div><b>{{g.code}}</b><span>{{g.text}}</span></div>{{/each}}
+    {{#if candidates.length}}<div class="inv-blank"><b>{{blank}}</b><span>?</span></div>{{/if}}
+  </div>
+  <div class="inv-cands">
+    {{#each candidates as |cand|}}<button type="button" class="inv-cand" data-action="guess" data-index="{{cand.index}}">{{cand.code}}</button>{{/each}}
+  </div>
+  {{/if}}
+
+  {{#if isTrace}}
+  <div class="inv-trace-row"><span class="inv-hint">{{traceLabel}}:</span><b class="inv-streak">{{hitsText}}</b></div>
+  <div class="inv-track" aria-label="Trilha do sinal">
+    <span class="inv-zone" style="left: {{zoneLeft}}%; width: {{zoneWidth}}%"></span>
+    <span class="inv-cursor" style="left: {{cursorLeft}}%"></span>
+  </div>
+  <div class="inv-actions inv-lockrow"><button type="button" class="inv-lock" data-action="lock" title="Trava o sinal (Espaço)">Travar sinal (Espaço)</button></div>
+  {{/if}}
+
+  <div class="inv-hint">{{help}} {{hint}}</div>
+  {{#if lastNote}}<div class="inv-note">{{lastNote}}</div>{{/if}}
+  <div class="inv-actions">
+    {{#if isSequence}}<button type="button" data-action="restart" {{#unless canRestart}}disabled{{/unless}} title="Limpa o que escolheu e gasta uma tentativa">Recomeçar</button>{{/if}}
+    <button type="button" class="danger" data-action="giveUp" title="Desistir conta como falha (Esc também)">Desistir</button>
+  </div>
+</div>

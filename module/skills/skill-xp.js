@@ -7,11 +7,17 @@
  *
  * Skill concedida por Item/Módulo não ganha XP (é fixa), igual à XP de Resistência.
  */
-import { isFeatureEnabled, getFeatureOption } from "../core/config.js";
+import { SYSTEM_ID, isFeatureEnabled, getFeatureOption } from "../core/config.js";
 import { SHIP_PERCENT_PATHS } from "./effect-targets.js";
 import { runAsGm } from "../helpers/gm-relay.js";
 import { skillUseXp, effectEntryMeasures, largestXpMeasures } from "./skill-xp-rules.js";
 import { masteryXpFromConfig, masteryEarnsXp } from "../combat/weapon-mastery-rules.js";
+import { parseDeviceSourceKey } from "../economy/device-rules.js";
+
+/** A Skill foi concedida por um programa de placa (`grantedBySource` = `device:<placa>:<uid>`)? */
+function isProgramGranted(item) {
+  return Boolean(parseDeviceSourceKey(item?.flags?.[SYSTEM_ID]?.grantedBySource));
+}
 
 export function skillXpConfig() {
   return {
@@ -82,7 +88,9 @@ export async function grantSkillUseXp(skill, measures) {
       return;
     }
     const item = typeof skill === "string" ? await fromUuid(skill) : skill;
-    if (!item || item.type !== "skill" || item.system.isItemGranted) return;
+    // Habilidade de Item não ganha XP, salvo a de um programa de placa (Lote 9/Invasão): o nível e o XP dela ficam
+    // guardados no programa ao tirar e voltam ao reinstalar, então ela cresce com o uso (sessão 16).
+    if (!item || item.type !== "skill" || (item.system.isItemGranted && !isProgramGranted(item))) return;
     if (!item.isOwner) {
       await runAsGm("skillUseXp", { skillUuid: item.uuid, measures });
       return;
@@ -141,7 +149,7 @@ export const RELAY_HANDLERS = {
    */
   async skillUseXp({ skillUuid, measures, mastery }) {
     const skill = typeof skillUuid === "string" ? await fromUuid(skillUuid) : null;
-    if (!skill || skill.type !== "skill" || skill.system.isItemGranted || !Array.isArray(measures)) return;
+    if (!skill || skill.type !== "skill" || (skill.system.isItemGranted && !isProgramGranted(skill)) || !Array.isArray(measures)) return;
     if (!isFeatureEnabled("skillUseXp")) return;
     // Maestria de arma (H6): a fatia vem da configuração do Mestre, e só vale para uma Maestria que ainda sobe.
     if (mastery && (!isFeatureEnabled("weaponMastery") || !skill.system.weaponMastery || !masteryEarnsXp(skill.system, { maxLevel: getFeatureOption("weaponMastery", "masteryMaxLevel") }))) return;

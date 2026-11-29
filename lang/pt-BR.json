@@ -1,6 +1,5 @@
 {
   "_comment": "Só as chaves TYPES.* têm efeito: o Foundry as usa para nomear os tipos de documento (diálogo de criação, títulos padrão). O resto da interface é escrito em pt-BR direto nos templates/JS — o sistema não chama game.i18n. As chaves NIHILITY.* que existiam aqui nunca eram lidas por nada e foram removidas para o arquivo não prometer uma tradução que não acontece. Traduzir o sistema de verdade exigiria uma passada de internacionalização, não só preencher este arquivo.",
-
   "TYPES.Actor.character": "Personagem",
   "TYPES.Actor.starship": "Nave",
   "TYPES.Actor.vehicle": "Veículo",
@@ -14,5 +13,8 @@
   "TYPES.RegionBehavior.nihilityTrap": "Armadilha (Nihility)",
   "TYPES.RegionBehavior.nihilityTimeRate": "Ritmo do tempo (Nihility)",
   "TYPES.RegionBehavior.nihilityAnchor": "Âncora (Nihility)",
-  "TYPES.RegionBehavior.nihilityDomain": "Domínio (Nihility)"
+  "TYPES.RegionBehavior.nihilityDomain": "Domínio (Nihility)",
+  "TYPES.RegionBehavior.nihilityAboard": "A bordo (Nihility)",
+  "TYPES.RegionBehavior.nihilityTerminal": "Terminal (Nihility)",
+  "TYPES.RegionBehavior.nihilitySelo": "Selo (Nihility)"
 }

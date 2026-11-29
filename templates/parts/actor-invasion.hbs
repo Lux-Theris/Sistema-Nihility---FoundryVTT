@@ -1,0 +1,61 @@
+<section class="tab sheet-body {{tabs.invasion.cssClass}}" data-group="primary" data-tab="invasion">
+  <div class="nihility-invasion-tab">
+    {{#if invasionTab.hosts.length}}
+    <div class="inv-cols">
+      {{#each invasionTab.hosts as |host|}}
+      <div class="inv-sec" data-device-ref="{{host.ref}}">
+        <div class="inv-head">
+          <span class="inv-tg {{host.tagClass}}">{{host.tag}}</span>
+          <h4>{{host.name}}</h4>
+          <span class="inv-hint">{{host.where}}</span>
+          {{#if host.stateTag}}<span class="inv-tg d" title="{{host.blocked}}">{{host.stateTag}}</span>{{/if}}
+        </div>
+        <div class="inv-row">
+          <span class="grow">{{host.costLabel}}</span>
+          {{#if host.magic}}
+          <b class="inv-mono">{{host.reserveText}}</b>
+          {{else}}
+          <span class="inv-pips" title="Reserva {{host.reserveText}}">{{#each host.pips as |pip|}}<i class="inv-pip {{#unless pip.on}}off{{/unless}}"></i>{{/each}}</span>
+          <b class="inv-mono">{{host.reserveText}}</b>
+          {{#if host.canEdit}}{{#unless host.infinite}}<button type="button" class="inv-btn" data-action="deviceRecharge" {{#unless host.canRecharge}}disabled title="{{host.rechargeReason}}"{{else}}title="Recarregar a Reserva"{{/unless}}>Recarregar</button>{{/unless}}{{/if}}
+          {{/if}}
+        </div>
+        <div class="inv-hint">{{host.costNote}}</div>
+        {{#each host.software as |prog|}}
+        <div class="inv-slot on">
+          <b class="grow">{{prog.name}}</b>
+          {{#each prog.invasionTags as |tagText|}}<span class="inv-tg">{{tagText}}</span>{{/each}}
+          {{#if host.canEdit}}<button type="button" class="inv-btn" data-action="deviceUninstall" data-uid="{{prog.uid}}" title="Tirar: volta ao inventário">Tirar</button>{{/if}}
+        </div>
+        {{/each}}
+        {{#each host.freeSlots}}
+        <div class="inv-slot"><span class="grow inv-hint">encaixe livre (arraste {{host.slotNoun}})</span></div>
+        {{/each}}
+        {{#if host.otherCount}}<div class="inv-hint">+{{host.otherCount}} outro(s) programa(s) nesta placa (aba Inventário).</div>{{/if}}
+      </div>
+      {{/each}}
+    </div>
+    {{else}}
+    <div class="inv-sec inv-empty">Nenhum cyberdeck nem foco arcano de Invasão equipado. Equipe uma placa (ou instale o implante) e arraste um software ou feitiço de quebra sobre ela.</div>
+    {{/if}}
+
+    <div class="inv-sec">
+      <div class="inv-head"><h4>Minhas defesas</h4><span class="inv-hint">Contra quem tenta invadir você</span></div>
+      {{#each invasionTab.defenses as |def|}}
+      <div class="inv-defense" title="{{def.hint}}">
+        <span class="grow">{{def.label}}
+          <button type="button" class="inv-explain" data-action="explainStat" data-stat="invasion:{{def.key}}" title="De onde vem">ⓘ</button>
+          {{#if def.hasBonus}}<span class="inv-hint">(base {{def.base}} {{def.bonusText}} de itens e Skills)</span>{{/if}}
+        </span>
+        {{#if @root.invasionTab.canEditBase}}
+        <input type="number" min="0" step="1" name="{{def.path}}" value="{{def.base}}" aria-label="{{def.label}}: base"/>
+        {{/if}}
+        <b class="inv-mono">{{def.total}}</b>
+      </div>
+      {{/each}}
+      <div class="inv-hint">A base é do Mestre; implantes, itens equipados e Skills somam por cima (campo Firewall / Proteção arcana de "Enquanto equipado").</div>
+    </div>
+
+    <div class="inv-banner">Cada versão liga e desliga sozinha (Módulos do Sistema). Androide e Ciborgue podem ter o deck numa parte do corpo, num implante. Tecnomágico gasta Reserva e, sem Reserva, {{#if invasionTab.magicOn}}Mana{{else}}energia{{/if}}.</div>
+  </div>
+</section>

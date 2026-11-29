@@ -13,7 +13,7 @@ import { LUCK_SCOPES, LUCK_SCOPE_LABELS, luckPercentText } from "../combat/luck-
 import { SYSTEM_ID, NIHILITY, getDamageElement, getAttributeLabel, getVitalFormula, getEnergyLabelForActor, isMovementEnabled, describeMovement, getNpcTierConfig } from "../core/config.js";
 import { NPC_TIER_LABELS } from "../npc/npc-generator-rules.js";
 import { readEffectChanges, effectModes } from "../helpers/foundry-compat.js";
-import { titleBonusSources, itemAttributeSources, statModifierSources, originBonusSources } from "../data/character-model.js";
+import { titleBonusSources, itemAttributeSources, statModifierSources, itemStatSources, originBonusSources } from "../data/character-model.js";
 import { conditionalModifierSources, buildModifierContext } from "../combat/conditional-context.js";
 import { sumConditionalModifiers, percentOfTotal, ruleScaleText, matchesWhen } from "../combat/conditional-modifiers.js";
 import { explainAttribute, explainVital, explainResistance } from "../combat/stat-explain.js";
@@ -119,6 +119,8 @@ export class StatBreakdownApp extends HandlebarsApplicationMixin(ApplicationV2) 
 
   #statLabel() {
     if (this.stat === "luck") return "Sorte";
+    if (this.stat === "invasion:firewall") return "Firewall";
+    if (this.stat === "invasion:arcane") return "Proteção arcana";
     if (this.stat.startsWith("resist:")) {
       const target = this.stat.slice(7);
       return `Resistência a ${target === "general" ? "tudo (Geral)" : getDamageElement(target)?.label ?? target}`;
@@ -131,7 +133,7 @@ export class StatBreakdownApp extends HandlebarsApplicationMixin(ApplicationV2) 
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.statLabel = this.#statLabel();
-    context.sections = this.stat.startsWith("resist:") ? this.#resistSections() : this.stat === "luck" ? this.#luckSections() : this.stat === "hp" || this.stat === "energy" ? this.#vitalSections() : this.#attributeSections();
+    context.sections = this.stat.startsWith("invasion:") ? this.#invasionSections() : this.stat.startsWith("resist:") ? this.#resistSections() : this.stat === "luck" ? this.#luckSections() : this.stat === "hp" || this.stat === "energy" ? this.#vitalSections() : this.#attributeSections();
     return context;
   }
 
@@ -147,6 +149,24 @@ export class StatBreakdownApp extends HandlebarsApplicationMixin(ApplicationV2) 
         hint: "Skill de Resistência soma com o melhor Título/Espécie; as fraquezas da origem descontam por cima (sem piso: −100% dobra o dano, −200% triplica). Imunidade (100% ou mais) vale antes da fraqueza.",
         rows: rows.length ? rows : [{ label: "Nenhuma fonte", detail: "", kind: "", value: "—", uuid: "", unknown: false }],
         result: { label: "Total", value: total }
+      }
+    ];
+  }
+
+  /** Firewall e Proteção arcana (Invasão, 1.127.0): a base do Mestre mais o que Skills, Itens equipados, implantes e programas somam. */
+  #invasionSections() {
+    const key = this.stat === "invasion:arcane" ? "arcane" : "firewall";
+    const defense = this.actor.system.invasionDefense?.[key] ?? { base: 0, bonus: 0, total: 0 };
+    const sources = itemStatSources(this.actor, key);
+    const rows = [{ label: "Base (definida pelo Mestre)", detail: "", kind: "Base", value: String(defense.base), uuid: "", unknown: false }, ...sources.map(row)];
+    return [
+      {
+        title: "Parcelas",
+        hint: key === "firewall"
+          ? "Defende contra a Invasão tecnológica: quanto maior contra o nível da Skill de quem invade, mais apertado o minigame (tempo, grade e tentativas). Fonte tecnológica suprimida (PEM) não conta."
+          : "Defende contra a Invasão mágica (feitiços de quebra), do mesmo jeito. Fonte mágica suprimida (Antimagia) não conta.",
+        rows,
+        result: { label: "Total", value: defense.total }
       }
     ];
   }

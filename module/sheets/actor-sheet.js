@@ -59,6 +59,7 @@ import {
 } from "../creation/creation.js";
 import { registerItemInCompendium } from "../core/compendium.js";
 import { shopTabAvailable, shopTabContext, bindShopTab, SHOP_TAB_ACTIONS } from "./shop-tab.js";
+import { invasionTabAvailable, invasionTabContext } from "./invasion-tab.js";
 import { convertActorCurrency, transferCurrency } from "../economy/currency.js";
 import { rollAttribute, buildAttributeRollFormula } from "../core/dice.js";
 import { rollInitiativeForActor, getInitiativeLabel } from "../combat/combat.js";
@@ -303,6 +304,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     anatomy: { template: `systems/${SYSTEM_ID}/templates/parts/actor-anatomy.hbs`, scrollable: [""] },
     origin: { template: `systems/${SYSTEM_ID}/templates/parts/actor-origin.hbs`, scrollable: [""] },
     shop: { template: `systems/${SYSTEM_ID}/templates/parts/actor-shop.hbs`, scrollable: [""] },
+    invasion: { template: `systems/${SYSTEM_ID}/templates/parts/actor-invasion.hbs`, scrollable: [""] },
     biography: { template: `systems/${SYSTEM_ID}/templates/parts/actor-biography.hbs`, scrollable: [""] }
   };
 
@@ -633,6 +635,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     if (isAnatomyEnabled() && !this.#computeTrim().anatomy.hide && !inCreation(this.actor)) ids.push("anatomy");
     ids.push("origin");
     if (shopTabAvailable(this.actor)) ids.push("shop");
+    if (invasionTabAvailable(this.actor)) ids.push("invasion");
     ids.push("biography");
     return ids;
   }
@@ -640,7 +643,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
   /** @override A lista de abas varia (Anatomia, Inventário): é montada aqui, com o selo "vazio para o jogador" da Anatomia. */
   _getTabsConfig(group) {
     if (group !== "primary") return super._getTabsConfig(group);
-    const labels = { ficha: "Ficha", inventory: "Inventário", anatomy: "Anatomia", origin: "Origem", shop: "Loja", biography: "Biografia" };
+    const labels = { ficha: "Ficha", inventory: "Inventário", anatomy: "Anatomia", origin: "Origem", shop: "Loja", invasion: "Invasão", biography: "Biografia" };
     const gmEmpty = this.#computeTrim().anatomy.gmEmpty;
     return {
       initial: "ficha",
@@ -654,14 +657,14 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
 
   /** A parte de uma aba que não existe nesta ficha (ver _configureRenderParts). */
   #partGone(partId) {
-    return (partId === "inventory" || partId === "anatomy" || partId === "shop") && !this.#availableTabs().includes(partId);
+    return (partId === "inventory" || partId === "anatomy" || partId === "shop" || partId === "invasion") && !this.#availableTabs().includes(partId);
   }
 
   /** @override Tira as partes das abas que não existem nesta ficha. */
   _configureRenderParts(options) {
     const parts = super._configureRenderParts(options);
     const available = this.#availableTabs();
-    for (const id of ["inventory", "anatomy", "shop"]) if (!available.includes(id)) delete parts[id];
+    for (const id of ["inventory", "anatomy", "shop", "invasion"]) if (!available.includes(id)) delete parts[id];
     return parts;
   }
 
@@ -782,6 +785,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     else if (partId === "anatomy") this.#prepareAnatomyContext(context);
     else if (partId === "origin") this.#prepareOriginContext(context);
     else if (partId === "shop") shopTabContext(this, context);
+    else if (partId === "invasion") invasionTabContext(this, context);
     return context;
   }
 
@@ -1182,7 +1186,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     }
     if (rendered("origin")) this._onRenderOriginGrid();
     // Arrastando um programa: verde na placa onde cabe, vermelho onde não cabe (o motivo aparece na linha).
-    if (rendered("inventory")) this.element.querySelectorAll("[data-device-ref]").forEach(row => {
+    if (rendered("inventory") || rendered("invasion")) this.element.querySelectorAll("[data-device-ref]").forEach(row => {
       row.addEventListener("dragenter", () => {
         const fit = dragFitFor(this.actor, row.dataset.deviceRef);
         if (!fit) return;

@@ -58,6 +58,7 @@ import { performReroll } from "./reroll.js";
 import { applyBorrowedCooldown, isBorrowedUseAllowed, borrowedVia } from "./borrowed-skills.js";
 import { isCombinedSkill, combinedPartMech, combinedSentence, resolveMagicDampen, dampenLine } from "./combined-rules.js";
 import { reportError } from "../helpers/report.js";
+import { invasionProgramOf } from "../invasion/invasion-state.js";
 
 /**
  * Ponto de entrada único de "Usar Habilidade".
@@ -130,7 +131,7 @@ async function runSkillEffect(sourceActor, skillId, options = {}, timers = { rat
   if (!resolved) return null;
   const ctx = { sourceActor, skillId, options, timers, ...resolved };
 
-  for (const step of [toggleOffIfActive, checkUseBlocks, checkPlaceAndField, checkSpacePlan, checkScryMark, checkReviveTarget]) {
+  for (const step of [toggleOffIfActive, checkUseBlocks, checkPlaceAndField, checkSpacePlan, checkScryMark, checkReviveTarget, checkInvasionTarget]) {
     const stop = await step(ctx);
     if (stop) return stop.value;
   }
@@ -139,7 +140,7 @@ async function runSkillEffect(sourceActor, skillId, options = {}, timers = { rat
   if (paying.stop) return paying.value;
   Object.assign(ctx, paying);
 
-  for (const step of [payDeviceReserve, startPreparationIfNeeded, checkRewindEnergy, payUseCost]) {
+  for (const step of [payDeviceReserve, startPreparationIfNeeded, checkRewindEnergy, payUseCost, invasionGate]) {
     const stop = await step(ctx);
     if (stop) return stop.value;
   }
@@ -180,6 +181,16 @@ function resolveUsedSkill(sourceActor, skillId, options) {
   const combined = Boolean(options.combined) && options.subSkillIndex == null && isCombinedSkill(skill.system);
   // Chances que a progressão por chance (1.124.0) deu: guardadas na Skill-mãe; a Sub-Skill lê as dela (chaves com o prefixo tirado).
   if (options.subSkillIndex != null && mech !== skill.system) mech = { ...(typeof mech.toObject === "function" ? mech.toObject() : mech), chanceBonus: subChanceBonus(skill.system.chanceBonus, mech.uid) };
+  // Software de Invasão (1.127.0): o upload (Preparo) vem do programa, e a Skill leva a natureza da versão (o PEM/Interferência
+  // barram a tecnológica, a Antimagia a mágica) mesmo que a marca tenha sido tirada à mão.
+  const invasion = options.borrowedSkill ? null : invasionProgramOf(sourceActor, skill);
+  if (invasion) {
+    const patch = {};
+    if (invasion.invasion.prepRounds > 0 && !(Number(mech.prepTurns) > 0)) patch.prepTurns = invasion.invasion.prepRounds;
+    if (invasion.version === "magic" && mech.isMagic !== true) patch.isMagic = true;
+    if (invasion.version === "tech" && mech.isTech !== true) patch.isTech = true;
+    if (Object.keys(patch).length) mech = { ...plainMech(mech), ...patch };
+  }
   return { skill, mech, label, combined };
 }
 
@@ -310,6 +321,63 @@ async function checkReviveTarget(ctx) {
   if (!refusal) return null;
   ui.notifications?.warn(`${escapeHtml(label)}: ${escapeHtml(target.name)} ${refusal}. Nada foi gasto.`);
   return stopUse(null);
+}
+
+/**
+ * Software de Invasão (1.127.0), ANTES de pagar: a versão está ligada? há alvo? o alvo tem tecnologia (ou magia)? Recusa com aviso
+ * e sem gastar nada. Guarda o plano (versão, dificuldade, minigame) em `ctx.invasionPlan` para `invasionGate`. Uma Skill que
+ * não é de Invasão passa direto.
+ */
+async function checkInvasionTarget(ctx) {
+  const { sourceActor, skill, mech, label, options, combined } = ctx;
+  if (combined || options.borrowedSkill || !invasionProgramOf(sourceActor, skill)) return null;
+  if (options.invasionTerminal) {
+    const { planTerminalInvasion } = await import("../invasion/terminal.js");
+    const planned = planTerminalInvasion({ sourceActor, skill, mech, label, terminal: options.invasionTerminal, subSkillIndex: options.subSkillIndex ?? null });
+    if (!planned.ok) return stopUse(null);
+    ctx.invasionPlan = planned.plan;
+    return null;
+  }
+  const { planInvasion } = await import("../invasion/invasion.js");
+  const planned = planInvasion({ sourceActor, skill, mech, label, targetActor: options.targetActor ?? null, subSkillIndex: options.subSkillIndex ?? null });
+  if (!planned) return null;
+  if (!planned.ok) return stopUse(null);
+  ctx.invasionPlan = planned.plan;
+  return null;
+}
+
+/**
+ * A Invasão acontece DEPOIS de pagar (a falha gasta o custo do mesmo jeito): abre o minigame no cliente de quem usa e
+ * espera. Falhou, o uso acaba aqui (devolve `true`: o custo foi gasto e a Recarga conta, e o Desfazer uso continua
+ * valendo); deu certo, os efeitos caem pelo caminho de sempre, com XP por uso. Um uso que só começa o Preparo (upload)
+ * ainda não chegou aqui: o minigame abre no disparo.
+ */
+async function invasionGate(ctx) {
+  const plan = ctx.invasionPlan;
+  if (!plan) return null;
+  // Disparo de um Preparo cujo minigame já foi vencido no começo do upload (ver startPreparationIfNeeded).
+  // Terminal/Selo (lote 3): o que o sucesso faz o Mestre executa pelo relay (sem Ator para os efeitos da Skill cair): o uso acaba aqui.
+  if (ctx.options.invasionPassed) return plan.kind === "terminal" ? stopUse(true) : null;
+  const { playInvasion } = await import("../invasion/invasion.js");
+  const outcome = await playInvasion(plan);
+  ctx.invasionOutcome = outcome;
+  return outcome.success && plan.kind !== "terminal" ? null : stopUse(true);
+}
+
+/**
+ * "Virar para sucesso" no card do Mestre: os efeitos da Skill caem agora no alvo, sem cobrar o custo de novo (já foi pago na
+ * falha) e sem a Recarga. Roda no cliente do Mestre. Devolve se aplicou.
+ */
+export async function landInvasionSuccess({ sourceActor, skillId, subSkillIndex = null, targetActor }) {
+  const options = { targetActor, subSkillIndex };
+  const resolved = resolveUsedSkill(sourceActor, skillId, options);
+  if (!resolved || !targetActor) return false;
+  const ctx = {
+    sourceActor, skillId, options, ...resolved,
+    investRatio: 1, markFactor: 1, cost: 0, paid: 0, viaMark: null, investConfig: getManaInvestConfig(), manaDensity: 1
+  };
+  const mech = await resolveUsePower(ctx);
+  return Boolean(await dispatchMechanic({ sourceActor, skill: ctx.skill, skillId, mech, label: ctx.label, options, viaMark: null }));
 }
 
 /** Ver pela Marca (1.123.0): sem uma Marca de quem usa no alvo (ou com o recurso desligado), o uso é recusado ANTES de pagar. */
@@ -451,7 +519,18 @@ async function startPreparationIfNeeded(ctx) {
   if (firstDue > 0) await sourceActor.update({ [energyValuePath(sourceActor)]: current - firstDue });
   await commitDeviceIfPlanned(ctx);
   if (prepGate.resisted) await creditManipulation(prepGate.skill);
-  await startPreparation({ actor: sourceActor, skill, subSkillIndex: options.subSkillIndex ?? null, payments, investRatio, options: packUseOptions(options) });
+  // Invasão com Preparo (upload, sessão 16): o minigame é jogado AGORA, no cliente de quem usa. O disparo do Preparo roda
+  // no Mestre designado no começo do turno e não pode abrir a janela na tela dele. Falhou: o upload nem começa (a 1ª parte
+  // do Custo já saiu, como numa falha comum). Deu certo: o disparo leva `invasionPassed` e pula o minigame.
+  let prepOptions = options;
+  if (ctx.invasionPlan) {
+    const { playInvasion } = await import("../invasion/invasion.js");
+    const outcome = await playInvasion(ctx.invasionPlan);
+    ctx.invasionOutcome = outcome;
+    if (!outcome.success) return stopUse(true);
+    prepOptions = { ...options, invasionPassed: true };
+  }
+  await startPreparation({ actor: sourceActor, skill, subSkillIndex: options.subSkillIndex ?? null, payments, investRatio, options: packUseOptions(prepOptions), turns: Number(mech.prepTurns) || 0 });
   timers.skip = true;
   const energyName = escapeHtml(getEnergyLabelForActor(sourceActor));
   await ChatMessage.create({

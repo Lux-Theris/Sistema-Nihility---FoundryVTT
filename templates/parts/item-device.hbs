@@ -1,21 +1,23 @@
 <section class="tab sheet-body {{tabs.device.cssClass}}" data-group="primary" data-tab="device">
   <div class="sec">
     <div class="sec-body">
-      <label class="toggle"><input type="checkbox" name="system.device.enabled" {{#if system.device.enabled}}checked{{/if}}/><span class="toggle-track"></span><span>Este Item tem placa</span><span class="help" title="Uma placa é um aparelho que roda programas, com encaixes e uma Reserva de energia própria. Qualquer Item Geral, implante ou prótese pode ter placa. Toda placa é tecnológica; a tecnomágica também sofre a Antimagia.">?</span></label>
+      <label class="toggle"><input type="checkbox" name="system.device.enabled" {{#if system.device.enabled}}checked{{/if}}/><span class="toggle-track"></span><span>Este Item tem placa</span><span class="help" title="Uma placa é um aparelho que roda programas, com encaixes e uma Reserva de energia própria. Qualquer Item Geral, implante ou prótese pode ter placa. A placa é tecnológica (o PEM a alcança); a tecnomágica também sofre a Antimagia; o foco arcano é só mágico (a Invasão mágica).">?</span></label>
     </div>
   </div>
   {{#if system.device.enabled}}
   <div class="sec">
     <div class="sec-head">Placa (aparelho que roda programas)</div>
     <div class="sec-body g2">
-      <div class="fld span-all"><span class="fld-label">Natureza <span class="help" title="Tecnológica nunca gasta energia: sem Reserva, o programa não roda. Tecnomágica gasta a Reserva e, sem ela, completa com a energia (Mana).">?</span></span>
+      <div class="fld span-all"><span class="fld-label">Natureza <span class="help" title="Tecnológica nunca gasta energia: sem Reserva, o programa não roda. Tecnomágica gasta a Reserva e, sem ela, completa com a energia (Mana). Foco arcano: não tem Reserva; os programas (feitiços de quebra) pagam o Custo da Habilidade em Mana normal; só a Antimagia o suprime e não dá curto.">?</span></span>
         <div class="seg" role="radiogroup" aria-label="Natureza">
           {{#each deviceNatureSeg as |opt|}}<label class="seg-opt {{#if opt.checked}}on{{/if}}"><input type="radio" name="system.device.nature" value="{{opt.value}}" {{#if opt.checked}}checked{{/if}}/>{{opt.label}}</label>{{/each}}
         </div>
       </div>
       <label class="fld"><span class="fld-label">Encaixes <span class="help" title="Quantos programas cabem (cada programa ocupa 1 ou mais encaixes).">?</span></span><input class="num" type="number" min="0" name="system.device.slots" value="{{system.device.slots}}"/></label>
+      {{#unless deviceIsMagic}}
       <label class="fld"><span class="fld-label">Reserva máxima</span><input class="num" type="number" min="0" name="system.device.reserveMax" value="{{system.device.reserveMax}}"/></label>
-      {{#if deviceIsGM}}<label class="fld"><span class="fld-label">Reserva atual <span class="help" title="Só o Mestre ajusta à mão. O uso dos programas, o Descanso, a Célula e o PEM mexem aqui sozinhos.">?</span></span><input class="num" type="number" min="0" name="system.device.reserve" value="{{system.device.reserve}}"/></label>{{/if}}
+      {{/unless}}
+      {{#if deviceIsGM}}{{#unless deviceIsMagic}}<label class="fld"><span class="fld-label">Reserva atual <span class="help" title="Só o Mestre ajusta à mão. O uso dos programas, o Descanso, a Célula e o PEM mexem aqui sozinhos.">?</span></span><input class="num" type="number" min="0" name="system.device.reserve" value="{{system.device.reserve}}"/></label>{{/unless}}{{/if}}
       <div class="fld span-all"><span class="fld-label">Aceita</span>
         <div class="seg" role="radiogroup" aria-label="Aceita">
           {{#each deviceAcceptsSeg as |opt|}}<label class="seg-opt {{#if opt.checked}}on{{/if}}"><input type="radio" name="system.device.accepts" value="{{opt.value}}" {{#if opt.checked}}checked{{/if}}/>{{opt.label}}</label>{{/each}}
@@ -23,6 +25,9 @@
       </div>
     </div>
   </div>
+  {{#if deviceIsMagic}}
+  <div class="strip info">Foco arcano: sem Reserva. Cada feitiço de quebra instalado paga o Custo da Habilidade em Mana normal (nunca a Reserva). A Antimagia o suprime; o PEM não, e ele não dá curto-circuito.</div>
+  {{else}}
   <div class="sec">
     <div class="sec-head">Como a Reserva volta</div>
     <div class="sec-body">
@@ -33,6 +38,7 @@
       <p class="hint-inline">A Célula de energia é um consumível comum (Loja, PAD, saque): marque "Célula de energia" na aba Consumível. Um clique em "Recarregar" na ficha gasta uma e enche a Reserva.</p>
     </div>
   </div>
+  {{/if}}
   <div class="sec">
     <div class="sec-head">Programas instalados<span class="sp"></span><span class="sec-head-note">{{devicePrograms.length}} · {{deviceSlotsFree}} encaixe(s) livre(s) · placa {{deviceStateLabel}}</span></div>
     <div class="sec-body tight">

@@ -16,6 +16,10 @@
       <div class="g2 inner-grid">
         <label class="fld"><span class="fld-label">HP Máximo</span><input class="num" type="number" name="system.installedMods.{{index}}.statModifiers.hp" value="{{mod.statModifiers.hp}}"/></label>
         <label class="fld"><span class="fld-label">{{../energyLabel}} Máxima</span><input class="num" type="number" name="system.installedMods.{{index}}.statModifiers.energy" value="{{mod.statModifiers.energy}}"/></label>
+        {{#if @root.invasionOn}}
+        <label class="fld"><span class="fld-label">Firewall</span><input class="num" type="number" name="system.installedMods.{{index}}.statModifiers.firewall" value="{{mod.statModifiers.firewall}}"/></label>
+        <label class="fld"><span class="fld-label">Proteção arcana</span><input class="num" type="number" name="system.installedMods.{{index}}.statModifiers.arcane" value="{{mod.statModifiers.arcane}}"/></label>
+        {{/if}}
       </div>
       <div class="fld">
         <span class="fld-label">Bônus de atributo <span class="help" title="Soma na rolagem; nunca entra no HP/Mana.">?</span></span>

@@ -79,6 +79,10 @@
     <div class="sec-body g2">
       <label class="fld"><span class="fld-label">HP Máximo</span><input class="num" type="number" name="system.statModifiers.hp" value="{{system.statModifiers.hp}}"/></label>
       <label class="fld"><span class="fld-label">{{energyLabel}} Máxima</span><input class="num" type="number" name="system.statModifiers.energy" value="{{system.statModifiers.energy}}"/></label>
+      {{#if invasionOn}}
+      <label class="fld"><span class="fld-label">Firewall <span class="help" title="Soma na Firewall de quem leva (defesa contra a Invasão tecnológica).">?</span></span><input class="num" type="number" name="system.statModifiers.firewall" value="{{system.statModifiers.firewall}}"/></label>
+      <label class="fld"><span class="fld-label">Proteção arcana <span class="help" title="Soma na Proteção arcana de quem leva (defesa contra a Invasão mágica).">?</span></span><input class="num" type="number" name="system.statModifiers.arcane" value="{{system.statModifiers.arcane}}"/></label>
+      {{/if}}
     </div>
   </div>
   {{> nihility.regenBlock regen=system.regen energyLabel=energyLabel note="sempre; escala com o nível"}}

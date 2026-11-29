@@ -204,6 +204,8 @@ function shipSystemsSchema({ sizeChoices }) {
     sensorMode: new fields.StringField({ required: false, initial: "active", choices: ["active", "passive"] }),
     /** O Mestre marcou: os sensores sempre a veem (nave aliada, ou uma combinada na história). */
     alwaysDetected: new fields.BooleanField({ required: false, initial: false }),
+    /** Firewall (Invasão, lote 3): a defesa da nave contra o Hackear de uma abordagem (e contra um software). Só o Mestre edita; 0 = sem defesa. */
+    firewall: new fields.NumberField({ required: false, integer: true, initial: 0, min: 0 }),
 
     /**
      * Acoplagem (F2): a outra nave presa a esta, e os Módulos do ponto de acoplamento de cada lado. Gravado nos DOIS

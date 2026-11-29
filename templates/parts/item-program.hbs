@@ -9,7 +9,7 @@
     <div class="sec-head">Programa</div>
     <div class="sec-body g2">
       <label class="fld"><span class="fld-label">Ocupa (encaixes)</span><input class="num" type="number" min="1" name="system.program.slotsUsed" value="{{system.program.slotsUsed}}"/></label>
-      <label class="fld"><span class="fld-label">Custo por uso (Reserva) <span class="help" title="0 = usa o Custo da Habilidade que o programa concede. Maior que 0 troca o Custo dela por este valor, tirado da Reserva da placa.">?</span></span><input class="num" type="number" min="0" name="system.program.costPerUse" value="{{system.program.costPerUse}}"/></label>
+      <label class="fld"><span class="fld-label">Custo por uso <span class="help" title="0 = usa o Custo da Habilidade que o programa concede. Maior que 0 troca o Custo dela por este valor: sai da Reserva da placa, ou da Mana num foco arcano.">?</span></span><input class="num" type="number" min="0" name="system.program.costPerUse" value="{{system.program.costPerUse}}"/></label>
       <div class="fld span-all"><span class="fld-label">Instala em</span>
         <div class="seg" role="radiogroup" aria-label="Instala em">
           {{#each programFitsSeg as |opt|}}<label class="seg-opt {{#if opt.checked}}on{{/if}}"><input type="radio" name="system.program.fits" value="{{opt.value}}" {{#if opt.checked}}checked{{/if}}/>{{opt.label}}</label>{{/each}}
@@ -22,11 +22,13 @@
     <details class="adv" data-adv-key="invasion" {{#if programInvasionFold.open}}open{{/if}}>
       {{> nihility.advSummary fold=programInvasionFold}}
       <div class="adv-body g2">
-        <label class="toggle span-all"><input type="checkbox" name="system.program.invasion.enabled" {{#if system.program.invasion.enabled}}checked{{/if}}/><span class="toggle-track"></span><span>Software de Invasão</span><span class="help" title="Marca o programa como software de invasão (uma placa que só aceita Invasão o exige). A Invasão em si, com o minigame, vem no próximo lote: por enquanto os campos só ficam guardados.">?</span></label>
-        <label class="fld"><span class="fld-label">Minigame</span><input type="text" name="system.program.invasion.minigame" value="{{system.program.invasion.minigame}}" placeholder="sequence"/></label>
-        <label class="fld"><span class="fld-label">Alvo</span><input type="text" name="system.program.invasion.target" value="{{system.program.invasion.target}}" placeholder="tech"/></label>
-        <label class="fld"><span class="fld-label">Preparo (upload, em rodadas)</span><input class="num" type="number" min="0" name="system.program.invasion.prepRounds" value="{{system.program.invasion.prepRounds}}"/></label>
-        <p class="hint-inline span-all">A Invasão em si (o minigame) vem no próximo lote. Aqui os campos só ficam guardados.</p>
+        <label class="toggle span-all"><input type="checkbox" name="system.program.invasion.enabled" {{#if system.program.invasion.enabled}}checked{{/if}}/><span class="toggle-track"></span><span>Software de Invasão / feitiço de quebra</span><span class="help" title="Marca o programa como de Invasão (uma placa que só aceita Invasão o exige). A Habilidade que ele concede invade o alvo escolhido: custo, depois o minigame no relógio real. Sucesso aplica os efeitos da Habilidade; falha gasta o custo e dá ao Mestre o card de penalidades. A versão (tecnológica ou mágica) vem da placa onde ele está instalado: cyberdeck ou foco arcano.">?</span></label>
+        {{#unless invasionOn}}<p class="hint-inline span-all">A Invasão está desligada nas Regras da Mesa (Módulos do Sistema): o programa fica guardado, mas a Habilidade usa-se como uma comum.</p>{{/unless}}
+        <label class="fld"><span class="fld-label">Minigame</span><select name="system.program.invasion.minigame">{{#each programMinigameOptions as |opt|}}<option value="{{opt.value}}" {{#if opt.selected}}selected{{/if}}>{{opt.label}}</option>{{/each}}</select></label>
+        <label class="fld"><span class="fld-label">Alvo <span class="help" title="Ator com tecnologia (Firewall), Ator com magia (Proteção arcana), Terminal/Selo (chega com a Região Terminal) ou os dois. Tecnológico e mágico no mesmo programa só em placa tecnomágica.">?</span></span><select name="system.program.invasion.target">{{#each programTargetOptions as |opt|}}<option value="{{opt.value}}" {{#if opt.selected}}selected{{/if}}>{{opt.label}}</option>{{/each}}</select></label>
+        <label class="fld"><span class="fld-label">Preparo (upload, em rodadas) <span class="help" title="Usa o Preparo de sempre: o custo é pago aos poucos e a Habilidade dispara (e o minigame abre) quando fica pronta. Só conta em combate.">?</span></span><input class="num" type="number" min="0" name="system.program.invasion.prepRounds" value="{{system.program.invasion.prepRounds}}"/></label>
+        {{#if programMinigameHint}}<p class="hint-inline span-all">{{programMinigameHint}}</p>{{/if}}
+        <p class="hint-inline span-all">O Minigame "Sorteado" escolhe um a cada uso. A dificuldade vem da Firewall (ou Proteção arcana) do alvo contra o nível da Habilidade.</p>
       </div>
     </details>
   </div>

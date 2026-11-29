@@ -106,7 +106,10 @@ function regenSchema() {
 function statModifiersSchema() {
   return new fields.SchemaField({
     hp: new fields.NumberField({ required: true, integer: true, initial: 0 }),
-    energy: new fields.NumberField({ required: true, integer: true, initial: 0 })
+    energy: new fields.NumberField({ required: true, integer: true, initial: 0 }),
+    /** Invasão (1.127.0): soma na Firewall e na Proteção arcana de quem leva a fonte (ver invasion-rules.js). */
+    firewall: new fields.NumberField({ required: false, integer: true, initial: 0 }),
+    arcane: new fields.NumberField({ required: false, integer: true, initial: 0 })
   });
 }
 
@@ -1300,13 +1303,13 @@ export class GenericItemDataModel extends foundry.abstract.TypeDataModel {
 
       /**
        * Placa (Lote 9, ver device-rules.js): este Item tem encaixes para programas e uma Reserva própria.
-       * Sempre tecnológica (`nature: "technomagic"` = também mágica). `programs` guarda os programas
+       * Tecnológica (`nature: "technomagic"` = também mágica; `"magic"` = o Foco arcano da Invasão: sem Reserva, a Mana paga). `programs` guarda os programas
        * instalados (`{uid, sourceItem}`, o Item inteiro para voltar ao inventário); regrave a lista inteira.
        * `state`: normal | off (curto leve) | damaged (curto grave/desastre, até consertar).
        */
       device: new fields.SchemaField({
         enabled: new fields.BooleanField({ required: false, initial: false }),
-        nature: new fields.StringField({ required: false, initial: "tech", choices: ["tech", "technomagic"] }),
+        nature: new fields.StringField({ required: false, initial: "tech", choices: ["tech", "technomagic", "magic"] }),
         slots: new fields.NumberField({ required: false, integer: true, initial: 2, min: 0 }),
         reserveMax: new fields.NumberField({ required: false, integer: true, initial: 50, min: 0 }),
         reserve: new fields.NumberField({ required: false, integer: true, initial: 50, min: 0 }),
@@ -1343,7 +1346,9 @@ export class GenericItemDataModel extends foundry.abstract.TypeDataModel {
         fits: new fields.StringField({ required: false, initial: "any", choices: ["any", "weapon"] }),
         invasion: new fields.SchemaField({
           enabled: new fields.BooleanField({ required: false, initial: false }),
+          /** sequence | circuit | password | trace | random (random sorteia um dos quatro a cada uso). */
           minigame: new fields.StringField({ required: false, initial: "sequence", blank: true }),
+          /** tech | magic | terminal | both (Ator com tecnologia / com magia / Terminal ou Selo / os dois). */
           target: new fields.StringField({ required: false, initial: "tech", blank: true }),
           prepRounds: new fields.NumberField({ required: false, integer: true, initial: 0, min: 0 })
         })

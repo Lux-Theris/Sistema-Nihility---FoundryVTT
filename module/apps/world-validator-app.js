@@ -33,6 +33,7 @@ import { folderOwn, sceneOwnValues } from "../environment/scene-config.js";
 import { collectLootValidation, depotForScene } from "../economy/loot.js";
 import { lootIssues } from "../economy/loot-rules.js";
 import { aboardRegionIssues } from "../starship/boarding-rules.js";
+import { sceneTerminalIssues } from "../invasion/terminal.js";
 // Atores do Diretório + sintéticos dos Tokens não vinculados (cada Drone é um Ator diferente).
 import { worldActors } from "../helpers/world-actors.js";
 
@@ -196,6 +197,16 @@ export class WorldValidatorApp extends HandlebarsApplicationMixin(ApplicationV2)
           });
         }
       }
+    }
+
+    // Terminais e Selos (Invasão, lote 3): porta, Armadilha, Diário ou câmera que sumiram; Terminal que não faz nada.
+    for (const scene of game.scenes) {
+      const byRegion = new Map();
+      for (const issue of sceneTerminalIssues(scene)) {
+        if (!byRegion.has(issue.uuid)) byRegion.set(issue.uuid, { uuid: issue.uuid, img: "icons/svg/terror.svg", name: issue.name, type: `Região (${issue.kind})`, issues: [] });
+        byRegion.get(issue.uuid).issues.push({ where: issue.where, message: issue.message, itemUuid: "" });
+      }
+      documents.push(...byRegion.values());
     }
 
     // Linhas do tempo (J9b): ritmo fora dos limites, cena numa linha apagada, módulo de calendário ativo.

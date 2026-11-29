@@ -52,6 +52,7 @@ This file holds only what applies to every change. Each subsystem is documented 
 | [estruturas.md](docs/claude/estruturas.md) | Estruturas (walls, render, blocking attacks, lights), material and regeneration, magic/tech nature, PEM, Antimagia fields, Manipulação, adaptive shield |
 | [inventario.md](docs/claude/inventario.md) | Inventory, cargo, ammo, consumables, charges, weapon magazine |
 | [placas.md](docs/claude/placas.md) | Placas, Reserva e programas (Lote 9): Item with `device`/`program`, install/uninstall, paying the Reserva instead of Mana, recharge (rest/cell/action), PEM drain and curto-circuito, repair (Engenharia), feature `devices` |
+| [invasao.md](docs/claude/invasao.md) | Invasão (1.127.0 lote 1, 1.128.0 lote 2): toggles `invasionTech`/`invasionMagic`, Foco arcano (placa sem Reserva, paga em Mana), aba Invasão, Firewall e Proteção arcana, software de Invasão (Programa com `program.invasion`), o passo `invasionGate`, dificuldade, minigames (Sequência, Circuito, Senha, Rastreio, Sorteado) na janela única, relay `invasionResult`, card de falha do Mestre, texto "Invasão 0:23"; o que falta (lote 3) |
 | [conjuntos.md](docs/claude/conjuntos.md) | Conjuntos de Itens e Módulos (J12): catálogo, contagem de peças, faixas que somam, Habilidade concedida pela faixa, bônus de Nave, fábrica |
 | [lojas.md](docs/claude/lojas.md) | Lojas (G2): ficha-loja, preço base × multiplicador × sorteio, compra e venda, avaliação do Mestre, Desfazer, reposição pelo relógio, o que falta (lotes B e C) |
 | [gm-relay.md](docs/claude/gm-relay.md) | Writing in the GM's name (socket relay), `reply: true`, Skill effects on other people's Actors |
@@ -116,6 +117,7 @@ Code is grouped by subject, not by layer (reorganized in 1.53.1; file names did 
 | `species/` | `species-rules.js` (pure), `species.js` (apply/preview) |
 | `structures/` | `structures.js`, `structure-geometry.js` (pure), `structure-render.js`, `structure-contact.js` |
 | `starship/` | `starship-model.js`, `starship-sheet.js`, `starship-power.js`, `starship-repair.js`, `ship-damage.js` (cascade, ship weapons, ammo, instant ship effects), `crew-ownership.js`, `module-install.js` + `module-install-rules.js` (pure) (Módulo install rules and the Porte-range hook) |
+| `invasion/` | `invasion-rules.js` + `sequence-rules.js` (puros: alvo, dificuldade, resultado, penalidades, o minigame Sequência), `invasion-state.js` (leitura leve), `invasion.js` (planejar, jogar, relay `invasionResult`, card do Mestre, texto sobre o Token); a janela é `apps/invasion-minigame.js` |
 | `economy/` | `currency.js`, `inventory.js`, `consumables.js` + `consumable-rules.js` (pure: consumíveis, cargas, carregador, munição) |
 | `ai/` | `ai-generation.js`, `ai-helper.js`, providers, agent runner/tools |
 | `world/` | `world-validator.js` (pure), `world-backup.js` |

@@ -1,0 +1,98 @@
+/* Invasão (1.127.0): a janela do minigame Sequência, a aba Invasão da ficha e os controles do card do Mestre. */
+
+/* ------------------------------------------------------------------ minigame (prancha 3) */
+.nihility-invasion-app { color: var(--nihility-text); }
+.nihility-invasion-app .window-content { background: var(--nihility-bg-panel); padding: 0; }
+.nihility-invasion-app .inv-body { display: flex; flex-direction: column; gap: 10px; padding: 12px; color: var(--nihility-text); }
+.nihility-invasion-app .inv-top { display: flex; align-items: center; gap: 10px; color: var(--nihility-text); }
+.nihility-invasion-app .inv-title { flex: 1; font-size: 15px; color: var(--nihility-text); }
+.nihility-invasion-app .inv-time { font-family: var(--nihility-font-data); font-size: 22px; font-weight: 700; color: var(--nihility-warn); }
+.nihility-invasion-app .inv-time.is-low { color: var(--nihility-danger); }
+.nihility-invasion-app .inv-tag { font-size: 11px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--nihility-border); color: var(--nihility-text-dim); white-space: nowrap; }
+.nihility-invasion-app .inv-seq-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--nihility-text-dim); }
+.nihility-invasion-app .inv-seq { display: flex; gap: 6px; }
+.nihility-invasion-app .inv-seq b { font-family: var(--nihility-font-data); min-width: 34px; text-align: center; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--nihility-border); background: var(--nihility-bg-dark); color: var(--nihility-text); }
+.nihility-invasion-app .inv-seq b.done { border-color: #2f6b48; color: var(--nihility-ok); background: rgba(110, 231, 160, 0.08); }
+.nihility-invasion-app .inv-seq b.next { border-color: var(--nihility-accent); color: var(--nihility-accent); }
+.nihility-invasion-app .inv-grid { display: grid; grid-template-columns: repeat(var(--inv-size, 5), minmax(0, 1fr)); gap: 4px; }
+.nihility-invasion-app .inv-cell { height: auto; min-height: 0; line-height: normal; padding: 9px 0; font-family: var(--nihility-font-data); font-size: 15px; text-align: center; border-radius: 6px; border: 1px solid var(--nihility-border); background: var(--nihility-bg-dark); color: var(--nihility-text-dim); cursor: pointer; }
+.nihility-invasion-app .inv-cell.line { border-color: #2f6b78; color: var(--nihility-text); background: rgba(110, 231, 255, 0.08); }
+.nihility-invasion-app .inv-cell.line:hover { background: rgba(110, 231, 255, 0.2); }
+.nihility-invasion-app .inv-cell.used { opacity: 0.35; cursor: default; }
+.nihility-invasion-app .inv-cell.pick { border-color: var(--nihility-ok); color: var(--nihility-ok); opacity: 1; }
+.nihility-invasion-app .inv-cell:disabled { cursor: default; }
+.nihility-invasion-app .inv-skin-magic .inv-cell { font-size: 20px; }
+.nihility-invasion-app .inv-skin-magic .inv-cell.line { border-color: #7a6638; background: rgba(232, 193, 112, 0.1); }
+.nihility-invasion-app .inv-skin-magic .inv-cell.line:hover { background: rgba(232, 193, 112, 0.24); }
+.nihility-invasion-app .inv-skin-magic .inv-seq b.next { border-color: var(--nihility-gold); color: var(--nihility-gold); }
+.nihility-invasion-app .inv-hint { font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-invasion-app .inv-note { font-size: 12px; color: var(--nihility-warn); }
+.nihility-invasion-app .inv-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.nihility-invasion-app .inv-actions button { height: auto; min-height: 0; line-height: normal; padding: 5px 12px; }
+.nihility-invasion-app .inv-actions button.danger { color: var(--nihility-danger); border-color: var(--nihility-danger); background: transparent; }
+
+/* Lote 2 (1.128.0): Circuito, Senha e Rastreio na mesma casca (prancha 4). Todo texto com cor explícita; botões-ladrilho com altura livre. */
+.nihility-invasion-app .inv-circuit { display: grid; grid-template-columns: 22px repeat(var(--inv-cols, 5), minmax(0, 1fr)) 22px; gap: 4px; align-items: stretch; }
+.nihility-invasion-app .inv-gut { display: flex; align-items: center; justify-content: center; color: var(--nihility-accent); font-size: 14px; }
+.nihility-invasion-app .inv-tile { height: auto; min-height: 0; line-height: normal; padding: 4px 0; display: flex; align-items: center; justify-content: center; border-radius: 6px; border: 1px solid #23404a; background: #0b1418; color: var(--nihility-text); cursor: pointer; }
+.nihility-invasion-app .inv-tile:hover { border-color: var(--nihility-accent); }
+.nihility-invasion-app .inv-tile.lit { border-color: #2f6b48; background: rgba(110, 231, 160, 0.08); }
+.nihility-invasion-app .inv-tile svg { display: block; max-width: 100%; height: auto; pointer-events: none; }
+.nihility-invasion-app .inv-skin-magic .inv-gut { color: var(--nihility-gold); }
+.nihility-invasion-app .inv-skin-magic .inv-tile { border-color: #5a4b2a; background: #17130b; }
+.nihility-invasion-app .inv-skin-magic .inv-tile:hover { border-color: var(--nihility-gold); }
+.nihility-invasion-app .inv-skin-magic .inv-tile path { stroke-dasharray: none; }
+.nihility-invasion-app .inv-guess { display: flex; flex-direction: column; gap: 4px; font-family: var(--nihility-font-data); color: var(--nihility-text); }
+.nihility-invasion-app .inv-guess div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--nihility-border-soft); padding: 3px 0; color: var(--nihility-text); }
+.nihility-invasion-app .inv-guess div span { color: var(--nihility-text-dim); }
+.nihility-invasion-app .inv-guess .inv-blank { color: var(--nihility-text-dim); }
+.nihility-invasion-app .inv-cands { display: flex; flex-wrap: wrap; gap: 6px; }
+.nihility-invasion-app .inv-cand { height: auto; min-height: 0; line-height: normal; padding: 8px 14px; font-family: var(--nihility-font-data); font-size: 16px; letter-spacing: 0.08em; border-radius: 6px; border: 1px solid var(--nihility-border); background: var(--nihility-bg-dark); color: var(--nihility-text); cursor: pointer; }
+.nihility-invasion-app .inv-cand:hover { border-color: var(--nihility-accent); color: var(--nihility-accent); }
+.nihility-invasion-app .inv-skin-magic .inv-cand { font-size: 20px; }
+.nihility-invasion-app .inv-skin-magic .inv-cand:hover { border-color: var(--nihility-gold); color: var(--nihility-gold); }
+.nihility-invasion-app .inv-trace-row { display: flex; align-items: center; gap: 8px; color: var(--nihility-text-dim); }
+.nihility-invasion-app .inv-streak { font-family: var(--nihility-font-data); color: var(--nihility-ok); }
+.nihility-invasion-app .inv-track { position: relative; height: 40px; border-radius: 6px; background: #141722; border: 1px solid var(--nihility-border); }
+.nihility-invasion-app .inv-zone { position: absolute; top: 0; bottom: 0; background: rgba(110, 231, 160, 0.22); border-left: 2px solid var(--nihility-ok); border-right: 2px solid var(--nihility-ok); }
+.nihility-invasion-app .inv-cursor { position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; background: var(--nihility-accent); border-radius: 2px; }
+.nihility-invasion-app .inv-skin-magic .inv-zone { background: rgba(232, 193, 112, 0.22); border-color: var(--nihility-gold); }
+.nihility-invasion-app .inv-skin-magic .inv-cursor { background: var(--nihility-gold); }
+.nihility-invasion-app .inv-lockrow { justify-content: center; }
+.nihility-invasion-app button.inv-lock { height: auto; min-height: 0; line-height: normal; padding: 8px 22px; font-size: 14px; font-weight: 700; background: var(--nihility-accent); color: var(--nihility-bg-dark); border: 1px solid var(--nihility-accent); border-radius: 6px; cursor: pointer; }
+.nihility-invasion-app .inv-skin-magic button.inv-lock { background: var(--nihility-gold); border-color: var(--nihility-gold); }
+
+/* ------------------------------------------------------------------ aba Invasão da ficha (prancha 1) */
+.nihility-invasion-tab { display: flex; flex-direction: column; gap: 12px; padding: 4px 2px; color: var(--nihility-text); }
+.nihility-invasion-tab .inv-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
+.nihility-invasion-tab .inv-sec { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: 8px; background: var(--nihility-bg-panel-alt); border: 1px solid var(--nihility-border-soft); color: var(--nihility-text); }
+.nihility-invasion-tab .inv-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nihility-invasion-tab .inv-head h4 { flex: 1; margin: 0; font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--nihility-gold); }
+.nihility-invasion-tab .inv-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--nihility-text); }
+.nihility-invasion-tab .inv-row .grow { flex: 1; }
+.nihility-invasion-tab .inv-mono { font-family: var(--nihility-font-data); font-weight: 700; color: var(--nihility-gold); }
+.nihility-invasion-tab .inv-hint { font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-invasion-tab .inv-slot { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; border: 1px dashed var(--nihility-border); color: var(--nihility-text); }
+.nihility-invasion-tab .inv-slot.on { border-style: solid; border-color: #2f6b78; }
+.nihility-invasion-tab .inv-slot .grow { flex: 1; }
+.nihility-invasion-tab .inv-tg { font-size: 11px; padding: 1px 7px; border-radius: 10px; border: 1px solid var(--nihility-border); color: var(--nihility-text-dim); white-space: nowrap; }
+.nihility-invasion-tab .inv-tg.a { border-color: #2f6b78; color: var(--nihility-accent); }
+.nihility-invasion-tab .inv-tg.g { border-color: #7a6638; color: var(--nihility-gold); }
+.nihility-invasion-tab .inv-tg.d { border-color: #7a3a3a; color: var(--nihility-danger); }
+.nihility-invasion-tab .inv-pips { display: flex; gap: 3px; }
+.nihility-invasion-tab .inv-pip { width: 14px; height: 10px; border-radius: 2px; background: var(--nihility-accent); }
+.nihility-invasion-tab .inv-pip.off { background: #262b40; }
+.nihility-invasion-tab .inv-defense { display: flex; align-items: center; gap: 8px; padding-top: 6px; border-top: 1px solid var(--nihility-border-soft); color: var(--nihility-text); }
+.nihility-invasion-tab .inv-defense .grow { flex: 1; }
+.nihility-invasion-tab .inv-defense input { width: 4.5em; }
+.nihility-invasion-tab .inv-banner { padding: 9px 12px; border-radius: 8px; border: 1px solid #2f6b78; background: rgba(110, 231, 255, 0.08); color: var(--nihility-text); font-size: 13px; }
+.nihility-invasion-tab .inv-empty { padding: 14px; text-align: center; color: var(--nihility-text-dim); }
+.nihility-invasion-tab button.inv-btn { height: auto; min-height: 0; line-height: normal; padding: 3px 10px; }
+.nihility-invasion-tab .inv-explain { background: none; border: none; color: var(--nihility-text-dim); cursor: pointer; padding: 0 4px; height: auto; min-height: 0; line-height: normal; }
+
+/* ------------------------------------------------------------------ card do Mestre (prancha 6) */
+.nihility-invasion-controls { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.nihility-invasion-controls .inv-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.nihility-invasion-controls button { height: auto; min-height: 0; line-height: normal; padding: 3px 10px; }
+.nihility-invasion-controls button[disabled] { opacity: 0.5; }
+.nihility-invasion-controls .inv-note { font-size: 12px; color: #555; }

@@ -250,6 +250,9 @@ export function validateItem(item, idx) {
       if (s.device?.enabled) {
         for (const message of deviceProgramIssues(s.device, { hostIsWeapon: Boolean(s.weapon?.enabled) })) issues.push({ where: "Placa", catalog: "items", ref: "", message });
       }
+      if (s.program?.enabled && s.program.invasion?.enabled && !s.grantsSkill?.name) {
+        issues.push({ where: "Programa", catalog: "items", ref: "", message: "Software de Invasão sem Habilidade concedida: não invade nada (preencha a Habilidade em \"Enquanto equipado\")" });
+      }
       if (s.implant?.enabled && idx.bodyFunctions?.size) checkRefs(issues, idx, "Implante › Funções", "bodyFunctions", s.implant.functions);
       if (s.ammo?.enabled) {
         checkRef(issues, idx, "Munição › Tipo", "ammoTypes", s.ammo.type);

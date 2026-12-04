@@ -12,6 +12,8 @@ export const RELAY_ACTION_NAMES = Object.freeze([
   "boardingGroup",
   "boardingTeleport",
   "borrowedCooldown",
+  "circuitGmCard",
+  "circuitSubmit",
   "clearShieldLights",
   "createCharacter",
   "createStructure",

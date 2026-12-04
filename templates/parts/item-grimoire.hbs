@@ -1,0 +1,19 @@
+<section class="tab sheet-body {{tabs.grimoire.cssClass}}" data-group="primary" data-tab="grimoire">
+  <div class="sec">
+    <div class="sec-body">
+      <label class="toggle"><input type="checkbox" name="system.grimoire.enabled" {{#if system.grimoire.enabled}}checked{{/if}}/><span class="toggle-track"></span><span>Este Item é um grimório</span><span class="help" title="Um grimório guarda os circuitos que o personagem desenha no editor do círculo mágico. Quem carrega o Item escolhe gravar nele. A aprovação do Mestre não fica aqui: fica no registro do mundo, que só o Mestre escreve.">?</span></label>
+    </div>
+  </div>
+  {{#if system.grimoire.enabled}}
+  <div class="sec">
+    <div class="sec-head">Circuitos guardados · {{grimoireRows.length}}</div>
+    <div class="sec-body">
+      {{#each grimoireRows}}
+      <div class="fld span-all"><span class="fld-label">{{name}} <span class="help" title="{{hint}}">{{label}}</span>{{#if canCast}} <button type="button" class="mg-btn cast" data-action="castGrimoireCircuit" data-uid="{{uid}}">Lançar</button>{{/if}}</span>{{#if description}}<small>{{description}}</small>{{/if}}</div>
+      {{else}}
+      <div class="strip info">Nenhum circuito gravado. Quem carrega este Item abre a aba Magia da ficha e usa “Novo circuito”.</div>
+      {{/each}}
+    </div>
+  </div>
+  {{/if}}
+</section>

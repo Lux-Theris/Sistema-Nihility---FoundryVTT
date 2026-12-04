@@ -1,0 +1,29 @@
+<div class="rc-body">
+  <aside class="rc-side">
+    <div class="rc-seed">Semente do mundo <b>{{seed}}</b><small>{{total}} runas</small></div>
+    <input type="search" class="rc-search" placeholder="Buscar runa" value="{{search}}">
+    <div class="rc-list">
+      {{#each groups}}
+      <div class="rc-grp">{{label}}</div>
+      {{#each runes}}
+      <div class="rc-li {{#if selected}}sel{{/if}}" data-action="pickRune" data-rune="{{id}}">{{{svg}}}<span>{{name}}</span></div>
+      {{/each}}
+      {{else}}
+      <div class="rc-empty">Nenhuma runa com esse nome.</div>
+      {{/each}}
+    </div>
+    <button type="button" class="rc-reroll" data-action="rerollAlphabet">Re-sortear o alfabeto</button>
+  </aside>
+  <main class="rc-detail">
+    {{#if rune}}
+    <div class="rc-big">{{{rune.svg}}}</div>
+    <div class="rc-info">
+      <div class="rc-names"><div><span class="rc-k">Nome mágico</span><b>{{rune.name}}</b></div><div><span class="rc-k">Nome técnico</span><b>{{rune.techName}}</b></div></div>
+      <div><span class="rc-k">Significado</span><p>{{rune.meaning}}</p></div>
+      <div class="rc-names"><div><span class="rc-k">Categoria</span><b>{{rune.group}}</b></div><div><span class="rc-k">Vem de</span><b>{{rune.origin}}</b></div></div>
+      <p class="rc-flags">{{#if rune.everyone}}<span class="rc-tag">Todos conhecem desde o início</span>{{/if}}{{#unless rune.supported}}<span class="rc-tag warn">Ainda não vira Habilidade</span>{{/unless}}{{#if rune.locked}}<span class="rc-tag">Glifo travado</span>{{/if}}</p>
+      <p class="rc-note">Um elemento novo criado em Tipos de Dano ganha a runa dele sozinho. Renomear não quebra nenhum circuito: a runa é achada pela chave, não pelo nome. Editar runas e travar glifos ainda não tem tela.</p>
+    </div>
+    {{/if}}
+  </main>
+</div>

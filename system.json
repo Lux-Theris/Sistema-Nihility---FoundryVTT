@@ -2,7 +2,7 @@
   "id": "nihility-rpg-system",
   "title": "Nihility RPG System",
   "description": "Sistema customizado modular para Foundry VTT, compatível com Fantasia/Isekai e Sci-Fi Arcano. Blocos do sistema (Naves, Títulos, Anatomia, Fusão, PAD...) ligam e desligam por campanha, com presets prontos. Suporta economia dinâmica, títulos, anatomia detalhada por espécie, fusão avançada de habilidades e automações via IA. Requer Foundry V13+.",
-  "version": "1.133.0",
+  "version": "1.135.0",
   "compatibility": {
     "minimum": "13",
     "verified": "14"
@@ -38,7 +38,8 @@
     "styles/19-sensors-boarding.css",
     "styles/20-item-sets.css",
     "styles/21-invasion.css",
-    "styles/22-mind.css"
+    "styles/22-mind.css",
+    "styles/23-magic.css"
   ],
   "languages": [
     {

@@ -1,0 +1,38 @@
+<section class="tab sheet-body {{tabs.magic.cssClass}}" data-group="primary" data-tab="magic">
+  <div class="nihility-magic-tab">
+    <div class="mg-sec">
+      <div class="mg-head"><h4>Base da magia</h4><span class="mg-hint">o que a magia exige de você</span></div>
+      <div class="mg-base">
+        <div class="mg-tile"><b>{{magicTab.manipulation}}</b><span>Manipulação de Mana</span></div>
+        <div class="mg-tile"><b>{{magicTab.detection}}</b><span>Detecção de Mana</span></div>
+      </div>
+    </div>
+
+    <div class="mg-sec">
+      <div class="mg-head"><h4>Runas conhecidas</h4>
+        {{#if magicTab.isGm}}{{#if magicTab.canGive}}<button type="button" class="mg-btn" data-action="magicGiveRune">Dar runa…</button>{{/if}}<button type="button" class="mg-btn" data-action="magicOpenCatalog">Catálogo de runas</button>{{/if}}
+      </div>
+      <div class="mg-chips">
+        {{#each magicTab.mine}}<span class="mg-chip {{#if missing}}missing{{/if}}" title="{{title}}">{{{svg}}}{{name}}{{#if ../magicTab.isGm}}<button type="button" data-action="magicTakeRune" data-rune="{{id}}" aria-label="Tirar {{name}}">✕</button>{{/if}}</span>
+        {{else}}<span class="mg-hint">Nenhuma além das que todos conhecem.{{#if magicTab.isGm}} Use “Dar runa…”.{{else}} O Mestre dá runas conforme você aprende.{{/if}}</span>{{/each}}
+      </div>
+      <div class="mg-chips dim"><span class="mg-hint">Todos conhecem:</span>{{#each magicTab.everyone}}<span class="mg-chip dim" title="{{title}}">{{{svg}}}{{name}}</span>{{/each}}</div>
+    </div>
+
+    <div class="mg-sec">
+      <div class="mg-head"><h4>Grimório</h4><button type="button" class="mg-btn primary" data-action="magicNewCircuit">Novo circuito</button></div>
+      {{#unless magicTab.hasGrimoire}}<div class="mg-note">Você não tem um grimório. Um Item com o bloco Grimório ligado guarda os circuitos desenhados; peça um ao Mestre.</div>{{/unless}}
+      {{#each magicTab.circuits}}
+      <div class="mg-row">
+        <div class="mg-nm"><b>{{name}}</b>{{#if description}}<small>{{description}}</small>{{/if}}<small class="mg-src">{{itemName}}</small></div>
+        <span class="mg-badge tone-{{tone}}" title="{{hint}}{{#if note}}: {{note}}{{/if}}">{{label}}</span>
+        {{#if canCast}}<button type="button" class="mg-btn cast" data-action="magicCastCircuit" data-item="{{itemId}}" data-uid="{{uid}}">Lançar</button>{{/if}}
+        <button type="button" class="mg-btn" data-action="magicOpenCircuit" data-item="{{itemId}}" data-uid="{{uid}}">Abrir</button>
+        <button type="button" class="mg-btn" data-action="magicDeleteCircuit" data-item="{{itemId}}" data-uid="{{uid}}" aria-label="Apagar {{name}}">✕</button>
+      </div>
+      {{else}}
+      {{#if magicTab.hasGrimoire}}<div class="mg-note">Nenhum circuito gravado ainda. “Novo circuito” abre o editor.</div>{{/if}}
+      {{/each}}
+    </div>
+  </div>
+</section>

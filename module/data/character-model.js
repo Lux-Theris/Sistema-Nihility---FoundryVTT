@@ -145,6 +145,14 @@ function baseActorSchema() {
     }),
 
     /**
+     * Magia (Lote 4a, docs/claude/magia.md): as runas que este personagem conhece, além das que todos conhecem (ids do
+     * catálogo de runas, ex.: `element:fire`). Só o Mestre escreve (a aba Magia). Estado do personagem, nunca configuração.
+     */
+    magic: new fields.SchemaField({
+      knownRunes: new fields.ArrayField(new fields.StringField({ required: true, blank: false }), { required: false, initial: [] })
+    }),
+
+    /**
      * Pontos de Habilidade disponíveis para criar novas skills (com aprovação do Mestre).
      * Racial e Ultimate ficam de fora dessa economia de propósito (ver SKILL_POINT_TIERS).
      */

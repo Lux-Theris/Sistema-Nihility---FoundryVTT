@@ -59,6 +59,8 @@ import {
 } from "../creation/creation.js";
 import { registerItemInCompendium } from "../core/compendium.js";
 import { shopTabAvailable, shopTabContext, bindShopTab, SHOP_TAB_ACTIONS } from "./shop-tab.js";
+import { magicTabAvailable, magicTabContext, MAGIC_TAB_ACTIONS } from "./magic-tab.js";
+import { isCircuitSkill } from "../magic/cast-rules.js";
 import { invasionTabAvailable, invasionTabContext } from "./invasion-tab.js";
 import { convertActorCurrency, transferCurrency } from "../economy/currency.js";
 import { rollAttribute, buildAttributeRollFormula } from "../core/dice.js";
@@ -286,7 +288,8 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
       originPickLineage: NihilityActorSheet.#onOriginPickLineage,
       originApply: NihilityActorSheet.#onOriginApply,
       quickSpread: NihilityActorSheet.#onQuickSpread,
-      ...SHOP_TAB_ACTIONS
+      ...SHOP_TAB_ACTIONS,
+      ...MAGIC_TAB_ACTIONS
     }
   };
 
@@ -305,6 +308,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     origin: { template: `systems/${SYSTEM_ID}/templates/parts/actor-origin.hbs`, scrollable: [""] },
     shop: { template: `systems/${SYSTEM_ID}/templates/parts/actor-shop.hbs`, scrollable: [""] },
     invasion: { template: `systems/${SYSTEM_ID}/templates/parts/actor-invasion.hbs`, scrollable: [""] },
+    magic: { template: `systems/${SYSTEM_ID}/templates/parts/actor-magic.hbs`, scrollable: [""] },
     biography: { template: `systems/${SYSTEM_ID}/templates/parts/actor-biography.hbs`, scrollable: [""] }
   };
 
@@ -636,6 +640,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     ids.push("origin");
     if (shopTabAvailable(this.actor)) ids.push("shop");
     if (invasionTabAvailable(this.actor)) ids.push("invasion");
+    if (magicTabAvailable(this.actor)) ids.push("magic");
     ids.push("biography");
     return ids;
   }
@@ -643,7 +648,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
   /** @override A lista de abas varia (Anatomia, Inventário): é montada aqui, com o selo "vazio para o jogador" da Anatomia. */
   _getTabsConfig(group) {
     if (group !== "primary") return super._getTabsConfig(group);
-    const labels = { ficha: "Ficha", inventory: "Inventário", anatomy: "Anatomia", origin: "Origem", shop: "Loja", invasion: "Invasão", biography: "Biografia" };
+    const labels = { ficha: "Ficha", inventory: "Inventário", anatomy: "Anatomia", origin: "Origem", shop: "Loja", invasion: "Invasão", magic: "Magia", biography: "Biografia" };
     const gmEmpty = this.#computeTrim().anatomy.gmEmpty;
     return {
       initial: "ficha",
@@ -657,14 +662,14 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
 
   /** A parte de uma aba que não existe nesta ficha (ver _configureRenderParts). */
   #partGone(partId) {
-    return (partId === "inventory" || partId === "anatomy" || partId === "shop" || partId === "invasion") && !this.#availableTabs().includes(partId);
+    return (partId === "inventory" || partId === "anatomy" || partId === "shop" || partId === "invasion" || partId === "magic") && !this.#availableTabs().includes(partId);
   }
 
   /** @override Tira as partes das abas que não existem nesta ficha. */
   _configureRenderParts(options) {
     const parts = super._configureRenderParts(options);
     const available = this.#availableTabs();
-    for (const id of ["inventory", "anatomy", "shop", "invasion"]) if (!available.includes(id)) delete parts[id];
+    for (const id of ["inventory", "anatomy", "shop", "invasion", "magic"]) if (!available.includes(id)) delete parts[id];
     return parts;
   }
 
@@ -786,6 +791,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     else if (partId === "origin") this.#prepareOriginContext(context);
     else if (partId === "shop") shopTabContext(this, context);
     else if (partId === "invasion") invasionTabContext(this, context);
+    else if (partId === "magic") magicTabContext(this, context);
     return context;
   }
 
@@ -856,7 +862,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
         },
         ...actor.items
           // Skill concedida por Item/Módulo é fixa: não entra na lista de quem recebe XP.
-          .filter(i => i.type === "skill" && !i.system.isItemGranted)
+          .filter(i => i.type === "skill" && !i.system.isItemGranted && !isCircuitSkill(i, SYSTEM_ID))
           .map(skill => ({
             scope: "skill",
             id: skill.id,
@@ -873,7 +879,8 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     // "Ultimate" só fica escondida do jogador — o Mestre sempre vê/pode escolher,
     // já que às vezes precisa conceder ou ajustar uma na mão.
     const ultimateVisible = actor.system.hasUltimateSkill || game.user.isGM;
-    const skills = actor.items.filter(i => i.type === "skill");
+    // A Skill escondida de um circuito lançado (Magia, Lote 4b) não aparece na lista.
+    const skills = actor.items.filter(i => i.type === "skill" && !isCircuitSkill(i, SYSTEM_ID));
     context.skillsByTier = {};
     context.visibleTiers = NIHILITY.SKILL_TIERS.filter(t => t !== "ultimate" || ultimateVisible);
     for (const tier of NIHILITY.SKILL_TIERS) {
@@ -1335,7 +1342,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     event.preventDefault();
     if (!game.user.isGM) return;
 
-    const skills = this.actor.items.filter(i => i.type === "skill");
+    const skills = this.actor.items.filter(i => i.type === "skill" && !isCircuitSkill(i, SYSTEM_ID));
     const options = [
       `<option value="actor:">${escapeHtml(this.actor.name)} (Personagem)</option>`,
       ...skills.map(s => `<option value="skill:${s.id}">${escapeHtml(s.name)} — nível ${s.system.level}</option>`)

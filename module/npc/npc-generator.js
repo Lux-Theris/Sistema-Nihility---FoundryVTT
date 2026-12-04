@@ -15,8 +15,10 @@ import {
   getVitalFormula,
   getAttributePointsStarting,
   getAttributePointsPerLevel,
-  getNpcTierConfig
+  getNpcTierConfig,
+  isMagicCircuitsEnabled
 } from "../core/config.js";
+import { pickTemplateIds } from "../magic/circuit-templates.js";
 import {
   attributeBudget,
   distributePoints,
@@ -99,6 +101,8 @@ export function draftNpc(archetype, options, rng = Math.random) {
     points,
     skillKeys: skills.map(s => s.key),
     itemKeys: items.map(i => i.key),
+    // Magia, Lote 4b: circuitos-modelo (já aprovados) de um NPC mago; só com os circuitos mágicos ligados.
+    circuitKeys: isMagicCircuitsEnabled() ? pickTemplateIds(archetype.circuitKeys, archetype.circuitsMax, rng) : [],
     skillLevel: skillLevelFor(level, archetype.skillLevel),
     vitals: previewVitals(points, tier),
     biography: "",
@@ -197,6 +201,10 @@ export async function createNpcs(drafts, { folder = "NPCs gerados" } = {}) {
       const skills = archetype.skills.filter(s => draft.skillKeys.includes(s.key)).map(s => archetypeSkillItem(s, draft.skillLevel));
       const items = archetype.items.filter(i => draft.itemKeys.includes(i.key)).map(archetypeItemData);
       if (skills.length || items.length) await actor.createEmbeddedDocuments("Item", [...skills, ...items]);
+      if (draft.circuitKeys?.length) {
+        const { giveNpcCircuits } = await import("../magic/npc-circuits.js");
+        await giveNpcCircuits(actor, draft.circuitKeys);
+      }
       // Vida e Mana cheias (o máximo só existe depois da preparação com tudo dentro).
       await actor.update({
         "system.attributes.hp.value": actor.system.attributes.hp.max,

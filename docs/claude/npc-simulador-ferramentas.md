@@ -18,6 +18,7 @@ The owner approved the Design artifact "Gerador de NPC" with all three boards; b
 
 **Generator.** The window is `apps/npc-generator.js`, opened from the "Gerar NPC…" button in the menu's Fichas tab, `game.nihility.generateNpc()`, or the "Nihility — Gerar NPC" macro.
 - It holds drafts only; nothing is created until "Criar".
+- **NPC mago (Magia, Lote 4b, 1.135.0):** an archetype may carry `circuitKeys` (ids of `magic/circuit-templates.js`) and `circuitsMax` (0-3; Mago 2, Clérigo 1). With `circuits` + `magicCircuits` on, `draftNpc` draws the templates (`circuitKeys` in the draft, shown as "Circuito: …" in the preview) and `createNpcs` calls `giveNpcCircuits` (`magic/npc-circuits.js`): runes, a "Grimório" Item, and the approval written to the world registry. The archetype editor does not expose these two fields yet. See [magia.md](magia.md).
 - `createNpcs` creates the Actor **without** `prototypeToken`, because `preCreateActor` adds the Vida/Mana bars only when the creation data has none. It then applies the Species through `changeActorSpecies(…, {interactive: false})`, creates the Skills (`archetypeSkillItem`, level from `skillLevelFor`) and the items, and fills Vida/Mana.
 - "Pôr no mapa" waits for one canvas click (`pickCanvasPoint`) and lays the Tokens out in a grid.
 - "Detalhar com IA" (`describeNpcWithAI`) writes only biography and personality.

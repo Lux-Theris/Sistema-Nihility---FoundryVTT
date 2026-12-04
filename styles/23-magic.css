@@ -1,0 +1,235 @@
+/* Magia, Lote 4a (1.134.0): o editor do círculo mágico, o catálogo de runas, a aba Magia, o grimório e o card de aprovação.
+   Pranchas aprovadas: "Editor do círculo mágico", "Editor em modo lista", "Aprovar", "Aba Magia", "Catálogo de runas".
+   Todo texto com cor explícita (o núcleo pinta rótulos escuros); botões-ladrilho com altura livre (o núcleo fixa a altura). */
+
+/* ------------------------------------------------------------------ o editor */
+.nihility-circuit-editor .window-content { padding: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; grid-template-rows: 48px minmax(0, 1fr); grid-template-areas: "head head head" "palette main side"; background: var(--nihility-bg-dark); color: var(--nihility-text); overflow: hidden; }
+.nihility-circuit-editor [data-application-part="head"] { grid-area: head; }
+.nihility-circuit-editor [data-application-part="palette"] { grid-area: palette; min-height: 0; display: flex; }
+.nihility-circuit-editor [data-application-part="main"] { grid-area: main; min-height: 0; min-width: 0; display: flex; }
+.nihility-circuit-editor [data-application-part="side"] { grid-area: side; min-height: 0; overflow-y: auto; }
+.nihility-circuit-editor button { height: auto; min-height: 0; line-height: normal; }
+.nihility-circuit-editor .ce-head { display: flex; align-items: center; gap: 12px; height: 48px; box-sizing: border-box; padding: 0 16px; background: var(--nihility-bg-panel); border-bottom: 1px solid var(--nihility-border); color: var(--nihility-text); }
+.nihility-circuit-editor .ce-head h1 { margin: 0; font-size: 16px; font-weight: 700; color: var(--nihility-text); border: none; }
+.nihility-circuit-editor .ce-ico { width: 20px; height: 20px; fill: none; stroke: var(--nihility-gold); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.nihility-circuit-editor .ce-sub { font-size: 13px; color: var(--nihility-text-dim); }
+.nihility-circuit-editor .ce-blind { margin-left: auto; font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-circuit-editor .ce-modes { display: flex; border: 1px solid var(--nihility-border); border-radius: 8px; overflow: hidden; margin-left: 10px; }
+.nihility-circuit-editor .ce-modes button { border: 0; border-radius: 0; padding: 6px 14px; background: transparent; color: var(--nihility-text-dim); font-size: 13px; cursor: pointer; }
+.nihility-circuit-editor .ce-modes button.on { background: rgba(110, 231, 255, 0.12); color: var(--nihility-accent); }
+.nihility-circuit-editor .ce-chip { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--nihility-border); color: var(--nihility-text-dim); background: transparent; cursor: pointer; width: auto; }
+.nihility-circuit-editor .ce-chip.on { border-color: var(--nihility-accent); color: var(--nihility-accent); }
+.nihility-circuit-editor .ce-chip.bad { color: var(--nihility-danger); border-color: var(--nihility-danger); }
+.nihility-circuit-editor .ce-chip:disabled { opacity: 0.4; cursor: default; }
+.nihility-circuit-editor .ce-lbl { font-size: 11px; color: var(--nihility-text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+.nihility-circuit-editor .ce-hint, .nihility-circuit-editor .ce-foot { font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-circuit-editor input[type="text"], .nihility-circuit-editor input[type="search"], .nihility-circuit-editor select, .nihility-circuit-editor textarea { background: var(--nihility-bg-dark); color: var(--nihility-text); border: 1px solid var(--nihility-border); border-radius: 6px; font-family: inherit; }
+
+/* paleta */
+.nihility-circuit-editor .ce-palette { width: 100%; box-sizing: border-box; padding: 14px; background: var(--nihility-bg-panel); border-right: 1px solid var(--nihility-border); display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.nihility-circuit-editor .ce-search { padding: 8px 10px; font-size: 13px; }
+.nihility-circuit-editor .ce-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.nihility-circuit-editor .ce-pal-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; min-height: 0; flex: 1 1 auto; }
+.nihility-circuit-editor .ce-pal { display: flex; gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; background: var(--nihility-bg-panel-alt); border: 1px solid var(--nihility-border-soft); cursor: pointer; }
+.nihility-circuit-editor .ce-pal:hover { border-color: var(--nihility-accent); }
+.nihility-circuit-editor .ce-pal[hidden], .nihility-circuit-editor .ce-pal-empty[hidden] { display: none; }
+.nihility-circuit-editor .ce-pg { flex: 0 0 38px; height: 38px; border-radius: 8px; border: 1px solid var(--nihility-border); display: flex; align-items: center; justify-content: center; background: var(--nihility-bg-dark); color: var(--nihility-gold); }
+.nihility-circuit-editor .ce-pn { font-size: 13px; font-weight: 600; color: var(--nihility-text); }
+.nihility-circuit-editor .ce-pt { font-size: 11px; color: var(--nihility-text-dim); line-height: 1.3; }
+.nihility-circuit-editor .ce-ct { font-size: 11px; font-weight: 400; color: var(--nihility-text-dim); }
+.nihility-circuit-editor .ce-pal-empty { font-size: 12px; color: var(--nihility-text-dim); padding: 8px; }
+
+/* principal: círculo */
+.nihility-circuit-editor .ce-main { flex: 1 1 auto; min-width: 0; min-height: 0; display: flex; flex-direction: column; box-sizing: border-box; background: radial-gradient(circle at 50% 50%, #141a2a 0%, #0c0e15 70%); color: var(--nihility-text); }
+.nihility-circuit-editor .ce-toolbar { display: flex; gap: 8px; align-items: center; padding: 10px 14px 4px; }
+.nihility-circuit-editor .ce-stage-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.nihility-circuit-editor .ce-stage-scroll.panning { cursor: grabbing; }
+.nihility-circuit-editor .ce-stage-size { position: relative; overflow: hidden; }
+.nihility-circuit-editor .ce-stage { position: relative; transform-origin: 0 0; cursor: default; }
+.nihility-circuit-editor .ce-zoom { display: inline-flex; gap: 2px; margin-left: 6px; }
+.nihility-circuit-editor .ce-zoom .ce-chip { min-width: 30px; text-align: center; }
+.nihility-circuit-editor .ce-zoom-pct { font-family: "JetBrains Mono", monospace; min-width: 52px; }
+.nihility-circuit-editor .ce-ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
+.nihility-circuit-editor .ce-ring.r1 { width: 280px; height: 280px; border: 1px dashed rgba(232, 193, 112, 0.2); }
+.nihility-circuit-editor .ce-ring.r2 { width: 520px; height: 520px; border: 1px dashed rgba(110, 231, 255, 0.14); }
+.nihility-circuit-editor .ce-ring.r3 { width: 700px; height: 700px; border: 1px solid rgba(232, 193, 112, 0.18); }
+.nihility-circuit-editor .ce-edges { position: absolute; left: 0; top: 0; }
+.nihility-circuit-editor .ce-edge { stroke: var(--nihility-accent); stroke-width: 2; stroke-linecap: round; opacity: 0.8; pointer-events: none; }
+.nihility-circuit-editor .ce-edge.number { stroke: var(--nihility-gold); stroke-dasharray: 5 5; opacity: 0.7; }
+.nihility-circuit-editor .ce-edge.ghost { stroke: var(--nihility-gold); stroke-dasharray: 6 6; }
+.nihility-circuit-editor .ce-edge-hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
+.nihility-circuit-editor .ce-node { position: absolute; width: 64px; height: 64px; margin-left: -32px; margin-top: -32px; border-radius: 50%; background: #141724; border: 1.5px solid var(--nihility-border); color: var(--nihility-accent); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px rgba(12, 14, 21, 0.95), 0 0 16px rgba(110, 231, 255, 0.16); cursor: grab; touch-action: none; user-select: none; }
+.nihility-circuit-editor .ce-node.sel { border-color: var(--nihility-gold); box-shadow: 0 0 0 4px rgba(12, 14, 21, 0.95), 0 0 0 6px rgba(232, 193, 112, 0.45); }
+.nihility-circuit-editor .ce-node.ign { width: 88px; height: 88px; margin-left: -44px; margin-top: -44px; border-color: var(--nihility-gold); color: var(--nihility-gold); }
+.nihility-circuit-editor .ce-node.k-element { color: var(--nihility-warn); }
+.nihility-circuit-editor .ce-node.k-free, .nihility-circuit-editor .ce-node.k-gm { border-radius: 12px; border-color: var(--nihility-gold); color: var(--nihility-gold); }
+.nihility-circuit-editor .ce-node.num { width: 58px; height: 30px; margin-left: -29px; margin-top: -15px; border-radius: 6px; background: var(--nihility-bg-panel); }
+.nihility-circuit-editor .ce-nv { width: 46px; text-align: center; font-family: var(--nihility-font-data); font-size: 12px; padding: 2px 4px; }
+.nihility-circuit-editor .ce-nl { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: 120px; margin-top: 6px; text-align: center; font-size: 12px; color: var(--nihility-text-dim); pointer-events: none; }
+.nihility-circuit-editor .ce-nc { display: flex; }
+.nihility-circuit-editor .ce-free { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); width: 180px; margin-top: 26px; font-size: 12px; padding: 5px 8px; resize: none; }
+.nihility-circuit-editor .ce-inspector { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--nihility-border); background: var(--nihility-bg-panel); color: var(--nihility-text); }
+.nihility-circuit-editor .ce-foot { margin: 0; padding: 6px 14px 8px; }
+
+/* principal: lista */
+.nihility-circuit-editor .ce-list-mode { padding: 14px 20px; gap: 8px; background: var(--nihility-bg-dark); }
+.nihility-circuit-editor .ce-bar { display: flex; align-items: center; gap: 8px; }
+.nihility-circuit-editor .ce-bar .ce-hint { margin-left: auto; }
+.nihility-circuit-editor .ce-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+.nihility-circuit-editor .ce-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 8px; background: var(--nihility-bg-panel); border: 1px solid var(--nihility-border); color: var(--nihility-text); }
+.nihility-circuit-editor .ce-row.ign { border-color: var(--nihility-gold); }
+.nihility-circuit-editor .ce-row.sel { outline: 2px solid rgba(110, 231, 255, 0.5); }
+.nihility-circuit-editor .ce-row.drop { outline: 2px dashed var(--nihility-gold); }
+.nihility-circuit-editor .ce-row.loose { border-style: dashed; border-color: var(--nihility-warn); }
+.nihility-circuit-editor .ce-grip { cursor: grab; color: var(--nihility-text-dim); font-size: 12px; }
+.nihility-circuit-editor .ce-ic { flex: 0 0 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--nihility-border); background: #141724; display: flex; align-items: center; justify-content: center; color: var(--nihility-accent); }
+.nihility-circuit-editor .ce-row.ign .ce-ic { border-color: var(--nihility-gold); color: var(--nihility-gold); }
+.nihility-circuit-editor .ce-nm { font-size: 14px; font-weight: 600; color: var(--nihility-text); }
+.nihility-circuit-editor .ce-nm small { display: block; font-size: 11px; font-weight: 400; color: var(--nihility-text-dim); }
+.nihility-circuit-editor .ce-slot { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-circuit-editor .ce-slot input[type="text"] { width: 56px; font-family: var(--nihility-font-data); font-size: 12px; padding: 3px 6px; }
+.nihility-circuit-editor .ce-slot input.ce-txt { width: 240px; font-family: inherit; }
+.nihility-circuit-editor .ce-slot select { font-size: 12px; padding: 3px 4px; max-width: 220px; }
+.nihility-circuit-editor .ce-tag { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid rgba(255, 155, 92, 0.6); color: var(--nihility-warn); }
+.nihility-circuit-editor .ce-tag button, .nihility-circuit-editor .ce-mini { font-size: 12px; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--nihility-border); background: var(--nihility-bg-panel-alt); color: var(--nihility-text-dim); cursor: pointer; width: auto; }
+.nihility-circuit-editor .ce-tag button { border: 0; background: transparent; padding: 0 3px; }
+.nihility-circuit-editor .ce-act { margin-left: auto; display: flex; gap: 6px; }
+.nihility-circuit-editor .ce-loose-h { margin-top: 6px; color: var(--nihility-warn); }
+.nihility-circuit-editor .ce-target { margin: 0; font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-circuit-editor .ce-target b { color: var(--nihility-accent); }
+.nihility-circuit-editor .ce-explain { padding: 8px 12px; border-radius: 8px; background: rgba(110, 231, 255, 0.06); border: 1px solid rgba(110, 231, 255, 0.3); font-size: 12px; line-height: 1.45; color: var(--nihility-text); }
+.nihility-circuit-editor .ce-explain b { color: var(--nihility-accent); }
+
+/* lateral */
+.nihility-circuit-editor .ce-side { box-sizing: border-box; padding: 16px; background: var(--nihility-bg-panel); border-left: 1px solid var(--nihility-border); display: flex; flex-direction: column; gap: 12px; min-height: 0; max-height: 100%; overflow-y: auto; color: var(--nihility-text); }
+.nihility-circuit-editor .ce-fld { display: flex; flex-direction: column; gap: 5px; }
+.nihility-circuit-editor .ce-fld input { padding: 8px 10px; font-size: 14px; }
+.nihility-circuit-editor .ce-name { font-size: 16px !important; }
+.nihility-circuit-editor .ce-status, .nihility-circuit-editor .ce-verdict { padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.4; border: 1px solid var(--nihility-border); color: var(--nihility-text); }
+.nihility-circuit-editor .tone-ok { background: rgba(110, 231, 160, 0.08); border-color: rgba(110, 231, 160, 0.45); }
+.nihility-circuit-editor .tone-ok b { color: var(--nihility-ok); }
+.nihility-circuit-editor .tone-warn { background: rgba(255, 207, 92, 0.08); border-color: rgba(255, 207, 92, 0.45); }
+.nihility-circuit-editor .tone-warn b { color: var(--nihility-warn); }
+.nihility-circuit-editor .tone-bad { background: rgba(255, 92, 92, 0.08); border-color: rgba(255, 92, 92, 0.45); }
+.nihility-circuit-editor .tone-bad b { color: var(--nihility-danger); }
+.nihility-circuit-editor .tone-muted { background: rgba(154, 161, 194, 0.06); }
+.nihility-circuit-editor .ce-note-line, .nihility-circuit-editor .ce-sentence { margin-top: 4px; font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-circuit-editor .ce-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nihility-circuit-editor .ce-btn { padding: 9px 10px; border-radius: 8px; border: 1px solid var(--nihility-border); background: var(--nihility-bg-panel-alt); color: var(--nihility-text); font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; }
+.nihility-circuit-editor .ce-btn span { display: block; font-size: 11px; font-weight: 400; color: var(--nihility-text-dim); }
+.nihility-circuit-editor .ce-btn.sel { border-color: var(--nihility-accent); background: rgba(110, 231, 255, 0.08); }
+.nihility-circuit-editor .ce-btn:disabled { opacity: 0.55; cursor: default; }
+.nihility-circuit-editor .ce-btn.cast { background: var(--nihility-gold); color: #10121a; border-color: var(--nihility-gold); font-size: 15px; }
+.nihility-circuit-editor .ce-btn.cast span { color: #3b3220; }
+.nihility-circuit-editor .ce-preview { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px; border-radius: 8px; background: #0c0e15; border: 1px solid var(--nihility-border); }
+.nihility-circuit-editor .ce-preview span { font-size: 12px; color: var(--nihility-text-dim); text-align: center; }
+.nihility-circuit-editor .ce-actions { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
+.nihility-circuit-editor .nihility-glyph { display: block; }
+
+/* ------------------------------------------------------------------ catálogo de runas */
+.nihility-rune-catalog .window-content { padding: 0; background: var(--nihility-bg-dark); color: var(--nihility-text); }
+.nihility-rune-catalog .rc-body { display: grid; grid-template-columns: 260px minmax(0, 1fr); height: 100%; min-height: 0; color: var(--nihility-text); }
+.nihility-rune-catalog .rc-side { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--nihility-bg-panel); border-right: 1px solid var(--nihility-border); min-height: 0; }
+.nihility-rune-catalog .rc-seed { font-size: 12px; color: var(--nihility-text-dim); display: flex; gap: 6px; align-items: baseline; }
+.nihility-rune-catalog .rc-seed b { font-family: var(--nihility-font-data); font-size: 15px; color: var(--nihility-gold); }
+.nihility-rune-catalog .rc-seed small { margin-left: auto; }
+.nihility-rune-catalog .rc-search { padding: 7px 10px; background: var(--nihility-bg-dark); color: var(--nihility-text); border: 1px solid var(--nihility-border); border-radius: 6px; }
+.nihility-rune-catalog .rc-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 3px; }
+.nihility-rune-catalog .rc-grp { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--nihility-text-dim); margin-top: 8px; }
+.nihility-rune-catalog .rc-li { display: flex; align-items: center; gap: 10px; padding: 4px 8px; border-radius: 8px; color: var(--nihility-gold); cursor: pointer; border: 1px solid transparent; }
+.nihility-rune-catalog .rc-li span { color: var(--nihility-text); font-size: 13px; }
+.nihility-rune-catalog .rc-li:hover { background: rgba(255, 255, 255, 0.04); }
+.nihility-rune-catalog .rc-li.sel { background: rgba(110, 231, 255, 0.08); border-color: rgba(110, 231, 255, 0.5); }
+.nihility-rune-catalog .rc-empty { color: var(--nihility-text-dim); font-size: 12px; }
+.nihility-rune-catalog .rc-reroll { height: auto; min-height: 0; line-height: normal; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--nihility-danger); background: transparent; color: var(--nihility-danger); cursor: pointer; }
+.nihility-rune-catalog .rc-detail { padding: 20px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; align-content: start; overflow-y: auto; min-height: 0; }
+.nihility-rune-catalog .rc-big { width: 220px; height: 260px; border-radius: 14px; background: radial-gradient(circle, #1b2238 0%, #0c0e15 75%); border: 1px solid var(--nihility-border); display: flex; align-items: center; justify-content: center; color: #9fd6ff; }
+.nihility-rune-catalog .rc-info { display: flex; flex-direction: column; gap: 12px; color: var(--nihility-text); }
+.nihility-rune-catalog .rc-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.nihility-rune-catalog .rc-k { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--nihility-text-dim); }
+.nihility-rune-catalog .rc-info b, .nihility-rune-catalog .rc-info p { color: var(--nihility-text); margin: 0; }
+.nihility-rune-catalog .rc-tag { font-size: 11px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--nihility-border); color: var(--nihility-text-dim); margin-right: 6px; }
+.nihility-rune-catalog .rc-tag.warn { color: var(--nihility-warn); border-color: rgba(255, 207, 92, 0.5); }
+.nihility-rune-catalog .rc-note { font-size: 12px; color: var(--nihility-text-dim); padding: 10px 12px; border-radius: 8px; border: 1px solid var(--nihility-border); background: var(--nihility-bg-panel); }
+.nihility-circuit-note { color: var(--nihility-text); }
+.nihility-circuit-note label { display: flex; flex-direction: column; gap: 6px; color: var(--nihility-text); }
+
+/* ------------------------------------------------------------------ aba Magia da ficha */
+.nihility-magic-tab { display: flex; flex-direction: column; gap: 12px; padding: 12px; color: var(--nihility-text); }
+.nihility-magic-tab .mg-sec { padding: 10px 12px; border-radius: 8px; background: var(--nihility-bg-panel); border: 1px solid var(--nihility-border); display: flex; flex-direction: column; gap: 8px; }
+.nihility-magic-tab .mg-head { display: flex; align-items: center; gap: 8px; }
+.nihility-magic-tab .mg-head h4 { margin: 0; flex: 1; font-size: 14px; color: var(--nihility-text); border: none; }
+.nihility-magic-tab .mg-hint, .nihility-magic-tab .mg-note { font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-magic-tab .mg-btn { height: auto; min-height: 0; line-height: normal; width: auto; padding: 4px 12px; border-radius: 6px; border: 1px solid var(--nihility-border); background: var(--nihility-bg-panel-alt); color: var(--nihility-text); cursor: pointer; }
+.nihility-magic-tab .mg-btn.primary { border-color: var(--nihility-accent); color: var(--nihility-accent); }
+.nihility-magic-tab .mg-base { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.nihility-magic-tab .mg-tile { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 8px; background: var(--nihility-bg-dark); border: 1px solid var(--nihility-border-soft); }
+.nihility-magic-tab .mg-tile b { font-size: 20px; color: var(--nihility-gold); }
+.nihility-magic-tab .mg-tile span { font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-magic-tab .mg-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.nihility-magic-tab .mg-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(232, 193, 112, 0.5); color: var(--nihility-gold); font-size: 12px; }
+.nihility-magic-tab .mg-chip.dim { border-color: var(--nihility-border); color: var(--nihility-text-dim); }
+.nihility-magic-tab .mg-chip.missing { border-color: var(--nihility-danger); color: var(--nihility-danger); }
+.nihility-magic-tab .mg-chip button { height: auto; min-height: 0; line-height: normal; width: auto; border: 0; background: transparent; color: var(--nihility-text-dim); padding: 0 2px; cursor: pointer; }
+.nihility-magic-tab .mg-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px; background: var(--nihility-bg-dark); border: 1px solid var(--nihility-border-soft); }
+.nihility-magic-tab .mg-nm { flex: 1; display: flex; flex-direction: column; color: var(--nihility-text); }
+.nihility-magic-tab .mg-nm small { font-size: 11px; color: var(--nihility-text-dim); }
+.nihility-magic-tab .mg-badge { font-size: 11px; padding: 2px 9px; border-radius: 10px; border: 1px solid var(--nihility-border); color: var(--nihility-text-dim); white-space: nowrap; }
+.nihility-magic-tab .mg-badge.tone-ok { color: var(--nihility-ok); border-color: rgba(110, 231, 160, 0.5); }
+.nihility-magic-tab .mg-badge.tone-warn { color: var(--nihility-warn); border-color: rgba(255, 207, 92, 0.5); }
+.nihility-magic-tab .mg-badge.tone-bad { color: var(--nihility-danger); border-color: rgba(255, 92, 92, 0.5); }
+
+/* ------------------------------------------------------------------ card de aprovação (chat do Mestre) */
+.nihility-circuit-card { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 6px; background: #f1ece0; color: #222; font-size: 13px; border-left: 4px solid #c9a24a; }
+.nihility-circuit-card .ccc-head { color: #222; }
+.nihility-circuit-card .ccc-circle { display: flex; justify-content: center; background: #0c0e15; border-radius: 6px; padding: 6px; }
+.nihility-circuit-card .ccc-name { font-weight: 700; color: #222; }
+.nihility-circuit-card .ccc-desc { font-style: italic; color: #4a4435; }
+.nihility-circuit-card .ccc-tr { color: #222; }
+.nihility-circuit-card .ccc-k { display: inline-block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: #6d6556; margin-right: 4px; }
+.nihility-circuit-card .ccc-verdict { padding: 4px 8px; border-radius: 4px; color: #222; }
+.nihility-circuit-card .ccc-verdict.ok { background: rgba(47, 107, 69, 0.15); }
+.nihility-circuit-card .ccc-verdict.warn { background: rgba(201, 162, 74, 0.2); }
+.nihility-circuit-card .ccc-verdict.bad { background: rgba(142, 42, 34, 0.15); }
+.nihility-circuit-card .ccc-details { color: #222; }
+.nihility-circuit-card .ccc-details ul { margin: 4px 0 0 16px; padding: 0; }
+.nihility-circuit-card .ccc-details li.bad { color: #8e2a22; }
+.nihility-circuit-card .ccc-details li.warn { color: #7a5a14; }
+.nihility-circuit-card .ccc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.nihility-circuit-card .ccc-btn { width: auto; height: auto; min-height: 0; line-height: normal; padding: 4px 10px; border-radius: 4px; color: #fff; border: none; cursor: pointer; background: #5b5545; }
+.nihility-circuit-card .ccc-btn.ok { background: #2f6b45; }
+.nihility-circuit-card .ccc-btn.bad { background: #8e2a22; }
+.nihility-circuit-card .ccc-done { font-weight: 700; }
+.nihility-circuit-card .ccc-done.ok { color: #2f6b45; }
+.nihility-circuit-card .ccc-done.bad { color: #8e2a22; }
+.nihility-circuit-card .ccc-done.warn { color: #7a5a14; }
+
+/* ---- Lote 4b: lançar (painel do editor, card do lançamento, parte do Mestre, erro em execução) ---- */
+.nihility-circuit-editor .ce-infuse { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--nihility-text); }
+.nihility-circuit-editor .ce-infuse input { width: 78px; height: auto; padding: 4px 6px; background: var(--nihility-bg-panel-alt); color: var(--nihility-text); border: 1px solid var(--nihility-border); border-radius: 6px; }
+.nihility-circuit-editor .ce-infuse .ce-of { color: var(--nihility-text-dim); }
+.nihility-circuit-editor .ce-free { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--nihility-text-dim); }
+.nihility-magic-tab .mg-btn.cast { background: var(--nihility-gold); color: #10121a; border-color: var(--nihility-gold); }
+
+.nihility-launch-card { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 6px; background: #f1ece0; color: #222; font-size: 13px; border-left: 4px solid #c9a24a; }
+.nihility-launch-card .lc-head, .nihility-launch-card .lc-name { color: #222; }
+.nihility-launch-card .lc-name { font-weight: 700; }
+.nihility-launch-card .lc-circle { display: flex; justify-content: center; background: radial-gradient(circle at 50% 50%, #1b2238 0%, #0c0e15 72%); border-radius: 6px; padding: 6px; }
+
+.nihility-launch-gm { display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border-radius: 6px; background: #ebe3d2; color: #2a2622; font-size: 12px; border-left: 4px solid #6d6556; }
+.nihility-launch-gm .lc-gm-title { font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700; color: #5f574c; }
+.nihility-launch-gm .lc-gm-name { font-weight: 700; color: #2a2622; }
+.nihility-launch-gm .lc-row { display: flex; gap: 8px; color: #2a2622; }
+.nihility-launch-gm .lc-k { flex: 0 0 76px; color: #5f574c; }
+.nihility-launch-gm .lc-v { color: #2a2622; }
+.nihility-hold-card { border-left-color: #8e2a22; }
+.nihility-hold-card .lc-err { color: #8e2a22; }
+.nihility-hold-card .lc-err ul { margin: 2px 0 0 16px; padding: 0; }
+.nihility-hold-card .hc-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; }
+.nihility-hold-card .hc-btn { width: auto; height: auto; min-height: 0; line-height: normal; padding: 5px 10px; border-radius: 4px; border: 1px solid #b5a582; background: #f4efe4; color: #2a2622; cursor: pointer; font-weight: 600; }
+.nihility-hold-card .hc-btn.explode { background: #8e2a22; border-color: #8e2a22; color: #fff; }
+.nihility-hold-card .hc-btn.twisted { background: #c9a24a; border-color: #c9a24a; }
+.nihility-hold-card .hc-btn.suggested { outline: 2px solid #2a2622; }
+.nihility-hold-card .hc-btn:disabled { opacity: 0.55; cursor: default; }
+.nihility-hold-card .hc-sev, .nihility-hold-card .hc-done { font-weight: 700; color: #2a2622; width: 100%; }
+.nihility-hold-card .hc-hint { color: #5f574c; }

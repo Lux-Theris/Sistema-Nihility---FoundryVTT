@@ -75,6 +75,10 @@ const MENU_ACTIONS = new Map([
     const { openCombatPanel } = await import("./combat-panel.js");
     openCombatPanel();
   }],
+  ["rune-catalog", async () => {
+    const { RuneCatalogApp } = await import("./rune-catalog.js");
+    RuneCatalogApp.open();
+  }],
   ["world-clock", async () => {
     const { openWorldClock } = await import("./world-clock-app.js");
     openWorldClock();
@@ -384,7 +388,7 @@ function transferableSettings() {
   const out = new Map();
   for (const config of game.settings.settings.values()) {
     if (config.namespace !== SYSTEM_ID || config.scope !== "world") continue;
-    if (config.key === "completedMigrations" || config.key === "timelines") continue;
+    if (config.key === "completedMigrations" || config.key === "timelines" || config.key === "circuitApprovals") continue;
     out.set(config.key, config);
   }
   return out;
@@ -563,6 +567,7 @@ export class NihilityMenuApp extends HandlebarsApplicationMixin(ApplicationV2) {
     context.npcGeneratorEnabled = isGM && isFeatureEnabled("npcGenerator");
     context.encounterSimEnabled = isGM && isFeatureEnabled("encounterSim");
     context.worldClockEnabled = isGM && isFeatureEnabled("worldClock");
+    context.runeCatalogEnabled = isGM && isFeatureEnabled("magicCircuits");
 
     // Jogador nunca cai numa aba GM-only, mesmo se essa era a última aba aberta (troca de usuário/re-render).
     if (!isGM && GM_ONLY_TABS.includes(this.activeTab)) this.activeTab = "fichas";

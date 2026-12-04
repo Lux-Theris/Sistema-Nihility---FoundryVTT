@@ -1335,6 +1335,16 @@ export class GenericItemDataModel extends foundry.abstract.TypeDataModel {
       }),
 
       /**
+       * Grimório (Magia, Lote 4a, ver magic/grimoire-rules.js): este Item guarda circuitos desenhados. `circuits` é a lista
+       * `[{uid, name, description, circuit, savedAt}]` (regrave a lista inteira, nunca um índice). A APROVAÇÃO não mora aqui:
+       * está no registro do mundo, que só o Mestre escreve (o dono poderia forjar uma marca no próprio Item).
+       */
+      grimoire: new fields.SchemaField({
+        enabled: new fields.BooleanField({ required: false, initial: false }),
+        circuits: new fields.ArrayField(new fields.ObjectField(), { required: false, initial: [] })
+      }),
+
+      /**
        * Programa (Lote 9): instalado numa placa, dá os bônus deste Item (passivo) e/ou a Habilidade Concedida
        * (ativo), que paga o Custo da Reserva da placa. `costPerUse` > 0 troca o Custo da Habilidade por esse valor
        * de Reserva. `invasion` fica guardado para o lote da Invasão.

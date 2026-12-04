@@ -1,0 +1,17 @@
+<aside class="ce-palette">
+  <label class="ce-lbl">Runas que você conhece · {{paletteCount}}</label>
+  <input type="search" class="ce-search" placeholder="Buscar runa (fogo, área, repetir…)" value="{{search}}">
+  <div class="ce-chips">
+    {{#each categories}}<button type="button" class="ce-chip {{#if on}}on{{/if}}" data-action="paletteCat" data-cat="{{id}}">{{label}}</button>{{/each}}
+  </div>
+  <div class="ce-pal-list">
+    {{#each palette}}
+    <div class="ce-pal" draggable="true" data-action="addRune" data-rune="{{id}}" data-cat="{{cat}}" data-search="{{search}}" title="Clique para pôr abaixo da runa marcada, ou arraste">
+      <div class="ce-pg">{{{svg}}}</div>
+      <div><div class="ce-pn">{{name}} <span class="ce-ct">· {{catLabel}}</span></div><div class="ce-pt">{{meaning}}</div></div>
+    </div>
+    {{/each}}
+    <div class="ce-pal-empty" hidden>Nenhuma runa assim entre as que você conhece.</div>
+  </div>
+  <p class="ce-foot">Cada runa tem um desenho fixo neste mundo. Num mundo novo, o alfabeto é outro.</p>
+</aside>

@@ -347,9 +347,15 @@ export function getMindTuning() {
     capacityFloor: read("mindCapacityFloor"),
     weightPercent: read("mindWeightPercent"),
     strainFactor: read("mindStrainFactor"),
-    decayPercent: read("mindDecayPercent"),
+    recoveryHours: read("mindRecoveryHours"),
+    roundSeconds: Number(globalThis.CONFIG?.time?.roundTime) || 6,
     techPercent: read("mindTechPercent")
   };
+}
+
+/** Circuitos mágicos (Lote 4a): o editor do círculo, o grimório, as runas conhecidas e a aba Magia. Filha de `circuits`. */
+export function isMagicCircuitsEnabled() {
+  return isFeatureEnabled("magicCircuits");
 }
 
 /** Invasão tecnológica (cyberdeck e software). Filha de "Placas e programas". */

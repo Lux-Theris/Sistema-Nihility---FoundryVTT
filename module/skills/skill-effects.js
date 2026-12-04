@@ -150,6 +150,10 @@ async function runSkillEffect(sourceActor, skillId, options = {}, timers = { rat
   await activateAndAnnounce(ctx);
   const mech = await resolveUsePower(ctx);
 
+  // Circuito lançado (Magia, Lote 4b): o card do lançamento e, com erro em execução, a retenção até o Mestre decidir.
+  const held = await circuitLaunchStep(ctx, mech);
+  if (held) return held.value;
+
   const { skill, label, viaMark, options: finalOptions } = ctx;
   if (ctx.combined) return runCombinedParts({ sourceActor, skill, skillId, parentMech: mech, label, options: finalOptions, viaMark, investPower: mech.investPower });
   return dispatchMechanic({ sourceActor, skill, skillId, mech, label, options: finalOptions, viaMark });
@@ -362,7 +366,8 @@ async function checkMindLimitStep(ctx) {
 async function commitMindIfCounted(ctx) {
   if (!isMentalStrainEnabled()) return;
   const { commitMindStrain } = await import("../magic/mind.js");
-  await commitMindStrain(ctx);
+  // O que o Desgaste mediu (carga, ganho) fica no uso: o lançamento de um circuito lê a carga (Magia, Lote 4b).
+  ctx.mindResult = await commitMindStrain(ctx);
 }
 
 /**
@@ -397,6 +402,33 @@ export async function landInvasionSuccess({ sourceActor, skillId, subSkillIndex 
   };
   const mech = await resolveUsePower(ctx);
   return Boolean(await dispatchMechanic({ sourceActor, skill: ctx.skill, skillId, mech, label: ctx.label, options, viaMark: null }));
+}
+
+/**
+ * Circuito lançado (Magia, Lote 4b), DEPOIS de pagar: posta o card do lançamento (o círculo para todos, a tradução só para o
+ * Mestre) e mostra o círculo sob o Token. Com erro em execução (erro de sintaxe, ou a carga passou de 100% da capacidade livre),
+ * os efeitos ficam RETIDOS num card do Mestre (Falha, Sai torto, Explode) e o uso acaba aqui com o custo já pago. Uma Skill
+ * que não é de circuito passa direto, sem importar nada.
+ */
+async function circuitLaunchStep(ctx, mech) {
+  const meta = ctx.skill?.flags?.[SYSTEM_ID]?.circuit;
+  if (!meta || ctx.options.borrowedSkill || ctx.combined) return null;
+  const { afterCircuitPaid } = await import("../magic/cast.js");
+  const held = await afterCircuitPaid({ ctx, mech, meta });
+  if (!held) return null;
+  // Uma "Enquanto" retida não fica ligada: nada saiu, então nada a sustentar.
+  if (mech.hasUpkeep) await ctx.skill.update(skillStateUpdate(ctx.skill, ctx.options.subSkillIndex, { active: false, markFactor: 1, activeTargetUuid: "" }));
+  return stopUse(true);
+}
+
+/**
+ * O Mestre decidiu "Sai torto" num uso retido: os efeitos caem agora, como a mecânica compilou, sem cobrar de novo e sem a
+ * Recarga. Roda no cliente do Mestre; devolve se aplicou. Mesmo molde de `landInvasionSuccess`.
+ */
+export async function landHeldCast({ sourceActor, skillId, mech, options }) {
+  const skill = sourceActor?.items?.get(skillId);
+  if (!skill || !mech) return false;
+  return Boolean(await dispatchMechanic({ sourceActor, skill, skillId, mech, label: skill.name, options, viaMark: options.viaMark ?? null }));
 }
 
 /** Ver pela Marca (1.123.0): sem uma Marca de quem usa no alvo (ou com o recurso desligado), o uso é recusado ANTES de pagar. */

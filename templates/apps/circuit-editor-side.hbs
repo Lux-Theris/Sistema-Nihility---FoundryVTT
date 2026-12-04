@@ -1,0 +1,44 @@
+<aside class="ce-side">
+  <div class="ce-fld">
+    <label class="ce-lbl" for="ce-name">Nome do circuito</label>
+    <input id="ce-name" type="text" class="ce-name" data-field="name" value="{{name}}" maxlength="80">
+  </div>
+  <div class="ce-fld">
+    <label class="ce-lbl" for="ce-desc">O que você quer que faça</label>
+    <input id="ce-desc" type="text" data-field="description" value="{{description}}" maxlength="400" placeholder="Em suas palavras: o Mestre lê isto">
+  </div>
+  <div class="ce-status tone-{{status.tone}}">
+    <b>{{status.label}}</b> · {{status.text}}{{#if status.note}}<div class="ce-note-line">“{{status.note}}”</div>{{/if}}
+  </div>
+  {{#if isGm}}
+  {{#if verdict}}
+  <div class="ce-verdict tone-{{verdict.tone}}" title="Só o Mestre vê isto">
+    <b>Validador:</b> {{verdict.text}} · complexidade {{verdict.complexity}}
+    {{#if verdict.sentence}}<div class="ce-sentence">{{verdict.sentence}}</div>{{/if}}
+  </div>
+  {{/if}}
+  {{/if}}
+  <div class="ce-pair">
+    <button type="button" class="ce-btn sel" disabled>Mana pura<span>lança agora</span></button>
+    <button type="button" class="ce-btn" disabled title="Vira pergaminho: vem depois">Tinta<span>pergaminho · depois</span></button>
+  </div>
+  <div class="ce-preview">
+    {{{preview}}}
+    <span>Assim ele aparece no mapa e no chat. Sai igual toda vez.</span>
+  </div>
+  <div class="ce-actions">
+    {{#if cast.info}}
+    <label class="ce-infuse" title="Quanto infundir. Vazio: o diálogo de sempre pergunta. Mínimo {{cast.info.min}}, teto {{cast.info.ceiling}}.">
+      <span>Infundir</span>
+      <input type="number" data-field="infuse" min="{{cast.info.min}}" max="{{cast.info.ceiling}}" step="1" value="{{cast.infuse}}" placeholder="{{cast.info.min}} ou mais">
+      <span class="ce-of">de {{cast.info.current}} {{cast.info.energyLabel}}</span>
+    </label>
+    {{/if}}
+    {{#if isGm}}<label class="ce-free"><input type="checkbox" data-field="free" {{#if cast.free}}checked{{/if}}> Lançar sem custo (teste do Mestre)</label>{{/if}}
+    <button type="button" class="ce-btn cast" data-action="castCircuit" {{#unless cast.can}}disabled{{/unless}} title="{{cast.title}}">Lançar<span>{{cast.sub}}</span></button>
+    <div class="ce-pair">
+      <button type="button" class="ce-btn" data-action="saveCircuit">Gravar no grimório{{#if dirty}} •{{/if}}</button>
+      <button type="button" class="ce-btn" data-action="sendToGm">Enviar ao Mestre</button>
+    </div>
+  </div>
+</aside>

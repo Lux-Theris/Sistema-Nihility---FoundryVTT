@@ -1,0 +1,75 @@
+<main class="ce-main {{#if isCircle}}ce-circle-mode{{else}}ce-list-mode{{/if}}">
+{{#if isCircle}}
+  <div class="ce-toolbar">
+    <button type="button" class="ce-chip {{#if toolSelect}}on{{/if}}" data-action="setTool" data-tool="select">Selecionar</button>
+    <button type="button" class="ce-chip {{#if toolLink}}on{{/if}}" data-action="setTool" data-tool="link">Ligar</button>
+    <span class="ce-zoom" role="group" aria-label="Zoom">
+      <button type="button" class="ce-chip" data-zoom="out" aria-label="Afastar">−</button>
+      <button type="button" class="ce-chip ce-zoom-pct" data-zoom="reset" title="Voltar a 100% e centralizar">{{zoomPct}}%</button>
+      <button type="button" class="ce-chip" data-zoom="in" aria-label="Aproximar">+</button>
+    </span>
+    <span class="ce-hint">{{#if toolLink}}Arraste de uma runa até outra para ligar.{{else}}Arraste uma runa para mover. Clique numa linha para desligar. Shift + arrastar liga.{{/if}}</span>
+  </div>
+  <div class="ce-stage-scroll">
+    <div class="ce-stage-size" style="width: {{stageZoomed}}px; height: {{stageZoomed}}px">
+    <div class="ce-stage" style="width: {{stage}}px; height: {{stage}}px; transform: scale({{zoom}})">
+      <div class="ce-ring r1"></div><div class="ce-ring r2"></div><div class="ce-ring r3"></div>
+      <svg class="ce-edges" width="{{stage}}" height="{{stage}}" viewBox="0 0 {{stage}} {{stage}}" aria-hidden="true">
+        {{#each edges}}
+        <line class="ce-edge {{kind}}" data-from="{{from}}" data-to="{{to}}" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"></line>
+        <line class="ce-edge-hit" data-from="{{from}}" data-to="{{to}}" x1="{{x1}}" y1="{{y1}}" x2="{{x2}}" y2="{{y2}}"></line>
+        {{/each}}
+      </svg>
+      {{#each nodes}}
+      <div class="ce-node {{kindClass}} {{#if isNumber}}num{{/if}} {{#if isIgnition}}ign{{/if}} {{#if selected}}sel{{/if}}" style="left: {{left}}px; top: {{top}}px" data-uid="{{uid}}">
+        {{#if isNumber}}
+        <input type="text" inputmode="decimal" class="ce-nv" data-number-node="{{uid}}" value="{{numberValue}}" aria-label="Valor do Número">
+        {{else}}
+        <div class="ce-nc">{{{svg}}}</div>
+        <div class="ce-nl">{{name}}</div>
+        {{#if isFree}}<textarea class="ce-free" data-param="text" data-type="text" data-uid="{{uid}}" rows="2" placeholder="Texto livre: o Mestre decide">{{freeText}}</textarea>{{/if}}
+        {{/if}}
+      </div>
+      {{/each}}
+    </div>
+    </div>
+  </div>
+  {{#if inspector}}
+  <div class="ce-inspector">
+    <b>{{inspector.name}}</b>
+    {{#with inspector}}{{> nihility.circuitFields}}{{/with}}
+    {{#unless inspector.isIgnition}}<button type="button" class="ce-chip bad" data-action="removeNode" data-uid="{{inspector.uid}}">Tirar</button>{{/unless}}
+  </div>
+  {{/if}}
+  <p class="ce-foot">Arraste uma runa para o círculo · arraste de uma runa para outra para ligar · roda do mouse aproxima · botão do meio (ou o fundo vazio) arrasta a vista · a posição não muda os números</p>
+{{else}}
+  <div class="ce-bar"><span class="ce-lbl">O circuito, de cima para baixo</span><span class="ce-hint">⋮⋮ arrasta · ↳ marca a linha · ✕ tira (e o que estava abaixo sobe)</span></div>
+  <div class="ce-list">
+    {{#each rows}}
+    <div class="ce-row {{#if selected}}sel{{/if}} {{#if isIgnition}}ign{{/if}}" style="margin-left: {{indent}}px" data-uid="{{uid}}">
+      {{#unless isIgnition}}<span class="ce-grip" draggable="true" data-uid="{{uid}}" title="Arraste para baixo de outra linha">⋮⋮</span>{{/unless}}
+      <div class="ce-ic">{{{svg}}}</div>
+      <div class="ce-nm">{{name}} <span class="ce-ct">· {{kindLabel}}</span>{{#if also.length}}<small>também ligada a {{#each also}}{{name}}{{#unless @last}}, {{/unless}}{{/each}}</small>{{/if}}</div>
+      {{> nihility.circuitFields}}
+      {{#each tags}}<span class="ce-tag">{{{svg}}}{{name}}<button type="button" data-action="removeTag" data-uid="{{uid}}" aria-label="Tirar {{name}}">✕</button></span>{{/each}}
+      {{#if canAddElement}}<select class="ce-mini" data-add-element="{{uid}}" aria-label="Pôr elemento"><option value="">+ elemento</option>{{#each ../elementChoices}}<option value="{{id}}">{{name}}</option>{{/each}}</select>{{/if}}
+      <div class="ce-act"><button type="button" class="ce-mini" data-action="markRow" data-uid="{{uid}}" title="Marcar: a próxima runa entra abaixo desta">↳</button>{{#unless isIgnition}}<button type="button" class="ce-mini" data-action="removeNode" data-uid="{{uid}}" title="Tirar">✕</button>{{/unless}}</div>
+    </div>
+    {{/each}}
+    {{#if loose.length}}
+    <div class="ce-lbl ce-loose-h">Soltas: não ligam à Ignição, então não entram na magia</div>
+    {{#each loose}}
+    <div class="ce-row loose" data-uid="{{uid}}">
+      <div class="ce-ic">{{{svg}}}</div>
+      <div class="ce-nm">{{#if isNumber}}Número {{#if number.value}}{{number.value}}{{/if}}{{else}}{{name}}{{/if}}</div>
+      {{#if isNumber}}<input type="text" inputmode="decimal" class="ce-num" data-number-node="{{uid}}" value="{{number.value}}" aria-label="Valor do Número">{{/if}}
+      <select class="ce-mini" data-link-loose="{{uid}}"><option value="">ligar a…</option>{{#each parents}}<option value="{{uid}}">{{name}}</option>{{/each}}</select>
+      <div class="ce-act"><button type="button" class="ce-mini" data-action="removeNode" data-uid="{{uid}}" title="Tirar">✕</button></div>
+    </div>
+    {{/each}}
+    {{/if}}
+  </div>
+  <p class="ce-target">Marcada: <b>{{targetName}}</b>. Clique numa runa da paleta para pôr abaixo dela, ou arraste para a linha que quiser.</p>
+  <div class="ce-explain"><b>Lista e círculo são o mesmo circuito.</b> Trocar de modo não muda nada: no Círculo as runas ganham lugar sozinhas e você pode arrastar depois. Os Números viram campos na linha da runa a que se ligam (no círculo continuam runas próprias). Uma runa ligada a duas outras aparece uma vez, com “também ligada a …”.</div>
+{{/if}}
+</main>

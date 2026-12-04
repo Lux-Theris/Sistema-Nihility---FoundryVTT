@@ -1,0 +1,11 @@
+<header class="ce-head">
+  <svg class="ce-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M6 8l6-4 6 4M6 16l6 4 6-4"></path></svg>
+  <h1>Círculo Mágico</h1>
+  <span class="ce-sub">{{actorName}} · {{circuitName}}</span>
+  <div class="ce-modes" role="group" aria-label="Modo do editor">
+    <button type="button" data-action="setMode" data-mode="circle" class="{{#if isCircle}}on{{/if}}">◯ Círculo</button>
+    <button type="button" data-action="setMode" data-mode="list" class="{{#if isList}}on{{/if}}">☰ Lista</button>
+  </div>
+  <button type="button" class="ce-chip" data-action="undo" {{#unless canUndo}}disabled{{/unless}}>Desfazer</button>
+  <span class="ce-blind">{{blindText}}</span>
+</header>

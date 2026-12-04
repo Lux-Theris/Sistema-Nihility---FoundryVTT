@@ -26,6 +26,7 @@ export function registerSystemSettings() {
   registerCatalogSettings();
   registerScaleAndVesselSettings();
   registerMigrationSettings();
+  registerMagicSettings();
   registerDebugAndUiSettings();
   registerAiSettings();
 }
@@ -848,6 +849,28 @@ function registerScaleAndVesselSettings() {
   for (const key of ["moduleCategoriesData", "shipClassesData", "vehicleClassesData", "shipSizesData", "vehicleSizesData", "ammoTypesData", "crewRolesData", "structuresData", "weaponTypesData", "itemSetsData"]) {
     game.settings.register(SYSTEM_ID, S[key], { scope: "world", config: false, type: String, default: "" });
   }
+}
+
+/**
+ * Magia, Lote 4a (docs/claude/magia.md). Todas escondidas: a semente do alfabeto (sorteada no primeiro `ready` pelo Mestre
+ * designado), as runas e os ajustes do Mestre (ainda sem tela de edição) e o registro de aprovações de circuito (só o
+ * Mestre escreve; todos leem; fica de fora do exportar/importar, é estado do mundo).
+ */
+function registerMagicSettings() {
+  const S = NIHILITY.SETTINGS;
+  game.settings.register(SYSTEM_ID, S.magicSeed, { scope: "world", config: false, type: String, default: "", onChange: () => Hooks.callAll("nihilityMagicChanged") });
+  game.settings.register(SYSTEM_ID, S.magicGmRunes, { scope: "world", config: false, type: String, default: "[]", onChange: () => Hooks.callAll("nihilityMagicChanged") });
+  game.settings.register(SYSTEM_ID, S.magicRuneOverrides, { scope: "world", config: false, type: String, default: "{}", onChange: () => Hooks.callAll("nihilityMagicChanged") });
+  game.settings.register(SYSTEM_ID, S.circuitApprovals, { scope: "world", config: false, type: String, default: "{}", onChange: () => Hooks.callAll("nihilityMagicChanged") });
+  // Lote 4b: o círculo aparece sob o Token de quem lança por alguns segundos (só vale com os Circuitos mágicos ligados).
+  game.settings.register(SYSTEM_ID, S.magicCircleOnMap, {
+    name: "Círculo mágico sob o Token ao lançar",
+    hint: "Mostra, por alguns segundos, o círculo do circuito sob o Token de quem lança (só onde você enxerga o Token). Só neste navegador; vale com os Circuitos mágicos ligados.",
+    scope: "client",
+    config: true,
+    type: Boolean,
+    default: true
+  });
 }
 
 /** Chaves das migrações já executadas neste mundo. */

@@ -181,6 +181,9 @@ export const DEFAULT_NPC_ARCHETYPES = [
     skillsMin: 2,
     skillsMax: 3,
     skillLevel: "follow",
+    // Magia, Lote 4b: com os circuitos mágicos ligados, o mago ganha 0 a 2 destes circuitos já aprovados.
+    circuitKeys: ["fire-bolt", "frost-ray", "shield"],
+    circuitsMax: 2,
     skills: [
       { ...damage("Míssil Arcano", "Um dardo de energia pura que nunca erra o caminho.", "2d6", [], "magic", 10, { isMagicDamage: true }), always: true },
       damage("Bola de Fogo", "Uma explosão de chamas num ponto à escolha.", "4d6", ["fire"], "magic", 25, { isMagicDamage: true, ...area("circle", 4) }),
@@ -203,6 +206,8 @@ export const DEFAULT_NPC_ARCHETYPES = [
     skillsMin: 2,
     skillsMax: 3,
     skillLevel: "follow",
+    circuitKeys: ["heal", "shield"],
+    circuitsMax: 1,
     skills: [
       { ...buff("Cura", "Fecha feridas com uma prece.", "targeted", [effect("heal", 30, 0)], 12), always: true },
       buff("Bênção", "Fortalece o braço de um aliado.", "targeted", [effect("strength", 3, 3)], 10),

@@ -1,5 +1,7 @@
 import { advancedFold } from "../helpers/advanced-fold.js";
 import { normalizeDevice, slotLayout } from "../economy/device-rules.js";
+import { sanitizeGrimoire, grimoireEntryView } from "../magic/grimoire-rules.js";
+import { getApprovals } from "../magic/magic-world.js";
 import { resolveMechArea, resolveStructureArea, concentrationNote } from "../combat/area-size-rules.js";
 import { normalizeItemShop } from "../economy/shop-rules.js";
 import { describeLuck, luckFromScopes } from "../combat/luck-rules.js";
@@ -54,6 +56,7 @@ import { getAntimagicReach,
   isInventoryEnabled,
   isAnatomyEnabled,
   isDevicesEnabled,
+  isMagicCircuitsEnabled,
   isInvasionEnabled,
   getActiveSpeciesPresets,
   getActiveHeritages,
@@ -307,6 +310,7 @@ function tabsFor(item) {
               { id: "program", label: "Programa", led: true, ledOn: Boolean(sys.program?.enabled) }
             ]
           : []),
+        ...(isMagicCircuitsEnabled() ? [{ id: "grimoire", label: "Grimório", led: true, ledOn: Boolean(sys.grimoire?.enabled) }] : []),
         { id: "equipped", label: sys.implant?.enabled ? "Enquanto instalado" : "Enquanto equipado", count: n(whileEquipped) },
         { id: "description", label: "Descrição" }
       ];
@@ -442,7 +446,7 @@ const tabPart = name => ({ template: itemPart(name), scrollable: [""] });
 /** Peças de cada tipo de Item, na ordem em que entram na janela (cabeçalho, abas, conteúdo). */
 const PARTS_BY_TYPE = {
   skill: ["header", "tabs", "skillGeneral", "skillMechanic", "skillPassive", "skillSubskills", "description"],
-  item: ["header", "tabs", "itemGeneral", "itemWeapon", "itemConsumable", "itemImplant", "itemDevice", "itemProgram", "itemEquipped", "description"],
+  item: ["header", "tabs", "itemGeneral", "itemWeapon", "itemConsumable", "itemImplant", "itemDevice", "itemProgram", "itemGrimoire", "itemEquipped", "description"],
   starship_module: ["header", "tabs", "moduleSpec", "moduleGrant", "description"],
   body_part: ["header", "tabs", "bodyDetails", "bodyMods", "description"],
   default: ["header", "tabs", "titleDetails", "description"]
@@ -459,6 +463,7 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       addSkillEffect: NihilityItemSheet.#onSkillEffectAdd,
       deleteSkillEffect: NihilityItemSheet.#onSkillEffectDelete,
       pickElements: NihilityItemSheet.#onPickElements,
+      castGrimoireCircuit: NihilityItemSheet.#onCastGrimoire,
       pickEffectTraits: NihilityItemSheet.#onPickEffectTraits,
       removeEffectTrait: NihilityItemSheet.#onRemoveEffectTrait,
       toggleAmmoType: NihilityItemSheet.#onToggleAmmoType,
@@ -522,6 +527,7 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     itemImplant: tabPart("implant"),
     itemDevice: tabPart("device"),
     itemProgram: tabPart("program"),
+    itemGrimoire: tabPart("grimoire"),
     itemEquipped: tabPart("equipped"),
     moduleSpec: tabPart("module-spec"),
     moduleGrant: tabPart("module-grant"),
@@ -567,6 +573,8 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const parts = super._configureRenderParts(options);
     const wanted = new Set(PARTS_BY_TYPE[this.item.type] ?? PARTS_BY_TYPE.default);
     for (const id of Object.keys(parts)) if (!wanted.has(id)) delete parts[id];
+    // Circuitos mágicos desligados: a aba Grimório some (os circuitos guardados ficam como estão).
+    if (!isMagicCircuitsEnabled()) delete parts.itemGrimoire;
     // Placas e programas desligados: as abas somem (os dados guardados ficam como estão).
     if (!isDevicesEnabled()) {
       delete parts.itemDevice;
@@ -1262,6 +1270,16 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // editor de Efeitos (partial nihility.effectCards, caminho system.consumable.effects).
     const consumable = this.item.system.consumable ?? {};
     // Placa e Programa (Lote 9). A Reserva atual só o Mestre edita; os programas instalados saem pelo "Tirar" (Item de um Ator).
+    context.grimoireOn = isMagicCircuitsEnabled();
+    if (context.grimoireOn) {
+      const registry = getApprovals();
+      // "Lançar" só aparece num grimório que um Personagem carrega, e só para circuito aprovado (o Mestre lança qualquer um).
+      const holder = this.item.parent?.documentName === "Actor" && this.item.parent.type === "character" && this.item.parent.isOwner ? this.item.parent : null;
+      context.grimoireRows = sanitizeGrimoire(this.item.system.grimoire?.circuits).map(entry => {
+        const view = grimoireEntryView(entry, registry);
+        return { ...view, canCast: Boolean(holder) && (game.user.isGM || view.status === "approved") };
+      });
+    }
     context.devicesEnabled = isDevicesEnabled();
     if (context.devicesEnabled) {
       const device = normalizeDevice(this.item.system.device);
@@ -1824,6 +1842,16 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (list.has(type)) list.delete(type);
     else list.add(type);
     await this.item.update({ "system.ammoTypes": [...list] });
+  }
+
+  /** Lança um circuito deste grimório (Magia, Lote 4b). O Item precisa estar na ficha de um Personagem. */
+  static async #onCastGrimoire(event, target) {
+    event.preventDefault();
+    const actor = this.item.parent;
+    const entry = sanitizeGrimoire(this.item.system.grimoire?.circuits).find(e => e.uid === target.dataset.uid);
+    if (!actor || !entry) return;
+    const { castGrimoireEntry } = await import("../magic/cast.js");
+    await castGrimoireEntry(actor, entry);
   }
 
   static async #onPickElements(event, target) {

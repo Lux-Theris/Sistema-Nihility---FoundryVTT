@@ -106,6 +106,13 @@ export const NIHILITY = {
     // J9b: o calendário (catálogo, entra no exportar/importar) e as linhas do tempo (estado do mundo).
     calendarData: "calendarData",
     timelines: "timelines",
+    // Magia, Lote 4a: a semente do alfabeto de runas, as runas e ajustes do Mestre e o registro de aprovações (estado do mundo).
+    magicSeed: "magicSeed",
+    magicGmRunes: "magicGmRunes",
+    magicRuneOverrides: "magicRuneOverrides",
+    circuitApprovals: "circuitApprovals",
+    // Magia, Lote 4b: o círculo sob o Token ao lançar (só neste navegador).
+    magicCircleOnMap: "magicCircleOnMap",
     clockSunrise: "clockSunrise",
     clockSunset: "clockSunset",
     clockNightDarkness: "clockNightDarkness",

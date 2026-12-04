@@ -557,7 +557,7 @@ export const FEATURES = {
       mindCapacityFloor: { label: "Capacidade mínima", hint: "Piso da capacidade, para quem tem Magia 0 (um ciborgue) não ficar travado. Padrão 10.", type: "number", default: 10, min: 0 },
       mindWeightPercent: { label: "Peso de uma Habilidade pronta (% do custo sugerido)", hint: "Quanto uma Habilidade pesa na mente, sobre o tamanho dela (o custo sugerido). Padrão 30.", type: "number", default: 30, min: 0 },
       mindStrainFactor: { label: "Desgaste por uso (F)", hint: "Desgaste ganho = F × capacidade × (peso ÷ capacidade)². Padrão 0,5.", type: "number", default: 0.5, min: 0 },
-      mindDecayPercent: { label: "Desgaste que passa por rodada (% da capacidade)", hint: "Em combate, por rodada; fora dele, o mesmo por rodada de tempo do mundo (6 s). O Descanso zera. Padrão 10.", type: "number", default: 10, min: 0 },
+      mindRecoveryHours: { label: "Horas para a mente se recuperar", hint: "Quanto tempo de jogo o Desgaste cheio leva para passar sem Descanso. Cai no mesmo ritmo em combate (uma rodada = 6 s) e fora dele. O Descanso zera. Padrão 3.", type: "number", default: 3, min: 0 },
       mindTechPercent: { label: "Tecnologia de implante conta (%)", hint: "Programas numa placa dentro do corpo e Habilidades concedidas por implante ou prótese contam este % do peso. Placa fora do corpo e o corpo nativo da Espécie não contam. Padrão 50.", type: "number", default: 50, min: 0 }
     }
   },

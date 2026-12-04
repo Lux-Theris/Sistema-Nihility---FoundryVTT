@@ -167,6 +167,14 @@
           <p>Todos do combate numa tabela: Vida, Escudo, Mana, Condições, Skills Ativas e Deslocamento, atualizando sozinho.</p>
           <button class="nm-card-button" data-action="runAction" data-menu-action="combat-panel">Abrir</button>
         </div>
+        {{#if runeCatalogEnabled}}
+        <div class="nm-feature-card">
+          <div class="nm-icon-badge gold"><i class="fas fa-hat-wizard"></i></div>
+          <h4>Catálogo de runas</h4>
+          <p>O alfabeto de runas deste mundo: desenho, nomes e significado de cada runa. Dali você re-sorteia o alfabeto (troca todos os desenhos).</p>
+          <button class="nm-card-button" data-action="runAction" data-menu-action="rune-catalog">Abrir</button>
+        </div>
+        {{/if}}
         {{#if worldClockEnabled}}
         <div class="nm-feature-card">
           <div class="nm-icon-badge gold"><i class="fas fa-clock"></i></div>

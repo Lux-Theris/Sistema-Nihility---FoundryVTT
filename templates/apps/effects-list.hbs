@@ -11,7 +11,7 @@
     </div>
     <div class="nmp-caption">listrado = Desgaste ({{mind.strain}}) · verde = o que sobra para lançar ({{mind.available}}){{#if mind.held}} · azul = seguro pelas Ativas ({{mind.held}}){{/if}}</div>
     <div class="nmp-tiles">
-      <div class="nmp-tile"><b>Desgaste {{mind.strain}}</b><small>−{{mind.decay}} por rodada · descanso zera</small></div>
+      <div class="nmp-tile"><b>Desgaste {{mind.strain}}</b><small>volta em {{mind.recoveryHours}} h · descanso zera</small></div>
       <div class="nmp-tile"><b>{{mind.magicLabel}} {{#if mind.hasDebuff}}<s>{{mind.magicBase}}</s> <em>{{mind.magicNow}}</em>{{else}}{{mind.magicBase}}{{/if}}</b><small>Desgaste mental (temporário; não mexe na Mana máx)</small></div>
       <div class="nmp-tile"><b>Seguro pelas Ativas {{mind.held}}</b><small>{{#each mind.heldRows}}{{label}} ({{weight}}){{#unless @last}}, {{/unless}}{{else}}nenhuma Habilidade Ativa que conte{{/each}}</small></div>
     </div>

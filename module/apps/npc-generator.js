@@ -3,6 +3,7 @@
  * (arquétipo, nível, quantidade, Espécie, Nível de NPC, nomes, pasta); à direita a prévia das
  * fichas sorteadas. Nada é criado até "Criar". Só o Mestre.
  */
+import { CIRCUIT_TEMPLATES } from "../magic/circuit-templates.js";
 import { SYSTEM_ID, NIHILITY, getActiveNpcArchetypes, getActiveSpeciesPresets, getAttributeLabel, isFeatureEnabled } from "../core/config.js";
 import { draftNpc, draftNpcs, createNpcs, placeNpcTokens, pickCanvasPoint, tierLabel, archetypeBudget } from "../npc/npc-generator.js";
 import { NPC_TIERS, NPC_TIER_LABELS } from "../npc/npc-generator-rules.js";
@@ -124,7 +125,10 @@ export class NpcGeneratorApp extends HandlebarsApplicationMixin(ApplicationV2) {
             width: `${Math.round(((d.points[key] ?? 0) / top) * 100)}%`,
             favored: favored.has(key)
           })),
-          skills: archetype.skills.filter(s => d.skillKeys.includes(s.key)).map(s => s.name),
+          skills: [
+            ...archetype.skills.filter(s => d.skillKeys.includes(s.key)).map(s => s.name),
+            ...(d.circuitKeys ?? []).map(id => `Circuito: ${CIRCUIT_TEMPLATES.find(t => t.id === id)?.name ?? id}`)
+          ],
           items: archetype.items.filter(i => d.itemKeys.includes(i.key)).map(i => i.name),
           described: Boolean(d.biography || d.personality)
         };

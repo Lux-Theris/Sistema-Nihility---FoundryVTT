@@ -83,6 +83,10 @@ import { registerTraps } from "./environment/traps.js";
 import { registerDevices, removeDeviceGrants } from "./economy/devices.js";
 import { registerMentalStrain } from "./magic/mind.js";
 import { registerInvasion } from "./invasion/invasion.js";
+import { registerCircuitApproval } from "./magic/circuit-approval.js";
+import { registerCircuitCast } from "./magic/cast.js";
+import { registerMagicSheetHooks } from "./sheets/magic-tab.js";
+import { ensureMagicSeed } from "./magic/magic-world.js";
 import { registerTimeChamber } from "./core/time-chamber.js";
 import { registerSpace } from "./combat/space.js";
 import { registerWorldClock } from "./core/world-clock.js";
@@ -132,6 +136,8 @@ Hooks.once("init", () => {
     config: NIHILITY,
     ai: AIHelper,
     openAssistant: () => new NihilityMenuApp().render(true),
+    // Magia (Lote 4a): o catálogo de runas (só o Mestre).
+    openRuneCatalog: async () => (await import("./apps/rune-catalog.js")).RuneCatalogApp.open(),
     // Overhaul de Naves, Fase 7 — rode via macro na hotbar pra pedir reparo de Módulo/Nave.
     requestShipRepair: () => requestShipRepair(),
     // Abordagem (F2): abre o grupo de abordagem de uma nave (uuid) ou o da primeira nave em que o seu personagem está a bordo.
@@ -284,6 +290,9 @@ Hooks.once("init", () => {
   registerMentalStrain();
   // Invasão (1.127.0): o texto "Invasão 0:23" sobre o Token para todos e os botões do card do Mestre.
   registerInvasion();
+  registerCircuitApproval();
+  registerCircuitCast();
+  registerMagicSheetHooks();
   registerTimeChamber();
   registerSpace();
   // Superfícies (8.2): entrada por movimento, validade pelo relógio do mundo.
@@ -312,6 +321,7 @@ Hooks.once("init", () => {
     "nihility.conditionalModifiers": `systems/${SYSTEM_ID}/templates/parts/conditional-modifiers.hbs`,
     "nihility.effectCards": `systems/${SYSTEM_ID}/templates/parts/effect-cards.hbs`,
     "nihility.advSummary": `systems/${SYSTEM_ID}/templates/parts/adv-summary.hbs`,
+    "nihility.circuitFields": `systems/${SYSTEM_ID}/templates/parts/circuit-fields.hbs`,
     "nihility.skillWarnings": `systems/${SYSTEM_ID}/templates/parts/skill-warnings.hbs`,
     "nihility.itemShop": `systems/${SYSTEM_ID}/templates/parts/item-shop.hbs`,
     "nihility.setStrips": `systems/${SYSTEM_ID}/templates/parts/set-strips.hbs`
@@ -388,6 +398,8 @@ Hooks.once("ready", async () => {
   registerAllRelayActions();
   registerGmRelay();
   applyRoundSeconds();
+  // Magia (Lote 4a): a primeira semente do alfabeto de runas, sorteada pelo Mestre designado.
+  ensureMagicSeed().catch(err => console.warn(`${SYSTEM_ID} | Semente da magia não gravada.`, err));
 
   // Anatomia (board 5): Condições das partes perdidas, aviso de parte vital e o destaque de onde
   // um implante arrastado cabe.

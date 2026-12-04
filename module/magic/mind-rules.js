@@ -17,8 +17,10 @@ export const MIND_DEFAULTS = Object.freeze({
   weightPercent: 30,
   /** F: Desgaste ganho por uso = F × capacidade × p². */
   strainFactor: 0.5,
-  /** % da capacidade que o Desgaste perde por rodada. */
-  decayPercent: 10,
+  /** Horas de jogo para a mente se recuperar do Desgaste cheio (100% da capacidade) sem Descanso. */
+  recoveryHours: 3,
+  /** Segundos de uma rodada (`CONFIG.time.roundTime`): o combate recupera no mesmo ritmo do relógio do mundo. */
+  roundSeconds: 6,
   /** Quanto conta a tecnologia de implante (% do peso). */
   techPercent: 50,
   /** Capacidade mínima: quem tem Magia 0 não fica travado para sempre (ciborgue sem magia). */
@@ -78,9 +80,19 @@ export function availableCapacity({ capacity = 0, strain = 0, held = 0 } = {}) {
   return round2(Math.max(0, num(capacity) - Math.max(0, num(strain)) - Math.max(0, num(held))));
 }
 
-/** O Desgaste depois de `rounds` rodadas de descanso da mente (cai `decayPercent` da capacidade por rodada; piso 0). */
+/**
+ * O Desgaste depois de `rounds` rodadas (piso 0). A mente volta da capacidade inteira em `recoveryHours` horas de jogo:
+ * por rodada cai capacidade × roundSeconds ÷ (horas × 3600), em combate e fora dele (o relógio conta em rodadas de 6 s).
+ * `recoveryHours` 0 = volta na hora.
+ */
+export function strainDecayPerRound(capacity = 0, tuning = MIND_DEFAULTS) {
+  const t = mindTuning(tuning);
+  const cap = Math.max(0, num(capacity));
+  return t.recoveryHours > 0 ? (cap * Math.max(0, t.roundSeconds)) / (t.recoveryHours * 3600) : cap;
+}
+
 export function strainDecay({ strain = 0, capacity = 0, rounds = 1 } = {}, tuning = MIND_DEFAULTS) {
-  const drop = (Math.max(0, num(capacity)) * mindTuning(tuning).decayPercent * Math.max(0, num(rounds))) / 100;
+  const drop = strainDecayPerRound(capacity, tuning) * Math.max(0, num(rounds));
   return round2(Math.max(0, num(strain) - drop));
 }
 

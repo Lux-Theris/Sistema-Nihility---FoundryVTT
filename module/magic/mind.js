@@ -44,6 +44,7 @@ import {
   clampStrain,
   availableCapacity,
   strainDecay,
+  strainDecayPerRound,
   mindDebuff,
   atMindLimit,
   headacheLoad,
@@ -67,7 +68,7 @@ export function mindApplies(actor) {
 /* ------------------------------------------------------------------ o quanto uma Habilidade pesa */
 
 /** O tamanho de uma Habilidade: o custo sugerido (o mesmo do editor); sem sugestão, o Custo escrito nela. */
-function skillSize(actor, mech) {
+export function skillSize(actor, mech) {
   const structures = getStructures();
   const conditions = getActiveStatusConditions();
   const suggestion = suggestSkillCost(typeof mech?.toObject === "function" ? mech.toObject() : mech, {
@@ -103,6 +104,10 @@ export function skillStrainFactor(actor, skill, mech) {
 export function skillStrainWeight(actor, skill, mech) {
   const factor = skillStrainFactor(actor, skill, mech);
   if (!factor) return 0;
+  // Circuito (Magia, Lote 4b): pesa a complexidade INTEIRA, não os 30% de uma Habilidade pronta. O teste "sem custo" do
+  // Mestre não cansa a mente de ninguém.
+  const circuit = skill?.flags?.[SYSTEM_ID]?.circuit;
+  if (circuit) return circuit.free ? 0 : useWeight({ kind: "circuit", complexity: circuit.complexity }, getMindTuning()) * factor;
   return useWeight({ size: skillSize(actor, mech) }, getMindTuning()) * factor;
 }
 
@@ -137,7 +142,8 @@ export function mindPanelFor(actor) {
     magicLabel: getAttributeLabel("magic"),
     manipulation: state.manipulation,
     heldRows: state.heldRows.map(r => ({ label: r.label, weight: Math.round(r.weight * 10) / 10 })),
-    decay: Math.round(((state.capacity * state.tuning.decayPercent) / 100) * 10) / 10,
+    decay: Math.round(strainDecayPerRound(state.capacity, state.tuning) * 1000) / 1000,
+    recoveryHours: state.tuning.recoveryHours,
     hasDebuff: view.debuff > 0
   };
 }
@@ -274,22 +280,25 @@ export async function checkMindLimit({ sourceActor, skill, mech, label, options 
  * (a frase mede o uso contra o que sobrava). Um erro aqui nunca derruba o uso.
  */
 export async function commitMindStrain({ sourceActor, skill, mech, options }) {
+  let result = null;
   try {
-    if (!mindApplies(sourceActor) || options?.prepaid) return;
+    if (!mindApplies(sourceActor) || options?.prepaid) return null;
     const weight = skillStrainWeight(sourceActor, skill, mech);
-    if (weight <= 0) return;
+    if (weight <= 0) return null;
     await serial(sourceActor, async () => {
       const state = mindStateOf(sourceActor);
       const load = headacheLoad(weight, state.available);
       const gain = strainGain({ weight, capacity: state.capacity }, state.tuning);
       const next = await writeStrain(sourceActor, state.strain + gain, state);
+      result = { load, gain, weight, available: state.available };
       const phrase = headachePhrase(load);
-      if (phrase && sourceActor.isOwner) showVoiceBanner({ label: "Mente", body: `${sourceActor.name} sente ${phrase}.`, key: `mind-${sourceActor.uuid}` });
+      if (phrase && sourceActor.isOwner) showVoiceBanner({ label: "Mente", body: `${sourceActor.name}: ${phrase}.`, key: `mind-${sourceActor.uuid}` });
       if (atMindLimit({ strain: next, capacity: state.capacity })) await postLimitCard(sourceActor, getAttributeLabel("magic"));
     });
   } catch (err) {
     reportError("Desgaste mental: não foi possível registrar o uso.", err, { notify: false });
   }
+  return result;
 }
 
 /* ------------------------------------------------------------------ rodadas, Descanso e tempo */
@@ -323,7 +332,7 @@ export async function resetMind(actor) {
   });
 }
 
-/** Fora de combate o Desgaste cai com o tempo do mundo: o mesmo % por rodada, contando uma rodada a cada 6 s (`CONFIG.time.roundTime`). */
+/** Fora de combate o Desgaste cai com o tempo do mundo, no mesmo ritmo do combate (uma rodada a cada `CONFIG.time.roundTime`, 6 s). */
 async function onWorldTime(worldTime, delta) {
   if (!isDesignatedGm() || !isMentalStrainEnabled()) return;
   const seconds = Number(delta);

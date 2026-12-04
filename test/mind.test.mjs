@@ -11,6 +11,7 @@ import {
   clampStrain,
   availableCapacity,
   strainDecay,
+  strainDecayPerRound,
   mindDebuff,
   atMindLimit,
   headacheLoad,
@@ -61,11 +62,14 @@ test("o Desgaste fica entre 0 e a capacidade; o que sobra desconta o que as Ativ
   assert.equal(heldWeight([2.5, 4, -1, 0]), 6.5);
 });
 
-test("o Desgaste cai 10% da capacidade por rodada e nunca fica abaixo de 0", () => {
-  assert.equal(strainDecay({ strain: 35, capacity: 100, rounds: 1 }), 25);
-  assert.equal(strainDecay({ strain: 35, capacity: 100, rounds: 3 }), 5);
-  assert.equal(strainDecay({ strain: 35, capacity: 100, rounds: 10 }), 0);
-  assert.equal(strainDecay({ strain: 35, capacity: 100, rounds: 1 }, { decayPercent: 20 }), 15);
+test("a mente volta do Desgaste cheio em 3 horas de jogo, no mesmo ritmo em combate, e nunca abaixo de 0", () => {
+  // 3 h = 1800 rodadas de 6 s: por rodada cai capacidade ÷ 1800.
+  assert.equal(strainDecayPerRound(90), 0.05);
+  assert.equal(strainDecay({ strain: 90, capacity: 90, rounds: 1800 }), 0);
+  assert.equal(strainDecay({ strain: 90, capacity: 90, rounds: 900 }), 45);
+  assert.equal(strainDecay({ strain: 90, capacity: 90, rounds: 10 }), 89.5);
+  assert.equal(strainDecay({ strain: 90, capacity: 90, rounds: 600 }, { recoveryHours: 1 }), 0);
+  assert.equal(strainDecay({ strain: 35, capacity: 100, rounds: 1 }, { recoveryHours: 0 }), 0);
   assert.equal(strainDecay({ strain: 0, capacity: 100, rounds: 5 }), 0);
 });
 
@@ -128,5 +132,5 @@ test("a janela do Mestre: larguras da barra e a Magia de → para", () => {
 });
 
 test("números inválidos das opções caem no padrão", () => {
-  assert.deepEqual(mindTuning({ weightPercent: "x", strainFactor: -2, decayPercent: 20 }), { ...MIND_DEFAULTS, decayPercent: 20 });
+  assert.deepEqual(mindTuning({ weightPercent: "x", strainFactor: -2, recoveryHours: 5 }), { ...MIND_DEFAULTS, recoveryHours: 5 });
 });

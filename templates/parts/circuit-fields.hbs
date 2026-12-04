@@ -1,0 +1,7 @@
+{{#if numberLabel}}<label class="ce-slot">{{numberLabel}} <input type="text" inputmode="decimal" class="ce-num" data-number-for="{{uid}}" value="{{number.value}}" aria-label="Número: {{numberLabel}}"></label>{{/if}}
+{{#each fields}}
+{{#if isBool}}<label class="ce-slot"><input type="checkbox" data-param="{{name}}" data-type="bool" data-uid="{{../uid}}" {{#if checked}}checked{{/if}}> {{label}}</label>
+{{else if isSelect}}<label class="ce-slot">{{label}} <select data-param="{{name}}" data-type="select" data-uid="{{../uid}}">{{#each options}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+{{else if isNumber}}<label class="ce-slot">{{label}} <input type="text" inputmode="decimal" class="ce-num" data-param="{{name}}" data-type="number" data-uid="{{../uid}}" value="{{value}}" placeholder="{{placeholder}}"></label>
+{{else}}<label class="ce-slot {{#if wide}}wide{{/if}}">{{label}} <input type="text" class="ce-txt" data-param="{{name}}" data-type="text" data-uid="{{../uid}}" value="{{value}}"></label>{{/if}}
+{{/each}}

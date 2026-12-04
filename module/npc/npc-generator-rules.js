@@ -8,6 +8,8 @@
  * arquétipo só diz onde eles caem.
  */
 
+import { keepTemplateIds } from "../magic/circuit-templates.js";
+
 /** Peso de cada nível de "favorece": Pouco · Normal · Bastante · Muito ("Muito" ≈ 4× "Pouco"). */
 export const WEIGHT_FACTORS = [1, 2, 3, 4];
 
@@ -207,6 +209,9 @@ export function normalizeArchetype(entry, attributeKeys = []) {
     skillsMin: min,
     skillsMax: Math.max(min, Math.round(Number(e.skillsMax) || 0)),
     skillLevel: e.skillLevel === "one" ? "one" : "follow",
+    // Magia, Lote 4b: modelos de circuito que o arquétipo pode dar a um NPC mago (0 a 3 por NPC).
+    circuitKeys: keepTemplateIds(e.circuitKeys),
+    circuitsMax: Math.min(3, Math.max(0, Math.round(Number(e.circuitsMax) || 0))),
     skills: (Array.isArray(e.skills) ? e.skills : []).filter(s => s?.name).map(s => ({ ...s, key: uniqueKey(s.key || s.name), always: Boolean(s.always) })),
     items: (Array.isArray(e.items) ? e.items : [])
       .filter(i => i?.name)

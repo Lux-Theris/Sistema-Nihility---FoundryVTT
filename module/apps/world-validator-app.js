@@ -23,10 +23,12 @@ import {
   getModuleCategories,
   getVesselSizes,
   getVesselClasses,
-  isShopsEnabled
+  isShopsEnabled,
+  isMagicCircuitsEnabled
 } from "../core/config.js";
 import { buildCatalogIndex, validateActor, validateItem, validateCatalogs, validateTrap, validateTimeSetup, CATALOG_LABELS } from "../world/world-validator.js";
 import { skillMaxLevel } from "../core/config.js";
+import { getRuneCatalog } from "../magic/magic-world.js";
 import { syncPreviewFor } from "../species/species.js";
 import { getRawTimelines, sceneTimeFlag, listChambers } from "../core/world-time.js";
 import { folderOwn, sceneOwnValues } from "../environment/scene-config.js";
@@ -60,6 +62,7 @@ function readCatalogs() {
     shipSizes: getVesselSizes("starship"),
     vehicleSizes: getVesselSizes("vehicle"),
     itemSets: getActiveItemSets(),
+    runes: isMagicCircuitsEnabled() ? getRuneCatalog().runes : [],
     shipClasses: getVesselClasses("starship"),
     vehicleClasses: getVesselClasses("vehicle"),
     skillMaxLevel: mech => skillMaxLevel(mech),

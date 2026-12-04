@@ -21,13 +21,10 @@ import { deviceSentenceContext } from "../economy/devices.js";
 
 const byId = list => Object.fromEntries((list ?? []).map(entry => [entry.id, entry.label]));
 
-/** `{itemId: "3d6 de Fogo · cone de 6 m · 20 Mana"}` para todas as Skills do Ator. */
-export function skillSummariesFor(actor) {
-  const skills = actor?.items?.filter(i => i.type === "skill") ?? [];
-  if (!skills.length) return {};
-  const elements = byId(getActiveDamageElements());
-  const base = {
-    elements,
+/** O contexto de catálogos que a frase da Skill usa (`skillSummary`): lido uma vez por render. Exportado para o editor de circuitos. */
+export function summaryBaseContext(actor) {
+  return {
+    elements: byId(getActiveDamageElements()),
     conditions: byId(getActiveStatusConditions()),
     traits: byId(getActiveTraits()),
     targets: getEffectTargetLabels(),
@@ -47,6 +44,14 @@ export function skillSummariesFor(actor) {
     // Na Nave o rótulo longo ("Sistema Eletro-Plasmático (EPS)") comeria a linha inteira.
     energyLabel: ["starship", "vehicle"].includes(actor.type) ? getStarshipEnergyAbbr() : getEnergyLabelForActor(actor)
   };
+}
+
+/** `{itemId: "3d6 de Fogo · cone de 6 m · 20 Mana"}` para todas as Skills do Ator. */
+export function skillSummariesFor(actor) {
+  const skills = actor?.items?.filter(i => i.type === "skill") ?? [];
+  if (!skills.length) return {};
+  const elements = byId(getActiveDamageElements());
+  const base = summaryBaseContext(actor);
   const out = {};
   for (const skill of skills) {
     const sys = skill.system;

@@ -31,10 +31,11 @@ import { pickInvasionTarget } from "../invasion/terminal.js";
  * @param {object} [options]
  * @param {Event|{shiftKey: boolean}|null} [options.event]  Só para o Shift (modificadores de rolagem).
  * @param {() => Promise<Actor|null>} options.pickTarget  O seletor de alvo da ficha (`_promptSkillTarget`).
+ * @param {number|null} [options.manaInvested]  A Mana a infundir já escolhida (o campo "Infundir" do editor do círculo; vale o piso e o teto de sempre).
  * @param {number|null} [options.subSkillIndex]  A Sub-Skill já escolhida (os botões "Transformar"/"Voltar" das formas guardadas
  *   da Predação "Só formas" pulam a pergunta "Qual componente disparar?").
  */
-export async function useSkillFlow(actor, itemId, { event = null, pickTarget, borrowedSkill = null, borrowedVia = null, subSkillIndex: presetSubSkill = null } = {}) {
+export async function useSkillFlow(actor, itemId, { event = null, pickTarget, borrowedSkill = null, borrowedVia = null, subSkillIndex: presetSubSkill = null, manaInvested: presetInvest = null } = {}) {
   // Skill emprestada (7a): a Skill é a do DONO (o Item vem de `borrowedSkill`), e quem lança é `actor`.
   const skill = borrowedSkill ?? actor?.items.get(itemId);
   if (!skill) return;
@@ -96,7 +97,7 @@ export async function useSkillFlow(actor, itemId, { event = null, pickTarget, bo
   // Shift+clique: modificadores de rolagem (só quando há dano a rolar) e "Investir Mana" (C2, em toda
   // Skill com Custo que não seja Descritiva). Antes de Estrutura, Zona, área ou alvo.
   let rollOptions = null;
-  let manaInvested = null;
+  let manaInvested = Number.isFinite(presetInvest) && presetInvest > 0 ? presetInvest : null;
   if (mode !== "deactivate" && mode !== "plain" && mode !== "emissionNoCanvas") {
     const isDamage = mech.effectType === "damage";
     const invest = investFor(actor, mech);

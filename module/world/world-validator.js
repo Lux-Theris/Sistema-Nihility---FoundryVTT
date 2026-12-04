@@ -52,6 +52,8 @@ export function buildCatalogIndex(catalogs = {}) {
     vehicleClasses: catalogs.vehicleClasses ?? [],
     // Conjuntos (J12): o catálogo inteiro (para o tipo do conjunto) e os ids. Sem `itemSets`, o campo do Item não é conferido.
     itemSets: ids(catalogs.itemSets),
+    // Runas do catálogo de runas (Magia, Lote 4a): sem a lista, os circuitos dos grimórios não são conferidos.
+    runes: ids(catalogs.runes),
     itemSetList: Array.isArray(catalogs.itemSets) ? catalogs.itemSets : null,
     sizeLists: { starship: catalogs.shipSizes ?? [], vehicle: catalogs.vehicleSizes ?? [] },
     // Forma (H5): (uuid) => o molde existe e está marcado; ausente = não confere.
@@ -246,6 +248,12 @@ export function validateItem(item, idx) {
         checkRef(issues, idx, "Arma › Atributo de escala", "attributes", s.weapon.scalingAttribute);
         checkRef(issues, idx, "Arma › Escala do dano", "scales", s.weapon.damageScale);
         checkRef(issues, idx, "Arma › Tipo de arma", "weaponTypes", s.weapon.weaponType);
+      }
+      if (s.grimoire?.enabled && idx.runes?.size) {
+        for (const entry of s.grimoire.circuits ?? []) {
+          const gone = [...new Set((entry?.circuit?.nodes ?? []).map(node => node?.rune).filter(rune => rune && !idx.runes.has(rune)))];
+          if (gone.length) issues.push({ where: "Grimório", catalog: "items", ref: gone[0], message: `O circuito "${entry?.name || "sem nome"}" usa runa(s) que não existem mais no catálogo: ${gone.join(", ")}` });
+        }
       }
       if (s.device?.enabled) {
         for (const message of deviceProgramIssues(s.device, { hostIsWeapon: Boolean(s.weapon?.enabled) })) issues.push({ where: "Placa", catalog: "items", ref: "", message });

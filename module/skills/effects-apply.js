@@ -294,7 +294,7 @@ function scaleEntriesByLevelPower(rawEntries, levelPower) {
     ? rawEntries
     : rawEntries.map(entry =>
         // Sentido: o alcance em metros não cresce com o Poder do nível nem com o investimento.
-        entry.modifierType === "multiplier" || isSenseTarget(entry.target) || ["magicDampen", "timeRate", "reflect", "purify", "scry"].includes(entry.target)
+        entry.modifierType === "multiplier" || isSenseTarget(entry.target) || ["magicDampen", "timeRate", "reflect", "purify", "scry", "analyzeAffinity"].includes(entry.target)
           ? entry
           : {
               ...entry,

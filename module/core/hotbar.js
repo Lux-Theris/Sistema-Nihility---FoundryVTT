@@ -12,7 +12,7 @@
  * Macro de script é permitida a Jogador por padrão no core (`MACRO_SCRIPT`, papel padrão
  * PLAYER); se o Mestre tiver tirado essa permissão, a criação falha e o jogador recebe um aviso.
  */
-import { SYSTEM_ID, moduleRole } from "./config.js";
+import { SYSTEM_ID, moduleRole, isAffinityEnabled } from "./config.js";
 
 const DRAG_TYPE = "NihilityAction";
 const ACTION_BUTTONS = '[data-action="useSkill"], [data-action="attackWithWeapon"], [data-action="fireWeapon"], [data-action="useConsumable"]';
@@ -21,7 +21,7 @@ const ACTION_BUTTONS = '[data-action="useSkill"], [data-action="attackWithWeapon
 function hotbarKind(item) {
   if (!item || item.parent?.documentName !== "Actor") return null;
   if (item.type === "skill") return "skill";
-  if (item.type === "item" && item.system?.consumable?.enabled) return "consumable";
+  if (item.type === "item" && (item.system?.consumable?.enabled || (isAffinityEnabled() && item.system?.affinityScan?.enabled))) return "consumable";
   if (item.type === "item" && item.system?.weapon?.enabled) return "weapon";
   if (item.type === "starship_module" && moduleRole(item.system?.category) === "weapon") return "shipWeapon";
   return null;

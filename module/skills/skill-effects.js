@@ -61,6 +61,7 @@ import { applyBorrowedCooldown, isBorrowedUseAllowed, borrowedVia } from "./borr
 import { isCombinedSkill, combinedPartMech, combinedSentence, resolveMagicDampen, dampenLine } from "./combined-rules.js";
 import { reportError } from "../helpers/report.js";
 import { invasionProgramOf } from "../invasion/invasion-state.js";
+import { skillAffinity, payWith, growAffinityAfterUse, postAffinityLine } from "../magic/element-affinity.js";
 
 /**
  * Ponto de entrada único de "Usar Habilidade".
@@ -465,7 +466,12 @@ async function resolveCostAndInvestment(ctx) {
   // parcelas de um Preparo e a manutenção de uma Ativa (o fator fica guardado ao ligar, como o investimento).
   const viaMark = options.viaMark && rangeChecksActive() ? options.viaMark : null;
   const markFactor = viaMark ? Math.max(1, Number(viaMark.factor) || 1) : 1;
-  let paid = options.prepaid ? cost : markedCost(cost, markFactor);
+  // Afinidade (1.137.0): a Mana paga com o elemento sai com desconto, DEPOIS do desconto de nível e da Marca. `paidFull` é o
+  // mesmo custo sem o desconto: a força do investimento, a Antimagia, o peso na Mente e a Reserva da placa seguem nele.
+  const affinity = chargesEnergy && !isShipLike(sourceActor) ? skillAffinity(sourceActor, mech, { combined }) : null;
+  const pay = amount => payWith(affinity, amount);
+  let paidFull = options.prepaid ? cost : markedCost(cost, markFactor);
+  let paid = options.prepaid ? cost : pay(paidFull);
   let investRatio = 1;
   let overdraw = null;
   const investConfig = getManaInvestConfig();
@@ -476,6 +482,7 @@ async function resolveCostAndInvestment(ctx) {
   if (options.prepaid) {
     // Disparo de um Preparo (H3): o Custo já foi pago, parte por turno; só a força do investimento vale.
     paid = 0;
+    paidFull = 0;
     investRatio = Number(options.prepaid.ratio) || 1;
   } else if (canInvest && (mech.variableMana || options.manaInvested != null)) {
     // Investir (C2): o Custo é o piso (a Mana variável tem o mínimo dela); o teto é 2× a Mana máxima.
@@ -484,7 +491,8 @@ async function resolveCostAndInvestment(ctx) {
     const maxEnergy = Number(sourceActor.system.attributes?.energy?.max) || 0;
     const ceiling = Math.max(investCeiling(maxEnergy), Math.floor(available));
     const minimum = mech.variableMana ? Math.max(1, Math.ceil((cost * investConfig.minPercent) / 100)) : cost;
-    if (mech.variableMana && available < markedCost(minimum, markFactor)) {
+    if (mech.variableMana && available < pay(markedCost(minimum, markFactor))) {
+      // O aviso mostra o custo sem desconto: o jogador não vê a afinidade (1.137.0).
       await warnInsufficientEnergy(sourceActor, label, markedCost(minimum, markFactor));
       return stopUse(null);
     }
@@ -502,7 +510,8 @@ async function resolveCostAndInvestment(ctx) {
     if (invested == null) return stopUse(null);
     invested = Math.min(ceiling, Math.max(minimum, Math.round(Number(invested)) || minimum));
     // O que realmente sai da Mana (com a Marca) é que conta para passar do que se tem.
-    const spend = markedCost(invested, markFactor);
+    const spendFull = markedCost(invested, markFactor);
+    const spend = pay(spendFull);
     const over = overdrawInfo({ invested: spend, current: available, max: maxEnergy });
     if (over.over) {
       if (preparing) {
@@ -513,10 +522,11 @@ async function resolveCostAndInvestment(ctx) {
       overdraw = { ...over, invested: spend, current: available, max: maxEnergy };
     }
     paid = spend;
+    paidFull = spendFull;
     investRatio = invested / cost;
   }
   timers.ratio = investRatio;
-  return { cost, paid, investRatio, overdraw, viaMark, markFactor, investConfig, preparing, prepByReserve };
+  return { cost, paid, paidFull, affinity, investRatio, overdraw, viaMark, markFactor, investConfig, preparing, prepByReserve };
 }
 
 /**
@@ -529,17 +539,19 @@ async function resolveCostAndInvestment(ctx) {
 async function payDeviceReserve(ctx) {
   if (ctx.options.prepaid) return null;
   const { planDevicePayment } = await import("../economy/devices.js");
-  const plan = planDevicePayment(ctx.sourceActor, ctx.skill, ctx.paid);
+  // A Reserva paga o custo SEM o desconto de afinidade; só a Mana que sobra (placa tecnomágica ou Foco arcano) leva o desconto.
+  const plan = planDevicePayment(ctx.sourceActor, ctx.skill, ctx.paidFull ?? ctx.paid);
   if (!plan) return null;
   if (!plan.ok) return stopUse(null);
-  if (plan.manaCost > 0 && !ctx.overdraw && currentEnergyValue(ctx.sourceActor) < plan.manaCost) {
+  const manaDue = payWith(ctx.affinity, plan.manaCost);
+  if (manaDue > 0 && !ctx.overdraw && currentEnergyValue(ctx.sourceActor) < manaDue) {
     await warnInsufficientEnergy(ctx.sourceActor, ctx.label, plan.manaCost);
     return stopUse(null);
   }
   // A Reserva só é gravada quando o uso passa pelos outros passos (Preparo, Reverter, Custo): se um deles
   // parar o uso, nada foi gasto. `commitDevicePayment` sai em `payUseCost` ou no começo do Preparo.
   ctx.devicePlan = plan;
-  ctx.paid = plan.manaCost;
+  ctx.paid = manaDue;
   return null;
 }
 
@@ -561,15 +573,16 @@ async function startPreparationIfNeeded(ctx) {
   const payments = preparationPayments(paid, mech.prepTurns);
   const current = currentEnergyValue(sourceActor);
   // Dentro de um campo: o extra da Manipulação (sobre o Custo todo) sai agora, junto da 1ª parte.
-  const prepGate = fieldGate(sourceActor, mech, { baseCost: paid });
+  const prepGate = fieldGate(sourceActor, mech, { baseCost: ctx.paidFull ?? paid });
   const firstDue = payments[0] + prepGate.extra;
   if (firstDue > 0 && current < firstDue) {
-    await warnInsufficientEnergy(sourceActor, label, firstDue);
+    await warnInsufficientEnergy(sourceActor, label, preparationPayments(ctx.paidFull ?? paid, mech.prepTurns)[0] + prepGate.extra);
     return stopUse(null);
   }
   if (firstDue > 0) await sourceActor.update({ [energyValuePath(sourceActor)]: current - firstDue });
   await commitDeviceIfPlanned(ctx);
   await commitMindIfCounted(ctx);
+  await noteAffinityUse(ctx);
   if (prepGate.resisted) await creditManipulation(prepGate.skill);
   // Invasão com Preparo (upload, sessão 16): o minigame é jogado AGORA, no cliente de quem usa. O disparo do Preparo roda
   // no Mestre designado no começo do turno e não pode abrir a janela na tela dele. Falhou: o upload nem começa (a 1ª parte
@@ -585,9 +598,12 @@ async function startPreparationIfNeeded(ctx) {
   await startPreparation({ actor: sourceActor, skill, subSkillIndex: options.subSkillIndex ?? null, payments, investRatio, options: packUseOptions(prepOptions), turns: Number(mech.prepTurns) || 0 });
   timers.skip = true;
   const energyName = escapeHtml(getEnergyLabelForActor(sourceActor));
+  // O card é público: mostra o Custo e as partes SEM o desconto de afinidade (o jogador não vê a afinidade, 1.137.0).
+  const shownPaid = ctx.paidFull ?? paid;
+  const shownPayments = shownPaid === paid ? payments : preparationPayments(shownPaid, mech.prepTurns);
   await ChatMessage.create({
     speaker: ChatMessage.getSpeaker({ actor: sourceActor }),
-    content: `<p><strong>${escapeHtml(sourceActor.name)}</strong> começou a preparar <strong>${escapeHtml(label)}</strong> — pronta em ${mech.prepTurns} rodada(s)${paid > 0 ? `; o Custo (${paid} ${energyName}) sai em ${payments.length} parte(s): ${payments.join(" + ")}` : ""}.</p>`
+    content: `<p><strong>${escapeHtml(sourceActor.name)}</strong> começou a preparar <strong>${escapeHtml(label)}</strong> — pronta em ${mech.prepTurns} rodada(s)${shownPaid > 0 ? `; o Custo (${shownPaid} ${energyName}) sai em ${shownPayments.length} parte(s): ${shownPayments.join(" + ")}` : ""}.</p>`
   });
   return stopUse(true);
 }
@@ -607,11 +623,11 @@ async function checkRewindEnergy(ctx) {
 async function payUseCost(ctx) {
   const { sourceActor, mech, label, timers, paid, overdraw, prepByReserve } = ctx;
   // Dentro de um campo, com Manipulação a curva pede um extra sobre o que se paga (0 fora de campo).
-  const hold = fieldGate(sourceActor, mech, { baseCost: paid });
+  const hold = fieldGate(sourceActor, mech, { baseCost: ctx.paidFull ?? paid });
   if (paid + hold.extra > 0) {
     const current = currentEnergyValue(sourceActor);
     if (!overdraw && current < paid + hold.extra) {
-      await warnInsufficientEnergy(sourceActor, label, paid + hold.extra);
+      await warnInsufficientEnergy(sourceActor, label, (ctx.paidFull ?? paid) + hold.extra);
       return stopUse(null);
     }
     await sourceActor.update({ [energyValuePath(sourceActor)]: Math.max(0, current - paid - hold.extra) });
@@ -619,6 +635,7 @@ async function payUseCost(ctx) {
   }
   await commitDeviceIfPlanned(ctx);
   await commitMindIfCounted(ctx);
+  await noteAffinityUse(ctx);
   if (hold.resisted) {
     await creditManipulation(hold.skill);
     if (hold.extra > 0) await postAntimagicPaid(sourceActor, label, ` — Manipulação no campo: +${hold.extra} ${getEnergyLabelForActor(sourceActor)}`);
@@ -628,6 +645,17 @@ async function payUseCost(ctx) {
     await noteReservePrep(sourceActor, label, prepByReserve);
   }
   return null;
+}
+
+/**
+ * Afinidade (1.137.0), depois de pagar com Mana: o uso soma o crescimento do elemento (uma vez por uso, só quem pagou) e, com
+ * desconto, o Mestre recebe a linha "afinidade Fogo 18% → −3%". O circuito põe essa linha no card dele (cast.js).
+ */
+async function noteAffinityUse(ctx) {
+  const { sourceActor, mech, label, skill, options } = ctx;
+  if (!(ctx.paid > 0) || options.prepaid) return;
+  await growAffinityAfterUse(sourceActor, mech, { combined: ctx.combined });
+  if (ctx.affinity && !skill?.flags?.[SYSTEM_ID]?.circuit) await postAffinityLine(sourceActor, label, ctx.affinity);
 }
 
 /** Liga a Ativa (guardando investimento, Marca e alvo) e, se emprestada, diz de quem é a Skill. */
@@ -667,7 +695,7 @@ async function resolveUsePower(ctx) {
   if (manaDensity > 1) ui.notifications?.info(`Mana densa aqui (×${manaDensity}): ${label} sai com essa força.`);
   // `paidCost`: o Custo realmente pago (com o investimento), base do extra de Antimagia. `fieldGated`:
   // o portão do campo já foi passado (chargeAntimagic não cobra de novo quem usa de dentro).
-  const paidCost = options.prepaid ? markedCost(cost * investRatio, markFactor) : paid;
+  const paidCost = options.prepaid ? markedCost(cost * investRatio, markFactor) : ctx.paidFull ?? paid;
   // `viaMark`: de onde o uso sai (Estruturas no caminho e campos de antimagia contam a partir do Marcado).
   mech = { ...(typeof mech.toObject === "function" ? mech.toObject() : mech), investPower, paidCost, fieldGated: true, viaMark };
   return mech;

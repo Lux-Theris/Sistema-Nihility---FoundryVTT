@@ -5,7 +5,7 @@
  * os números do Personagem saem prontos de `system.inventory` (character-model.js).
  */
 import { chargesLeft, magazineState } from "./consumable-rules.js";
-import { NIHILITY, stackCount, isInventoryEnabled } from "../core/config.js";
+import { NIHILITY, stackCount, isInventoryEnabled, isAffinityEnabled } from "../core/config.js";
 import { itemNature } from "../core/magic-rules.js";
 import { itemClockText } from "../core/world-clock.js";
 import { itemClockAnalog } from "../core/world-time.js";
@@ -166,7 +166,7 @@ function itemRow(item, containers) {
     // Munição aberta (tirada da arma numa troca): quantos disparos sobraram.
     ammoRounds: sys.ammo?.enabled ? Number(sys.ammo.rounds) || 0 : 0,
     // Consumível: botão Usar e, com cargas, "3/5" da unidade aberta.
-    isConsumable: Boolean(sys.consumable?.enabled),
+    isConsumable: Boolean(sys.consumable?.enabled || (isAffinityEnabled() && sys.affinityScan?.enabled)),
     chargesText: sys.consumable?.enabled && (sys.consumable.charges ?? 0) > 1 ? `${chargesLeft({ charges: sys.consumable.charges, used: sys.consumable.chargesUsed })}/${sys.consumable.charges}` : "",
     // Arma com carregador: disparos e Recarregar.
     magazine: sys.weapon?.enabled ? magazineState({ size: sys.weapon.magazineSize, loaded: sys.weapon.loaded, capacity: sys.weapon.loadedAmmo?.capacity }) : null,

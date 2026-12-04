@@ -3,9 +3,11 @@
  * Detecção), as runas conhecidas (o Mestre dá e tira; o jogador só vê), o grimório (circuitos com o estado de cada um) e
  * "Novo circuito". Fica fora de actor-sheet.js: a ficha só ganha a parte, a lista de abas e as ações abaixo.
  *
- * Só existe com os blocos Circuitos e Circuitos mágicos ligados. Desligado: a aba some e nada salvo é apagado.
+ * Existe com os blocos Circuitos e Circuitos mágicos ligados (as seções de runas e grimório) e/ou com a Afinidade ligada (a
+ * seção de afinidade: a tabela do Mestre, e para o jogador só o que foi medido). Desligado: a aba some e nada salvo é apagado.
  */
-import { isMagicCircuitsEnabled } from "../core/config.js";
+import { isMagicCircuitsEnabled, isAffinityEnabled } from "../core/config.js";
+import { affinityRowsFor, rollAffinity, setRolled, chipsFor, measureSummaryFor } from "../magic/element-affinity.js";
 import { CORE_SKILLS } from "../core/magic-rules.js";
 import { escapeHtml } from "../helpers/html.js";
 import { reportError } from "../helpers/report.js";
@@ -19,9 +21,9 @@ import { castGrimoireEntry } from "../magic/cast.js";
 import { castDecision } from "../magic/cast-rules.js";
 import { RuneCatalogApp } from "../apps/rune-catalog.js";
 
-/** A aba existe nesta ficha? Personagem, com o bloco ligado. */
+/** A aba existe nesta ficha? Personagem, com os circuitos mágicos ou a Afinidade ligados. */
 export function magicTabAvailable(actor) {
-  return actor?.type === "character" && isMagicCircuitsEnabled();
+  return actor?.type === "character" && (isMagicCircuitsEnabled() || isAffinityEnabled());
 }
 
 const coreLevel = (actor, key) => actor.items.reduce((best, i) => (i.type === "skill" && i.system?.coreSkill === key ? Math.max(best, Number(i.system.level) || 0) : best), 0);
@@ -41,7 +43,14 @@ export function magicTabContext(sheet, context) {
     title: rune?.meaning ?? id
   }));
   const circuits = grimoireEntriesOf(actor).map(({ item, entry }) => ({ ...grimoireEntryView(entry, registry), itemId: item.id, itemName: item.name, canCast: castDecision({ status: grimoireEntryView(entry, registry).status, isGm }).ok }));
+  const affinityOn = isAffinityEnabled();
   context.magicTab = {
+    circuitsOn: isMagicCircuitsEnabled(),
+    affinityOn,
+    actorName: actor.name,
+    affinityRows: affinityOn && isGm ? affinityRowsFor(actor) : [],
+    affinityMeasure: affinityOn && isGm ? measureSummaryFor(actor) : "",
+    affinityChips: affinityOn && !isGm ? chipsFor(actor) : [],
     isGm,
     manipulation: coreLevel(actor, CORE_SKILLS.manipulation),
     detection: coreLevel(actor, CORE_SKILLS.detection),
@@ -123,8 +132,45 @@ export const MAGIC_TAB_ACTIONS = {
 
   magicOpenCatalog() {
     return RuneCatalogApp.open();
+  },
+
+  /** Afinidade (só o Mestre): rola de novo um elemento (o que foi treinado no uso fica). */
+  async affinityRoll(event, target) {
+    if (!game.user.isGM) return;
+    try {
+      await rollAffinity(this.actor, { ids: [target.dataset.element] });
+    } catch (err) {
+      reportError("Não deu para rolar a afinidade.", err);
+    }
+  },
+
+  /** Afinidade (só o Mestre): rola todos os elementos de novo (o uso treinado fica). */
+  async affinityRollAll() {
+    if (!game.user.isGM) return;
+    const go = await foundry.applications.api.DialogV2.confirm({ window: { title: "Rolar tudo de novo" }, content: `<p>Rolar de novo a afinidade de <b>${escapeHtml(this.actor.name)}</b> em todos os elementos? O que foi treinado no uso fica; o que o Mestre editou à mão é sorteado outra vez.</p>`, rejectClose: false });
+    if (!go) return;
+    try {
+      await rollAffinity(this.actor, { all: true });
+    } catch (err) {
+      reportError("Não deu para rolar a afinidade.", err);
+    }
   }
 };
+
+/** Liga o campo "Rolado" da tabela de afinidade (o Mestre edita o número). Chamado quando a parte "magic" é desenhada. */
+export function bindMagicTab(sheet) {
+  if (!game.user.isGM) return;
+  for (const input of sheet.element.querySelectorAll(".aff-rolled")) {
+    input.addEventListener("change", async event => {
+      event.stopPropagation();
+      try {
+        await setRolled(sheet.actor, input.dataset.element, input.value);
+      } catch (err) {
+        reportError("Não deu para gravar a afinidade.", err);
+      }
+    });
+  }
+}
 
 /** Quando o registro de aprovações (ou o alfabeto) muda, as fichas abertas redesenham a aba. Chamado no `init`. */
 export function registerMagicSheetHooks() {

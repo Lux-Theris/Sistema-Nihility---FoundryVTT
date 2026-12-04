@@ -153,6 +153,20 @@ function baseActorSchema() {
     }),
 
     /**
+     * Afinidade elemental (1.137.0, docs/claude/magia.md): `{ [elementId]: { rolled, use } }`, em % (100 = ser o próprio
+     * elemento). `rolled` é o sorteio (o Mestre edita), `use` o que o uso foi somando. A origem (Espécie, Linhagem, Herança,
+     * Título) NÃO se guarda: lê-se ao vivo. Estado do personagem; desligar o bloco não apaga nada. Só o Mestre vê o número.
+     */
+    elementAffinity: new fields.ObjectField({ required: false, initial: () => ({}) }),
+
+    /** A última medida que o PERSONAGEM conhece da própria afinidade (cristal ou Habilidade): `values` = `{id: %}`. Fica velha. */
+    elementAffinityMeasure: new fields.SchemaField({
+      date: new fields.NumberField({ required: false, initial: 0 }),
+      source: new fields.StringField({ required: false, initial: "", blank: true }),
+      values: new fields.ObjectField({ required: false, initial: () => ({}) })
+    }),
+
+    /**
      * Pontos de Habilidade disponíveis para criar novas skills (com aprovação do Mestre).
      * Racial e Ultimate ficam de fora dessa economia de propósito (ver SKILL_POINT_TIERS).
      */
@@ -227,7 +241,7 @@ function baseActorSchema() {
      * Saldo de moedas dinâmicas: { [currencyId]: quantidade }.
      * Sem schema fixo pois a lista de moedas é configurável em tempo de execução.
      */
-    currencies: new fields.ObjectField({ required: true, initial: {} }),
+    currencies: new fields.ObjectField({ required: true, initial: () => ({}) }),
 
     biography: new fields.HTMLField({ required: false, initial: "" }),
 

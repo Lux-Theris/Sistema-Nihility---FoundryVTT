@@ -87,6 +87,7 @@ import { registerCircuitApproval } from "./magic/circuit-approval.js";
 import { registerCircuitCast } from "./magic/cast.js";
 import { registerMagicSheetHooks } from "./sheets/magic-tab.js";
 import { ensureMagicSeed } from "./magic/magic-world.js";
+import { registerElementAffinity, affinityOnReady } from "./magic/element-affinity.js";
 import { registerTimeChamber } from "./core/time-chamber.js";
 import { registerSpace } from "./combat/space.js";
 import { registerWorldClock } from "./core/world-clock.js";
@@ -293,6 +294,7 @@ Hooks.once("init", () => {
   registerCircuitApproval();
   registerCircuitCast();
   registerMagicSheetHooks();
+  registerElementAffinity();
   registerTimeChamber();
   registerSpace();
   // Superfícies (8.2): entrada por movimento, validade pelo relógio do mundo.
@@ -400,6 +402,8 @@ Hooks.once("ready", async () => {
   applyRoundSeconds();
   // Magia (Lote 4a): a primeira semente do alfabeto de runas, sorteada pelo Mestre designado.
   ensureMagicSeed().catch(err => console.warn(`${SYSTEM_ID} | Semente da magia não gravada.`, err));
+  // Afinidade (1.137.0): o Mestre designado rola o que falta (ficha sem valor, elemento novo no catálogo).
+  affinityOnReady().catch(err => console.warn(`${SYSTEM_ID} | Afinidade não conferida.`, err));
 
   // Anatomia (board 5): Condições das partes perdidas, aviso de parte vital e o destaque de onde
   // um implante arrastado cabe.

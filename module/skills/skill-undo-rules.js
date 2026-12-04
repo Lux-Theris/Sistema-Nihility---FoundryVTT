@@ -149,7 +149,8 @@ export function undoWindowOpen(record, { combat = null, newerUse = false } = {})
   return !newerUse;
 }
 
-const fmt = n => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
+// Uma casa decimal no máximo, com vírgula (o Desgaste mental é fracionário: "−0.0019999…" saía na sessão 24).
+const fmt = n => `${n > 0 ? "+" : "−"}${String(Math.round(Math.abs(n) * 10) / 10).replace(".", ",")}`;
 
 const VITAL_LABELS = {
   "system.attributes.hp.value": "Vida",
@@ -170,7 +171,7 @@ export function undoPreviewRows(record, { damage = [], skillLabel = "" } = {}) {
   for (const actor of record?.actors ?? []) {
     for (const [path, [before, after]] of fieldPairs(actor.vitals)) {
       if (typeof before !== "number" || typeof after !== "number") continue;
-      const back = before - after;
+      const back = Math.round((before - after) * 10) / 10;
       if (!back) continue;
       const isEnergy = /energy\.value$|capacitor\.value$/.test(path);
       const label = isEnergy ? actor.energyLabel || "Mana" : VITAL_LABELS[path] ?? path;

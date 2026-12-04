@@ -8,6 +8,7 @@ import { announceVoiceOfTheWorld } from "../core/voice-of-the-world.js";
 import { autoSnapshot } from "../world/auto-snapshot.js";
 import { isDead, isIncapacitated, countsAsNpc } from "../combat/incapacitation.js";
 import { grantSkillUseXp } from "./skill-xp.js";
+import { stealAffinity } from "../magic/element-affinity.js";
 import { attachFormTemplate, ensureFolder } from "./form-request.js";
 import { buildSubSkillsFromSources } from "./skill-snapshot.js";
 import {
@@ -380,6 +381,9 @@ export async function confirmPredation(message, choice) {
     await predator.update(update);
     lines.push(`Atributos: ${attrLine(data.attrGain)}`);
   }
+
+  // Afinidade (1.137.0): o predador rouba o que a presa tem MUITO mais (só o Mestre fica sabendo; fora do anúncio da mesa).
+  await stealAffinity(predator, target);
 
   // "Só formas" (1.120.0): a forma é guardada na própria Skill de Predação (uma Sub-Skill de Forma), sem escolher Skill de Forma.
   if (data.takes === "forms") {

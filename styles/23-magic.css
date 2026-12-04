@@ -239,3 +239,25 @@
 .nihility-hold-card .hc-btn:disabled { opacity: 0.55; cursor: default; }
 .nihility-hold-card .hc-sev, .nihility-hold-card .hc-done { font-weight: 700; color: #2a2622; width: 100%; }
 .nihility-hold-card .hc-hint { color: #5f574c; }
+
+/* ---- Afinidade elemental (1.137.0): a tabela do Mestre, os chips do jogador e o card do cristal ---- */
+.nihility-magic-tab .mg-gm-tag { font-size: 12px; color: var(--nihility-gold); }
+.nihility-magic-tab .mg-aff-table { border-collapse: collapse; width: 100%; font-size: 13px; color: var(--nihility-text); }
+.nihility-magic-tab .mg-aff-table th { text-align: left; font-weight: 600; color: var(--nihility-text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; padding: 4px 6px; border-bottom: 1px solid var(--nihility-border); }
+.nihility-magic-tab .mg-aff-table td { padding: 4px 6px; border-bottom: 1px solid var(--nihility-border-soft); color: var(--nihility-text); }
+.nihility-magic-tab .mg-aff-table td.num { font-family: var(--nihility-font-data); }
+.nihility-magic-tab .mg-aff-table .dim, .nihility-magic-tab .mg-aff .dim { color: var(--nihility-text-dim); }
+.nihility-magic-tab .mg-aff-table input.aff-rolled { width: 56px; font-family: var(--nihility-font-data); font-size: 13px; padding: 2px 6px; border-radius: 5px; border: 1px solid var(--nihility-border); background: var(--nihility-bg-dark); color: var(--nihility-text); }
+.nihility-magic-tab .mg-sw { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: middle; }
+.nihility-magic-tab .mg-aff-foot { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.nihility-magic-tab .mg-aff-measure { padding: 8px 10px; border-radius: 8px; background: var(--nihility-bg-panel-alt); font-size: 13px; line-height: 1.45; color: var(--nihility-text); }
+.nihility-magic-tab .mg-aff .mg-chip { padding: 3px 11px; color: var(--nihility-text); border-color: var(--nihility-border); background: var(--nihility-bg-panel-alt); }
+.nihility-magic-tab .mg-aff .mg-chip b { font-family: var(--nihility-font-data); }
+.nihility-magic-tab .mg-aff .mg-chip small { font-size: 11px; }
+.nihility-affinity-card { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border-radius: 8px; background: #f4efe4; color: #2a2622; border: 1px solid #c9b99a; }
+.nihility-affinity-card .af-title { font-size: 16px; font-weight: 700; color: #2a2622; }
+.nihility-affinity-card .af-lb { font-size: 11px; color: #5f574c; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 600; }
+.nihility-affinity-card .af-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; font-size: 15px; color: #2a2622; }
+.nihility-affinity-card .af-grid span { color: #2a2622; }
+.nihility-affinity-card .af-grid .num { font-family: var(--nihility-font-data); }
+.nihility-affinity-card .af-foot { font-size: 12px; color: #5f574c; }

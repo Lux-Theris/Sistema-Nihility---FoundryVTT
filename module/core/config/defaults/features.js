@@ -537,8 +537,18 @@ export const FEATURES = {
   affinity: {
     setting: "affinityEnabled",
     name: "Afinidade elemental",
-    hint: "EM DESENVOLVIMENTO (Magia, Lote 10): cada pessoa nasce com uma afinidade por elemento, que desconta a Mana do que ela paga. Por enquanto não aparece nada no jogo. Desligar só esconde; nada salvo é apagado.",
-    default: false
+    hint: "Cada pessoa tem uma afinidade (em %) por elemento do catálogo, do Físico e dos subtipos ao Fogo: 100% seria ser o próprio elemento. Nasce de um sorteio na criação (1 a 10%, com 1 chance em 6 de 10 a 25%), soma um bônus fixo de Espécie, Linhagem, Herança e Título, e cresce bem devagar a cada uso de uma Habilidade paga com o elemento. A energia (Mana) paga com o elemento sai com desconto: custo × (1 − afinidade²), pela média quando a Habilidade tem vários elementos; vale para custo, investimento, Preparo, manutenção das Ativas e a energia das placas tecnomágicas, nunca para a Reserva da placa. A força da Habilidade, a Antimagia, o peso na Mente e o Desfazer ficam sobre o custo sem desconto. O jogador não vê o número real nem o desconto: só o que um Cristal de análise (Item) ou a Habilidade \"Analisar afinidade\" mediu, que fica velho. Elemento novo no catálogo: todos rolam para ele. O predador rouba afinidade de uma presa muito mais afim. Desligar só esconde e para de contar; nada salvo é apagado.",
+    default: false,
+    options: {
+      affinityExponent: { label: "Desconto: expoente", hint: "Custo pago = custo × (1 − A^expoente), A em fração (0,18 = 18%). Padrão 2.", type: "number", default: 2, min: 0.1 },
+      affinityRollMax: { label: "Sorteio: até quantos %", hint: "O sorteio comum vai de 1% até isto. Padrão 10.", type: "number", default: 10, min: 1 },
+      affinityBigOneIn: { label: "Sorteio alto: 1 chance em", hint: "A chance de cair na faixa alta é 1 em N. Padrão 6.", type: "number", default: 6, min: 1 },
+      affinityBigMin: { label: "Sorteio alto: de (%)", hint: "Começo da faixa alta. Padrão 10.", type: "number", default: 10, min: 1 },
+      affinityBigMax: { label: "Sorteio alto: até (%)", hint: "Fim da faixa alta. Padrão 25.", type: "number", default: 25, min: 1 },
+      affinityGrowth: { label: "Crescimento por uso (pontos %)", hint: "Cada uso pago com o elemento soma isto × (1 − A)² pontos percentuais ao uso daquele elemento. Padrão 0,2.", type: "number", default: 0.2, min: 0 },
+      affinityPredationGap: { label: "Predação: diferença mínima (pontos)", hint: "O predador só rouba o elemento se a afinidade da presa passar a dele por pelo menos isto. Padrão 20.", type: "number", default: 20, min: 0 },
+      affinityPredationPercent: { label: "Predação: % da diferença", hint: "Quanto da diferença o predador ganha no uso do elemento. Padrão 10.", type: "number", default: 10, min: 0 }
+    }
   },
   workTime: {
     setting: "workTimeEnabled",
@@ -674,7 +684,7 @@ const FEATURE_LAYOUT = {
   circuits: ["character", "Em desenvolvimento: circuitos de runas que montam Skills. Ainda não aparece nada."],
   magicCircuits: ["character", "Em desenvolvimento: círculos mágicos e grimório. Ainda não aparece nada."],
   techCircuits: ["character", "Em desenvolvimento: placas de circuito e programas. Ainda não aparece nada."],
-  affinity: ["character", "Em desenvolvimento: afinidade por elemento que desconta Mana. Ainda não aparece nada."],
+  affinity: ["character", "Afinidade por elemento: quem tem mais gasta menos energia. Só o Mestre vê o número."],
   workTime: ["world", "Em desenvolvimento: Trabalho em turnos e tempo do mundo. Ainda não aparece nada."],
   mentalStrain: ["character", "Usar magia cansa a mente: Desgaste, dor de cabeça e um limite."],
   scale: ["combat", "Pessoa contra Nave: o dano cresce ou diminui pela Escala.", true],

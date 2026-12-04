@@ -1,5 +1,6 @@
 <section class="tab sheet-body {{tabs.magic.cssClass}}" data-group="primary" data-tab="magic">
   <div class="nihility-magic-tab">
+    {{#if magicTab.circuitsOn}}
     <div class="mg-sec">
       <div class="mg-head"><h4>Base da magia</h4><span class="mg-hint">o que a magia exige de você</span></div>
       <div class="mg-base">
@@ -34,5 +35,47 @@
       {{#if magicTab.hasGrimoire}}<div class="mg-note">Nenhum circuito gravado ainda. “Novo circuito” abre o editor.</div>{{/if}}
       {{/each}}
     </div>
+    {{/if}}
+
+    {{#if magicTab.affinityOn}}
+    {{#if magicTab.isGm}}
+    <div class="mg-sec mg-aff">
+      <div class="mg-head"><h4>Afinidades de {{magicTab.actorName}}</h4><span class="mg-gm-tag">só o Mestre vê</span></div>
+      <p class="mg-hint">Rolada na criação; a origem soma por cima. O número cresce devagar com o uso. Desconto = (afinidade)² na Mana paga com o elemento.</p>
+      <table class="mg-aff-table">
+        <thead><tr><th>Elemento</th><th>Rolado</th><th>Origem</th><th>Total</th><th>Desconto</th><th>Uso</th><th></th></tr></thead>
+        <tbody>
+          {{#each magicTab.affinityRows}}
+          <tr>
+            <td><span class="mg-sw" style="background: {{color}}"></span>{{label}}{{#if parentLabel}} <span class="dim">· {{parentLabel}}</span>{{/if}}</td>
+            <td><input type="number" class="aff-rolled" data-element="{{id}}" value="{{rolled}}" min="0" max="100" step="any" aria-label="{{label}} rolado"/></td>
+            <td class="num dim" title="{{originTitle}}">{{originText}}</td>
+            <td class="num">{{totalText}}</td>
+            <td class="num">{{discountText}}</td>
+            <td class="num dim">{{useText}}</td>
+            <td><button type="button" class="mg-btn" data-action="affinityRoll" data-element="{{id}}">Rolar</button></td>
+          </tr>
+          {{/each}}
+        </tbody>
+      </table>
+      <div class="mg-aff-foot">
+        <button type="button" class="mg-btn" data-action="affinityRollAll">Rolar tudo de novo</button>
+        <span class="mg-hint">Elemento novo no catálogo: todos os Atores rolam sozinhos para ele (o Mestre recebe um aviso).</span>
+      </div>
+      <div class="mg-aff-measure"><b>Última medida que {{magicTab.actorName}} conhece:</b> {{#if magicTab.affinityMeasure}}{{magicTab.affinityMeasure}} <span class="dim">(o valor real já pode ter mudado: a medida fica velha)</span>{{else}}<span class="dim">nenhuma ainda.</span>{{/if}}</div>
+    </div>
+    {{else}}
+    <div class="mg-sec mg-aff">
+      <div class="mg-head"><h4>Afinidade</h4><span class="mg-hint">o que você já mediu de si</span></div>
+      <div class="mg-chips">
+        {{#each magicTab.affinityChips}}
+        {{#if known}}<span class="mg-chip">{{label}} <b class="num">{{value}}%</b>{{#if date}} <small class="dim">medido {{date}}</small>{{/if}}</span>
+        {{else}}<span class="mg-chip dim">{{label}} ?</span>{{/if}}
+        {{/each}}
+      </div>
+      <p class="mg-hint">Um cristal de análise (ou uma Habilidade que analisa) mede a sua afinidade. A medida fica velha: ela não acompanha o que você treina depois.</p>
+    </div>
+    {{/if}}
+    {{/if}}
   </div>
 </section>

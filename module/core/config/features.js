@@ -353,6 +353,26 @@ export function getMindTuning() {
   };
 }
 
+/** Afinidade elemental (1.137.0). Desligado: sem desconto, sem crescimento, sem aba; nada salvo é apagado. */
+export function isAffinityEnabled() {
+  return isFeatureEnabled("affinity");
+}
+
+/** Os números da Afinidade (opções do bloco), no formato de `affinityTuning` (magic/element-affinity-rules.js). */
+export function getAffinityTuning() {
+  const read = key => getFeatureOption("affinity", key);
+  return {
+    exponent: read("affinityExponent"),
+    rollMax: read("affinityRollMax"),
+    bigOneIn: read("affinityBigOneIn"),
+    bigMin: read("affinityBigMin"),
+    bigMax: read("affinityBigMax"),
+    growth: read("affinityGrowth"),
+    predationGap: read("affinityPredationGap"),
+    predationPercent: read("affinityPredationPercent")
+  };
+}
+
 /** Circuitos mágicos (Lote 4a): o editor do círculo, o grimório, as runas conhecidas e a aba Magia. Filha de `circuits`. */
 export function isMagicCircuitsEnabled() {
   return isFeatureEnabled("magicCircuits");

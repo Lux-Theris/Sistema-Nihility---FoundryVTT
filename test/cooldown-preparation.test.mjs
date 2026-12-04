@@ -202,3 +202,15 @@ test("Desfazer uso lista os Efeitos criados pelo Aplicar (createdEffectIds → n
   assert.ok(rows.some(r => r.tag === "sai" && r.text === "Lentidão em Goblin 1 (veio com o dano)"));
   assert.equal(rows.filter(r => /Queimadura em Orc/.test(r.text)).length, 1);
 });
+
+test("Desfazer uso: Desgaste mental fracionário sai com uma casa, e resto de ponto flutuante some", () => {
+  const rows = undoPreviewRows({
+    actors: [
+      { name: "Aurel", vitals: [["system.mind.strain", [2.5, 6.3]]], flags: [], items: [] },
+      { name: "Kira", vitals: [["system.mind.strain", [0.1, 0.102]]], flags: [], items: [] }
+    ]
+  });
+  const strain = rows.filter(r => /Desgaste mental/.test(r.text));
+  assert.equal(strain.length, 1, "a diferença de 0,002 não vira linha");
+  assert.equal(strain[0].tag, "−3,8");
+});

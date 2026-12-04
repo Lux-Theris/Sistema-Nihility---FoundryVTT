@@ -27,6 +27,22 @@
     </div>
   </div>
 
+  {{#if affinityBoxOn}}
+  <div class="sec">
+    <div class="sec-head">Cristal de análise<span class="sp"></span><span class="sec-head-note">só o Mestre configura</span></div>
+    <div class="sec-body">
+      <label class="toggle"><input type="checkbox" name="system.affinityScan.enabled" {{#if system.affinityScan.enabled}}checked{{/if}}/><span class="toggle-track"></span><span>Analisa afinidade</span><span class="help" title="Põe o botão Usar na linha do inventário. Usar o Item mede a afinidade de quem usa, grava a medida na ficha (que fica velha com o tempo) e posta o card. Não gasta o Item. O mesmo vale para o poder de apoio &quot;Analisar afinidade&quot; de uma Habilidade.">?</span></label>
+      {{#if system.affinityScan.enabled}}
+      <div class="seg" role="radiogroup" aria-label="Quem vê o resultado">
+        <label class="seg-opt {{#if (eq system.affinityScan.visibility 'whisper')}}on{{/if}}"><input type="radio" name="system.affinityScan.visibility" value="whisper" {{#if (eq system.affinityScan.visibility 'whisper')}}checked{{/if}}/>Só quem toca e o Mestre (sussurro)</label>
+        <label class="seg-opt {{#if (eq system.affinityScan.visibility 'public')}}on{{/if}}"><input type="radio" name="system.affinityScan.visibility" value="public" {{#if (eq system.affinityScan.visibility 'public')}}checked{{/if}}/>Anunciado à mesa (todos veem)</label>
+      </div>
+      <label class="toggle"><input type="checkbox" name="system.affinityScan.topOnly" {{#if system.affinityScan.topOnly}}checked{{/if}}/><span class="toggle-track"></span><span>Mostra só os 4 maiores</span><span class="help" title="Desligado, o card mostra todos os elementos do catálogo.">?</span></label>
+      {{/if}}
+    </div>
+  </div>
+  {{/if}}
+
   {{#if itemSetsEnabled}}
   <div class="sec">
     <div class="sec-head">Conjunto</div>

@@ -585,7 +585,8 @@ export const NIHILITY = {
     "reflect",
     "purify",
     "revive",
-    "scry"
+    "scry",
+    "analyzeAffinity"
   ],
 
   EFFECT_TARGET_LABELS: {
@@ -610,6 +611,7 @@ export const NIHILITY = {
     purify: "Purificar (tira Condições até o nível da Skill)",
     revive: "Reviver (só em quem está morto: Vida X)",
     scry: "Ver pela Marca (raio em m; precisa de uma Marca sua)",
+    analyzeAffinity: "Analisar afinidade (mede o alvo; valor = só os N maiores, 0 = todos)",
     strength: "Força",
     defense: "Defesa",
     magic: "Magia",
@@ -652,7 +654,7 @@ export const NIHILITY = {
     { label: "Vitais", actor: "character", targets: ["heal", "restoreEnergy", "hp", "energy", "shield", "movement"] },
     { label: "Arma", actor: "any", targets: ["weaponDamage", "weaponElement", "weaponMagic", "weaponAbsolute", "unarmedType"] },
     { label: "Elemento", actor: "any", targets: ["bodyElement"] },
-    { label: "Magia", actor: "character", targets: ["antimagic", "dispelMagic", "mark", "magicDampen", "scry"] },
+    { label: "Magia", actor: "character", targets: ["antimagic", "dispelMagic", "mark", "magicDampen", "scry", "analyzeAffinity"] },
     { label: "Sorte", actor: "character", targets: ["luck"] },
     { label: "Tempo", actor: "character", targets: ["timeRate"] },
     { label: "Espaço", actor: "character", targets: ["space"] },

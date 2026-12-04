@@ -57,6 +57,24 @@
   </div>
   {{/if}}
 
+  {{#if affinityTitleOn}}
+  <div class="sec">
+    <div class="sec-head">Afinidade elemental<span class="sp"></span><span class="sec-head-note">pontos de %, somam à afinidade rolada</span></div>
+    <div class="sec-body tight">
+      {{#each titleAffinityRows as |row|}}
+      <div class="pair-row" data-index="{{row.index}}">
+        <select name="system.elementAffinity.{{row.index}}.element" aria-label="Elemento">
+          {{#each row.options as |opt|}}<option value="{{opt.value}}" {{#if opt.selected}}selected{{/if}}>{{opt.label}}</option>{{/each}}
+        </select>
+        <span class="suffix"><input type="number" name="system.elementAffinity.{{row.index}}.amount" value="{{row.amount}}" min="0" max="100" step="any" aria-label="Pontos de afinidade"/><span>%</span></span>
+        <a class="row-delete" data-action="deleteTitleAffinity" title="Remover" aria-label="Remover"><i class="fas fa-trash"></i></a>
+      </div>
+      {{/each}}
+      {{#if editable}}<a class="link-add" data-action="addTitleAffinity">+ Afinidade</a>{{/if}}
+    </div>
+  </div>
+  {{/if}}
+
   <div class="sec">
     <div class="sec-head">Bônus condicionais<span class="sp"></span><span class="sec-head-note">Quando → Então</span></div>
     <div class="sec-body">{{> nihility.conditionalModifiers rows=conditionalRows editable=editable}}</div>

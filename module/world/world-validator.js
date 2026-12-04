@@ -286,6 +286,7 @@ export function validateItem(item, idx) {
       break;
     case "title":
       (s.resistances ?? []).forEach((r, i) => checkResistanceTarget(issues, idx, `Resistência ${i + 1}`, r?.target));
+      (s.elementAffinity ?? []).forEach((r, i) => checkRef(issues, idx, `Afinidade ${i + 1}`, "elements", r?.element));
       issues.push(...checkConditionals(s.conditionalModifiers, idx));
       break;
     default:
@@ -335,6 +336,13 @@ export function validateActor(actor, idx, { uuidExists = () => true, catalogs = 
     }
     checkRefs(issues, idx, "Traços", "traits", s.traits);
     checkRefs(issues, idx, "Traços removidos", "traits", s.traitsRemoved);
+    // Afinidade elemental (1.137.0): valor guardado de um elemento que saiu do catálogo (fica guardado; não conta). Só avisa.
+    if (idx.elements?.size) {
+      const gone = Object.keys(s.elementAffinity ?? {}).filter(id => !idx.elements.has(id));
+      if (gone.length) issues.push({ where: "Afinidade", catalog: "elements", ref: gone[0], message: `valor guardado de elemento(s) que não existem mais em Tipos de Dano (${gone.join(", ")}); fica guardado e não conta` });
+      const goneMeasured = Object.keys(s.elementAffinityMeasure?.values ?? {}).filter(id => !idx.elements.has(id));
+      if (goneMeasured.length) issues.push({ where: "Afinidade medida", catalog: "elements", ref: goneMeasured[0], message: `a última medida guarda elemento(s) que não existem mais (${goneMeasured.join(", ")})` });
+    }
     checkRef(issues, idx, "Escala", "scales", s.scale);
     // Contêiner: Item Geral com `container.enabled` ou Skill com `grantsContainer.enabled`, do próprio Ator.
     const containers = new Set(
@@ -472,6 +480,8 @@ export function isSystemHoldingCondition(condition) {
 export function originDefenseIssues(entry, idx, conditions = [], prefix = "") {
   const issues = [];
   (entry?.passives?.resistances ?? []).forEach((r, i) => checkResistanceTarget(issues, idx, at(prefix, `Resistência ${i + 1}`), r?.target));
+  // Afinidade elemental (1.137.0): o elemento do bônus tem de existir no catálogo de Tipos de Dano.
+  (entry?.passives?.elementAffinity ?? []).forEach((r, i) => checkRef(issues, idx, at(prefix, `Afinidade ${i + 1}`), "elements", r?.element));
   (entry?.passives?.conditions ?? []).forEach((c, i) => {
     const where = at(prefix, `Condição ${i + 1}`);
     checkRef(issues, idx, where, "conditions", c?.conditionId);

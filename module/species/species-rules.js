@@ -10,6 +10,7 @@
  */
 import { NIHILITY, isStructureMechanic } from "../core/config.js";
 import { normalizeSenses } from "../combat/senses-rules.js";
+import { cleanOriginRows } from "../magic/element-affinity-rules.js";
 
 /* ------------------------------------------------------------------ catálogo */
 
@@ -53,6 +54,12 @@ function normalizePassives(passives) {
     const { conditions: _c, ...rest } = out;
     out = conditions.length ? { ...rest, conditions } : rest;
   }
+  // Afinidade elemental (1.137.0): bônus fixo por elemento (`[{element, amount}]`); some quando fica vazio.
+  if (Array.isArray(out.elementAffinity)) {
+    const rows = cleanOriginRows(out.elementAffinity);
+    const { elementAffinity: _a, ...rest } = out;
+    out = rows.length ? { ...rest, elementAffinity: rows } : rest;
+  }
   return out;
 }
 
@@ -66,7 +73,7 @@ export function normalizeSpeciesEntry(entry = {}) {
     elements: Array.isArray(entry.elements) ? entry.elements : [],
     parts: ensureKeys(entry.parts, p => p?.label ?? p?.slot),
     skills: ensureKeys(entry.skills, s => s?.name),
-    lineages: Array.isArray(entry.lineages) ? entry.lineages.map(l => (l?.passives?.conditions ? { ...l, passives: normalizePassives(l.passives) } : l)) : [],
+    lineages: Array.isArray(entry.lineages) ? entry.lineages.map(l => (l?.passives?.conditions || l?.passives?.elementAffinity ? { ...l, passives: normalizePassives(l.passives) } : l)) : [],
     evolvesTo: Array.isArray(entry.evolvesTo) ? entry.evolvesTo : [],
     passives: normalizePassives(entry.passives)
   };

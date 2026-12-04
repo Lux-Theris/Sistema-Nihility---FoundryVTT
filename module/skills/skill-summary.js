@@ -59,6 +59,7 @@ function describeEffectCore(entry, ctx) {
   if (entry.target === "purify") return purifySentence({ max: Math.abs(Number(entry.amount) || 0), conditionLabel: entry.conditionId ? ctx.conditions?.[entry.conditionId] ?? entry.conditionId : "", level: Number(ctx.level) || 0 });
   if (entry.target === "revive") return reviveSentence(entry);
   if (entry.target === "scry") return scrySentence(entry);
+  if (entry.target === "analyzeAffinity") return Number(entry.amount) > 0 ? `mede a afinidade do alvo (os ${Math.round(Number(entry.amount))} maiores)` : "mede a afinidade do alvo";
   if (drainKindOf(entry)) return drainSentence(entry, { targetLabel: ctx.targets?.[entry.target], energyLabel: ctx.energyLabel });
   // Espaço (8f): "teleporta quem usa até 10 m, atravessando paredes" / "troca de lugar com o alvo".
   if (entry.target === "space") return spaceSentence(entry, { range: ctx.range });

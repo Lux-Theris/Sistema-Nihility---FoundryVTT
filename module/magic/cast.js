@@ -28,6 +28,7 @@ import { validateCircuit } from "./circuit-validator.js";
 import { circleSpec } from "./circle-spec.js";
 import { circleSvg } from "./magic-svg.js";
 import { circuitFingerprint, sanitizeCircuit } from "./grimoire-rules.js";
+import { affinityGmText, affinityLineCardData } from "./element-affinity.js";
 import { getRuneCatalog, approvalOf, translateCircuit, circuitContext } from "./magic-world.js";
 import {
   CIRCUIT_FLAG,
@@ -182,7 +183,8 @@ export async function afterCircuitPaid({ ctx, mech, meta }) {
     const lines = gmLaunchLines({
       sentence: view?.sentence,
       complexity: meta.complexity,
-      infused: ctx.paid,
+      infused: ctx.paidFull ?? ctx.paid,
+      affinity: affinityGmText(ctx.affinity),
       load,
       strain: ctx.mindResult?.gain,
       approval: meta.free ? "Teste do Mestre" : approvalOf(graph ?? {}).label,
@@ -485,6 +487,10 @@ async function gmCardAsGm(payload, user) {
   const lines = cleanLines(payload?.lines);
   if (payload?.kind === "translation") {
     await ChatMessage.create(translationData(actor, label, lines));
+    return;
+  }
+  if (payload?.kind === "affinity") {
+    await ChatMessage.create(affinityLineCardData(actor, label, lines));
     return;
   }
   if (payload?.kind !== "hold") return refuse(RELAY_REASONS.invalid);

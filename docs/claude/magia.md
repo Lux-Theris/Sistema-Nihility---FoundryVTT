@@ -11,7 +11,7 @@ Nada aparece no mundo. As chaves abaixo nascem **desligadas** e aparecem em Mód
 | `circuits` | geral dos circuitos (pai das duas peles) |
 | `magicCircuits` (filha) | círculo mágico, grimório, runas conhecidas |
 | `techCircuits` (filha) | placa de circuito e programas |
-| `affinity` | Afinidade elemental (Lote 10) |
+| `affinity` | Afinidade elemental (Lote 10, **feita na 1.137.0**: ver "Afinidade (1.137.0)" abaixo) |
 | `workTime` | Trabalho e tempo (Lote 3) |
 
 Ficaram de fora, de propósito, `crafting` (forja/engenharia), `illusions` e as subchaves ritual/encantamento: o plano enxuto ainda não precisa delas (cada lote registra a sua).
@@ -49,7 +49,7 @@ Alvos de Efeito que compilam: os 8 atributos de combate, `hp`, `energy`, `heal`,
 - **Lote 0 numa direção** (26/11): só o compilador grafo -> mecânica; **o tradutor de volta ainda não existe** (e com ele o teste de ida e volta e os Circuitos-modelo, que dependiam dele).
 - Runa do Mestre = texto fixo que compila como parte Livre; elemento novo em Tipos de Dano ganha runa e glifo sozinho.
 - Complexidade por Tier ×5/×10/×30/×100 mais um tanto por nível; números nas Regras desta mesa quando houver tela.
-- Afinidade (técnica, ainda por fazer): desconta só o que se **paga**, a força `r` é calculada sobre o custo **sem** desconto, piso de 1 de Mana.
+- Afinidade (técnica, feita na 1.137.0): desconta só o que se **paga**, a força `r` é calculada sobre o custo **sem** desconto, piso de 1 de Mana.
 - Chances novas só entram com chave estável (`effects[].id`, `subSkills[].uid`); o compilador já deriva o id do efeito do uid do nó, então recompilar não perde os pontos de chance.
 
 ## Glifos reais (1.136.0)
@@ -77,7 +77,7 @@ Decisão do dono (04/12): o desenho de uma runa é um **símbolo de verdade**, n
 
 1. **Lote 4a feito na 1.134.0** (editor com modo lista, aba Magia, grimório, aprovação, runas conhecidas) e **Lote 4b feito na 1.135.0** (lançar, Infundir, erro em execução, círculo no mapa, NPC mago; ver abaixo). Antes deles, **Mente mínima (1.133.0)**.
 2. Marco: **primeira magia jogável** (uma só sessão de teste com um mago: Mente + editor + aprovação + lançar + erro + NPC mago; ver o roteiro 1.135.0).
-3. Depois: afinidade (Lote 10), Encantamento, pergaminho, ritual/Colaboração, ilusões (3 tipos), Trabalho (Lote 3) quando precisar.
+3. Depois (a afinidade, Lote 10, já saiu na 1.137.0): Encantamento, pergaminho, ritual/Colaboração, ilusões (3 tipos), Trabalho (Lote 3) quando precisar.
 4. O **tradutor de volta** (mecânica -> grafo) só entra se o dono pedir (é ele que sustenta os Circuitos-modelo e a repetição -> Skill ao contrário).
 
 ## Mente mínima (1.133.0): o Desgaste mental
@@ -238,3 +238,88 @@ Teste no Foundry da 1.133.0 à 1.135.0 com um mago (Mestre + 2 jogadores). Passo
 1. **Uma Skill de dano pode aplicar efeitos também.** **Feito na 1.132.0** (detalhe em `skills.md`, "Dano que também aplica Efeitos"). Pedido original: o uso de uma Skill `effectType: "damage"` passa a aplicar os `effects[]` nos alvos (no mesmo momento em que o dano cai, pelo card "Aplicar"), e o compilador deixa de dar o erro `damageAndEffects`. Mapear antes: Marcas e "ao acertar", Desfazer uso, Resistência a Condição, área, Emissão, Combinada, XP por uso, a frase da Skill, custo sugerido, IA.
 2. **Pesos da complexidade de partida: ok por enquanto** (controle 1, forma 2, elemento 2, efeito 3, Condição 3, estrutura 4, Livre 5, Repetir ×(1 + 0,5·(N−1)), nível +10%).
 3. Semente do mundo (`magicSeed`): o dono deixou a escolha ao Claude — **fica para o lote do editor do círculo (Lote 4)**, quando os glifos aparecem pela primeira vez.
+
+## Afinidade (1.137.0)
+
+Bloco `affinity` ("Afinidade elemental", grupo Personagem, **desligado por padrão**, sem pai). Mockup aprovado: `temp/design-magia/Afinidade.dc.html` (quadro 19). **Nome no código: `elementAffinity`** (`element.affinity` é a "Vantagem entre elementos" e continua sendo outra coisa); na tela é "Afinidade". Desligado: sem desconto, sem crescimento, sem rolagem, sem seção na aba Magia e sem a caixa do Cristal; **nada salvo é apagado**.
+
+### O dado e a conta
+
+- **Guardado no Personagem:** `system.elementAffinity = { [elementId]: { rolled, use } }` (em %, 100 = ser o próprio elemento) e `system.elementAffinityMeasure = { date, source, values: {id: %} }` (a última medida que o PERSONAGEM conhece; não se atualiza sozinha). Nave, Veículo e Pilha não têm.
+- **Total** = `rolled` + **origem** + `use`, teto 100 e sem negativo (`affinityTotal`). A origem **não é guardada**: lê-se ao vivo, a soma de `passives.elementAffinity` (`[{element, amount}]`, pontos de %) das camadas de Espécie, Linhagem e Herança (`system.originLayers`, lido por `layerPassives`) e do campo `system.elementAffinity` de cada Item Título do Ator (`originRowsOf`). Por isso o NPC "puxado pela Espécie" não precisa de código: o gerador cria a ficha, a origem soma sozinha.
+- **Elementos:** TODOS os do catálogo de Tipos de Dano (Físico e subtipos também); cada filho rola o seu próprio valor (não herda do pai).
+- **Rolagem** (`rollOneAffinity`): 1 a `affinityRollMax` (10)%; 1 chance em `affinityBigOneIn` (6) de cair em `affinityBigMin`–`affinityBigMax` (10 a 25)%. Quando: no `preCreateActor` de um Personagem (todo o catálogo; cópia/importação com `system.elementAffinity` preservam o que tinham) e, **só no Mestre designado**, `reconcileAffinity` no `ready`, ao **ligar o bloco** e quando o setting `damageElementsData` muda (hooks `createSetting`/`updateSetting`): quem não tem valor de algum elemento rola só o que falta. Ficha sem valor nenhum rola a primeira vez; ficha com valores rola só o elemento novo, e o Mestre recebe um `ui.notifications.info` ("Afinidade: elemento novo (...): todos rolaram a afinidade dele"). **Nunca apaga** o valor de um elemento que saiu do catálogo (o Validar Mundo só avisa).
+- **Crescimento** (`growAffinityAfterUse`): cada uso **pago com Mana** (`ctx.paid > 0`, uma vez por uso, no pagamento do custo e no 1º pagamento de um Preparo; o disparo `prepaid` não conta de novo) soma `affinityGrowth` (0,2) × (1 − A)² pontos percentuais ao `use` de **cada** elemento da Skill (A = total em fração, teto 100). Não depende do bloco "XP por uso" (o dono pediu "carona onde se registra o XP por uso"; usamos o mesmo momento, uma vez por uso, e não a cada alvo). **O Desfazer uso não devolve o crescimento** (só a Mana).
+- **Os elementos de uma Skill** (`skillElementIds`): `damageElements` e os `damageElements` de cada Efeito (tick/escudo); a **Combinada** junta os das Sub-Skills. Skill sem elemento: sem desconto e sem crescimento.
+
+### O desconto, e onde ele está plugado
+
+Custo pago = custo × (1 − A^expoente) (`payAfterAffinity`; expoente `affinityExponent`, padrão 2), A = **média** das afinidades dos elementos da Skill; entra **depois do Desconto de nível** (`effectiveSkillCost`) e **sem o piso do nível**; piso final 1; custo 0 fica 0. `skillAffinity(actor, mech, {combined})` devolve `{ids, rows, average, factor}` ou `null` (bloco desligado, não é Personagem, sem elemento, afinidade 0).
+
+| Onde | O quê |
+|---|---|
+| `skills/skill-effects.js` `resolveCostAndInvestment` (o ponto único) | calcula `ctx.affinity` e o par `ctx.paid` (com desconto) / `ctx.paidFull` (sem). Cobre custo, Marca, **investimento/Mana variável** (o mínimo e o gasto real de `manaInvested`, o que inclui o **Infundir** do circuito), o **Preparo em partes** (as partes saem do `paid` já com desconto) e o aviso de Mana insuficiente. A força do investimento (`investRatio`) continua em cima do investido SEM desconto |
+| `payDeviceReserve` | a **Reserva** da placa paga `paidFull` (sem desconto); só a Mana que sobra (placa tecnomágica, Foco arcano) leva o desconto |
+| `resolveUsePower` | `paidCost` (a base do extra da Antimagia) = `paidFull`; `fieldGate` (campo de Antimagia/PEM, também no Preparo) = `paidFull`. O peso da Mente nunca leu o custo pago (usa o tamanho sugerido / a complexidade) |
+| `skills/upkeep.js` `collectActiveUpkeepSources` | cada fonte ganha `upkeepPaid` (com desconto) além de `upkeepCost` (sem). O dreno de Mana por rodada (`drainCharacterUpkeep`) usa `upkeepPaid`; a Reserva da placa, a tela e o peso da Mente seguem em `upkeepCost`. É também o custo do **Escudo mantido** |
+| `structures/structures.js` `regenerateSustainedStructures` | a Mana que a regeneração de uma Estrutura mantida gasta |
+| `skills/skill-use-flow.js` (2 avisos "sem energia") | o aviso de antes de pedir o alvo compara com o custo já descontado |
+| `magic/cast.js` | o circuito passa por `useSkillFlow`, então o desconto vem do ponto único; `gmLaunchLines` leva a linha "Afinidade" |
+
+**O que continua sobre o custo sem desconto:** a força (investimento), o Custo base da Antimagia (extra da Manipulação no campo), o peso da Mente, a Reserva da placa. **Desfazer uso** devolve o que foi realmente pago (já é pela diferença de Mana). **Fora do desconto, de propósito:** o custo de ligar vínculos do Reverter (`rewindEnergyShortfall` já recebe o `paid` com desconto, mas `bondCost` e o Reverter usam `effectiveSkillCost` direto), a Mana que uma placa **tecnomágica** paga por rodada de uma Ativa (o passo `upkeepDeviceStep` usa o `upkeepCost`), Nave/Veículo.
+
+### Escondido do jogador
+
+- O jogador nunca vê o valor real nem o desconto: a aba Magia só mostra a ele os "chips" da última medida (`playerChips`: "Fogo 18% medido 14/11", ou "Água ?"); o "De onde vem" não mostra custo (não há onde vazar); o resumo do efeito "Analisar afinidade" que vai ao chat **não leva números** (`"Afinidade medida (sussurrada)"`).
+- **A parte do Mestre** ("afinidade Fogo 18% → −3%"; vários elementos mostram a média): num circuito, a linha **Afinidade** do card sussurrado de tradução; numa Skill comum, um card sussurrado só do Mestre ("Só o Mestre · Afinidade", `postAffinityLine`) a cada uso pago com desconto. Quem não é Mestre **pede ao Mestre designado** pelo relay existente `circuitGmCard` (ganhou `kind: "affinity"`; nenhuma ação nova no relay, então `relay-action-names.js` não mudou). Regra da sessão 20 mantida: card só do Mestre nunca é criado no cliente do jogador.
+- Honestidade: é UI, não segurança. Um jogador que abre o console lê `actor.system.elementAffinity` da própria ficha (o dado viaja com o Ator).
+
+### A medida, o Cristal e a Habilidade que analisa
+
+- **Medir** (`measureActor`): calcula os totais de agora, arredonda para % inteiro, corta nos `topN` maiores (0 = todos), grava `elementAffinityMeasure` no Ator medido (apagando antes a chave `values` com `deleteKeyUpdate` se a medida nova tem menos elementos, para não misturar com a antiga) e posta o card creme do mockup (classe `nihility-affinity-card`, 2 colunas, rodapé "Sussurro: só X e o Mestre veem..." ou "Anunciado à mesa..."). `date` é `Date.now()` (a data real; ainda não usa o calendário do mundo).
+- **Cristal (Item Geral):** `system.affinityScan = {enabled, visibility: "whisper"|"public", topOnly}` (Item `item`; caixa "Cristal de análise" na aba Geral, **só o Mestre a vê**). O botão **Usar** do inventário e a hotbar passam por `useConsumable` → `useAffinityCrystal`: mede **quem usa** (o dono do Item, sempre no próprio Ator, sem relay) e **não gasta o Item**. Pode ser também um consumível (aí segue o fluxo normal depois).
+- **Habilidade "Analisar afinidade":** alvo de Efeito novo `analyzeAffinity` (grupo "Magia", `amount` = só os N maiores, 0 = todos; sempre sussurro: a quem usou, ao alvo e ao Mestre). **Nenhum campo novo de Skill:** reaproveita `effects[].target`/`amount`, então as listas de cópia não mudam. Tratador `handleAnalyzeAffinity` (`skills/effect-target-handlers.js`, estágio "pre"), frase da Skill, custo sugerido (`analyzeAffinityFlat` 2), `effects-apply.js` (o `amount` não escala com o Poder). Em alvo que o usuário não é dono, o tratador roda no Mestre pelo relay `applySkillEffects` de sempre (então grava a medida no alvo). Só Personagem tem o que medir. Não vira runa (como os outros alvos sem runa, compila no erro `unsupportedRune`).
+
+### Origem editável
+
+- **Espécie, Linhagem, Herança:** seção "Afinidade elemental" nos Passivos do editor de Espécies/Heranças (e dentro do cartão aberto de cada Linhagem): linhas "elemento + pontos de %" no mesmo molde de Resistências (`addRow` com `data-template="affinity"`). Normalizado em `normalizePassives` (`cleanOriginRows`: some quando vazio, valores ≤ 0 saem). Só aparece com o bloco ligado.
+- **Título:** `system.elementAffinity` (`[{element, amount}]`), seção na ficha do Título (`addTitleAffinity`/`deleteTitleAffinity`).
+
+### Predação
+
+`confirmPredation` chama `stealAffinity(predator, prey)` (o Mestre confirma; as duas fichas são lidas por ele): por elemento, se o total da presa passa o do predador por **`affinityPredationGap` (20)** pontos ou mais, o predador ganha **`affinityPredationPercent` (10)%** da diferença no `use`, com o teto. Fica **fora do anúncio da mesa**: só um card sussurrado ao Mestre ("Afinidade roubada: Fogo +4,5"). Só presa Personagem (NPC é Personagem).
+
+### Aba Magia
+
+`magicTabAvailable` = Personagem com **circuitos mágicos OU afinidade** ligados (as seções de runas/grimório só com `magicCircuits`; a de afinidade só com `affinity`). **Mestre:** "Afinidades de {nome}" (tabela: elemento com a cor e o pai quando é subtipo, Rolado **editável**, Origem com a fonte no tooltip, Total, Desconto, Uso, botão Rolar por linha), "Rolar tudo de novo" (confirma; o `use` fica) e a caixa "Última medida que {nome} conhece". **Jogador:** só os chips medidos e "?". Os campos "Rolado" não têm `name` (não vão no formulário da ficha): `bindMagicTab` grava por `setRolled`.
+
+### Onde fica
+
+| Arquivo | O quê |
+|---|---|
+| `magic/element-affinity-rules.js` (puro) | afinação (`affinityTuning`), total, origem, rolagem, faltantes, média, desconto, custo pago, elementos da Skill, texto do Mestre, crescimento, Predação, medida, chips do jogador; `test/element-affinity.test.mjs` |
+| `magic/element-affinity.js` | Foundry: catálogo, origem, `skillAffinity`/`payWith`/`affinityPaid`, rolagem e `reconcileAffinity`, tabela do Mestre, `growAffinityAfterUse`, `stealAffinity`, `measureActor`, `useAffinityCrystal`, o card do Mestre, `registerElementAffinity()` (no `init`) e `affinityOnReady()` |
+| `core/config/features.js`, `defaults/features.js` | `isAffinityEnabled`, `getAffinityTuning` e as 8 opções do bloco (expoente, faixas da rolagem, crescimento, X e Y da Predação) |
+| `data/character-model.js`, `data/item-models.js` | `elementAffinity`, `elementAffinityMeasure`, o `elementAffinity` do Título e o `affinityScan` do Item Geral |
+| `sheets/magic-tab.js`, `parts/actor-magic.hbs`, `styles/23-magic.css` | a aba |
+| `apps/species-config.js` + `species-config.hbs`, `sheets/item-sheet.js`, `parts/item-title-details.hbs`, `parts/item-general.hbs` | os campos editáveis |
+| `glossary/glossary-rules.js`, `core/table-rules-text.js`, `world/world-validator.js` | Glossário ("Afinidade", "Analisar afinidade"), Regras desta mesa (sem números do mundo) e Validar Mundo (elemento de origem/Título que não existe; valor guardado e medida de elemento que saiu do catálogo) |
+
+### Decisões do Claude neste lote (a conferir com o dono)
+
+- O crescimento conta **uma vez por uso pago** (não por alvo, não depende de "XP por uso"), e o Desfazer uso não o devolve.
+- Elemento do desconto = elementos de dano e de tick/escudo dos Efeitos (nada para Habilidade sem elemento, mesmo que seja mágica).
+- Habilidade que **analisa** sempre sussurra; só o Item (cristal) escolhe "anunciado à mesa".
+- A medida guarda a data real (`Date.now()`), não a do calendário do mundo.
+- Nada de migração: o campo nasce vazio e o `reconcileAffinity` rola para quem não tem (por isso "ficha antiga" é coberta ao ligar o bloco).
+- Sem relay novo: a análise do alvo de outra pessoa roda no Mestre pelo `applySkillEffects`, e o cristal grava na ficha de quem o usa.
+
+### Limites conhecidos
+
+- Não testado no Foundry (ver o roteiro 1.137.0).
+- O diálogo "Investir Mana" ainda mostra o custo e a Mana atual sem o desconto; só a Mana realmente gasta leva o desconto (e um aviso de "passar da Mana" pode aparecer em investimento que, descontado, caberia).
+- Sem desconto em: Reverter (vínculos), Mana de placa tecnomágica por rodada de uma Ativa, Nave/Veículo.
+- O jogador com o console aberto lê o valor (UI, não segurança).
+- Elementos de uma Combinada sem elemento nas partes (só no pai) não descontam.
+
+**Sessão 24 (teste da Afinidade):** tudo que o jogador lê (aviso de energia insuficiente, card do Preparo, card e nota do dreno da Ativa) mostra o custo **sem** o desconto; só a barra e a parte do Mestre refletem a afinidade. **Nunca** declare `ObjectField` com `initial: {}`: o Foundry devolve o mesmo objeto para todo documento (`DataField#getInitialValue` não clona) e a primeira gravação por mescla contamina as outras fichas até o F5. Use `initial: () => ({})`.

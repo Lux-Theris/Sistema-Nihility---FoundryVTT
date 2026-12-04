@@ -1,3 +1,4 @@
+import { affinityPaid } from "../magic/element-affinity.js";
 import { isAreaEffectsEnabled, isEnergyPoolEnabled, effectiveSkillCost, getEnergyLabelForActor, actorToken } from "../core/config.js";
 import { isShipLike } from "../starship/ship-damage.js";
 import { currentEnergyValue, warnInsufficientEnergy } from "./skill-state.js";
@@ -113,9 +114,11 @@ export async function useSkillFlow(actor, itemId, { event = null, pickTarget, bo
   // fora quem investe (o diálogo trata), Mana variável, Preparo (paga em partes), Nave e desligar uma Ativa.
   if (mode !== "deactivate" && mode !== "plain" && mode !== "emissionNoCanvas" && !isShipLike(actor) && isEnergyPoolEnabled()
     && !mech.variableMana && manaInvested == null && !(Number(mech.prepTurns) > 0)) {
-    const needed = effectiveSkillCost(mech.cost, mech);
+    // Compara com o que sai (com a afinidade), mas o aviso mostra o custo cheio: o jogador não vê a afinidade.
+    const full = effectiveSkillCost(mech.cost, mech);
+    const needed = affinityPaid(actor, mech, full);
     if (needed > 0 && currentEnergyValue(actor) < needed) {
-      await warnInsufficientEnergy(actor, subSkillIndex != null ? `${skill.name} — ${mech.name}` : skill.name, needed);
+      await warnInsufficientEnergy(actor, subSkillIndex != null ? `${skill.name} — ${mech.name}` : skill.name, full);
       return;
     }
   }
@@ -326,9 +329,10 @@ async function useCombinedFlow(actor, skill, { event, pickTarget, useSkill }) {
 
   // Sem energia para o Custo: avisa antes de pedir qualquer escolha.
   if (!isShipLike(actor) && isEnergyPoolEnabled() && !system.variableMana && manaInvested == null) {
-    const needed = effectiveSkillCost(system.cost, system);
+    const full = effectiveSkillCost(system.cost, system);
+    const needed = affinityPaid(actor, system, full, { combined: true });
     if (needed > 0 && currentEnergyValue(actor) < needed) {
-      await warnInsufficientEnergy(actor, skill.name, needed);
+      await warnInsufficientEnergy(actor, skill.name, full);
       return;
     }
   }

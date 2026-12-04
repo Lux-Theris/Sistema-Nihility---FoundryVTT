@@ -211,6 +211,8 @@ export function gmLaunchLines(d = {}) {
   if (Number.isFinite(d.load) || d.load === Number.POSITIVE_INFINITY) use.push(`carga ${loadText(d.load)}`);
   if (Number.isFinite(d.strain) && d.strain > 0) use.push(`Desgaste +${Math.round(d.strain * 10) / 10}`);
   lines.push({ key: "Neste uso", text: use.join(" · ") });
+  // Afinidade (1.137.0): só a parte do Mestre sabe do desconto ("afinidade Fogo 18% → −3%").
+  if (d.affinity) lines.push({ key: "Afinidade", text: String(d.affinity) });
   lines.push({ key: "Erros", text: d.errors?.length ? d.errors.join("; ") : "nenhum" });
   return lines;
 }

@@ -8,7 +8,8 @@
  * do bloco `consumable` do Item. Sem Custo, sem XP (não é Skill), nível 1, não mágico a menos que
  * marque Dano Mágico (uma poção não é desfeita pela Antimagia).
  */
-import { SYSTEM_ID, isAreaEffectsEnabled, getAmmoTypes, getActiveDamageElements } from "../core/config.js";
+import { SYSTEM_ID, isAreaEffectsEnabled, isAffinityEnabled, getAmmoTypes, getActiveDamageElements } from "../core/config.js";
+import { useAffinityCrystal } from "../magic/element-affinity.js";
 import { consumeUse, magazineState, ammoFitsWeapon, reloadPlan } from "./consumable-rules.js";
 import { findStack } from "./inventory.js";
 import { blockIfIncapacitated } from "../combat/incapacitation.js";
@@ -61,7 +62,13 @@ async function spendUse(item) {
  * @param {{shiftKey?: boolean}|Event} [event] - Shift abre os modificadores de rolagem (só dano)
  */
 export async function useConsumable(actor, item, event = null) {
-  if (!actor?.isOwner || !item?.system?.consumable?.enabled) return null;
+  if (!actor?.isOwner) return null;
+  // Cristal de análise (Afinidade, 1.137.0): usar o Item mede quem usa e não gasta o Item. Se for também um consumível, segue.
+  if (isAffinityEnabled() && item?.system?.affinityScan?.enabled) {
+    await useAffinityCrystal(actor, item);
+    if (!item.system.consumable?.enabled) return null;
+  }
+  if (!item?.system?.consumable?.enabled) return null;
   // Caído não bebe a própria poção — um aliado usa nele (o Usar do inventário DO aliado, mirando nele).
   if (blockIfIncapacitated(actor, "usar itens")) return null;
   if ((item.system.quantity ?? 0) <= 0) {

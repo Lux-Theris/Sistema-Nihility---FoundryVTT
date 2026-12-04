@@ -57,6 +57,7 @@ import { getAntimagicReach,
   isAnatomyEnabled,
   isDevicesEnabled,
   isMagicCircuitsEnabled,
+  isAffinityEnabled,
   isInvasionEnabled,
   getActiveSpeciesPresets,
   getActiveHeritages,
@@ -493,6 +494,8 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       requestForm: NihilityItemSheet.#onRequestForm,
       useStoredForm: NihilityItemSheet.#onUseStoredForm,
       spendPointLevelUp: NihilityItemSheet.#onSpendPointLevelUp,
+      addTitleAffinity: NihilityItemSheet.#onTitleAffinityAdd,
+      deleteTitleAffinity: NihilityItemSheet.#onTitleAffinityDelete,
       addTitleResistance: NihilityItemSheet.#onTitleResistanceAdd,
       deleteTitleResistance: NihilityItemSheet.#onTitleResistanceDelete,
       editImage: NihilityItemSheet.#onEditImage,
@@ -702,6 +705,18 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         ],
         this.#advOpen.get("shop")
       );
+    }
+    // Afinidade (1.137.0): a caixa "Analisa afinidade" (Cristal) do Item Geral, só para o Mestre configurar.
+    context.affinityBoxOn = isAffinityEnabled() && item.type === "item" && game.user.isGM;
+    // Título: bônus fixo de afinidade por elemento.
+    context.affinityTitleOn = isAffinityEnabled() && item.type === "title";
+    if (context.affinityTitleOn) {
+      const elements = getActiveDamageElements();
+      context.titleAffinityRows = (sys.elementAffinity ?? []).map((row, index) => ({
+        index,
+        amount: row.amount,
+        options: elements.map(e => ({ value: e.id, label: e.label, selected: e.id === row.element }))
+      }));
     }
     // Conjuntos (J12): o campo "Conjunto" do Item Geral e do Módulo (escolher aqui = ser peça do conjunto).
     context.itemSetsEnabled = isItemSetsEnabled() && ["item", "starship_module"].includes(item.type);
@@ -2220,6 +2235,21 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   /* -------------------------------------------- */
   /*  Resistência concedida por Título             */
   /* -------------------------------------------- */
+
+  static async #onTitleAffinityAdd(event) {
+    event.preventDefault();
+    const rows = foundry.utils.deepClone(this.item.system.elementAffinity ?? []);
+    rows.push({ element: getActiveDamageElements()[0]?.id ?? "", amount: 5 });
+    await this.item.update({ "system.elementAffinity": rows });
+  }
+
+  static async #onTitleAffinityDelete(event, target) {
+    event.preventDefault();
+    const index = Number(target.closest("[data-index]").dataset.index);
+    const rows = foundry.utils.deepClone(this.item.system.elementAffinity ?? []);
+    rows.splice(index, 1);
+    await this.item.update({ "system.elementAffinity": rows });
+  }
 
   static async #onTitleResistanceAdd(event, target) {
     event.preventDefault();

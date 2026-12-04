@@ -8,7 +8,7 @@
  * a versão subindo onde partes/Skills mudaram (species-rules.js#bumpSpeciesVersions). Chaves são
  * estrutura: a da Espécie, das partes e das Linhagens travam depois de salvas.
  */
-import { SYSTEM_ID, NIHILITY, getActiveSpeciesPresets, debugLog, speciesCarry, getActiveAttributes, getActiveDamageElements, getScaleConfig, getActiveTraits, getActiveStatusConditions, isSensesEnabled } from "../core/config.js";
+import { SYSTEM_ID, NIHILITY, getActiveSpeciesPresets, debugLog, speciesCarry, getActiveAttributes, getActiveDamageElements, getScaleConfig, getActiveTraits, getActiveStatusConditions, isSensesEnabled, isAffinityEnabled } from "../core/config.js";
 import { openSkillEditorDialog, mechanicSummaryFor } from "./skill-editor-dialog.js";
 import { wireTraitPickerField, wireElementPickerField, selectedTraitChips, selectedElementChips } from "./checklist-picker.js";
 import { normalizeSpeciesCatalog, bumpSpeciesVersions, speciesSlug } from "../species/species-rules.js";
@@ -206,6 +206,7 @@ export class SpeciesConfigApp extends HandlebarsApplicationMixin(ApplicationV2) 
       luck: { attributes: 0, damage: 0, chances: 0, ...(entry.passives.luck ?? {}) },
       energyMod: entry.passives.statModifiers?.energy ?? 0,
       resistances: resistRows(entry.passives.resistances),
+      affinity: (entry.passives.elementAffinity ?? []).map((r, i) => ({ index: i, amount: r.amount, options: elements.map(e => ({ id: e.id, label: e.label, selected: e.id === r.element })) })),
       conditions: conditionRows(entry.passives.conditions),
       senses: (entry.passives.senses ?? []).map((s, i) => ({ ...s, index: i })),
       rules: (entry.passives.conditionalModifiers ?? []).map((r, i) => {
@@ -239,6 +240,7 @@ export class SpeciesConfigApp extends HandlebarsApplicationMixin(ApplicationV2) 
         traitsJson: JSON.stringify(l.traits ?? []),
         elementsJson: JSON.stringify(l.elements ?? []),
         resistances: resistRows(l.passives?.resistances),
+        affinity: (l.passives?.elementAffinity ?? []).map((r, j) => ({ index: j, amount: r.amount, options: elements.map(e => ({ id: e.id, label: e.label, selected: e.id === r.element })) })),
         conditions: conditionRows(l.passives?.conditions),
         replaceOptions: entry.skills.map(s => ({ key: s.key, name: s.name, checked: (l.replaces?.skills ?? []).includes(s.key) })),
         skills: (l.skills ?? []).map((s, j) => ({ index: j, name: s.name, summary: mechanicSummaryFor(s) })),
@@ -258,11 +260,12 @@ export class SpeciesConfigApp extends HandlebarsApplicationMixin(ApplicationV2) 
     context.tabs = this._tabs().map(t => ({
       ...t,
       active: t.id === this.tab,
-      count: { body: entry.parts.length + (this._tabs().some(x => x.id === "skills") ? 0 : entry.skills.length), skills: entry.skills.length, rules: (entry.excludes?.length ?? 0) + (entry.allowedSpecies?.list?.length ?? 0), passives: (entry.passives.attributeBonuses?.length ?? 0) + (entry.passives.resistances?.length ?? 0) + (entry.passives.conditions?.length ?? 0) + (entry.passives.senses?.length ?? 0) + (entry.passives.conditionalModifiers?.length ?? 0), lineages: entry.lineages.length, evolution: entry.evolvesTo.length }[t.id] || ""
+      count: { body: entry.parts.length + (this._tabs().some(x => x.id === "skills") ? 0 : entry.skills.length), skills: entry.skills.length, rules: (entry.excludes?.length ?? 0) + (entry.allowedSpecies?.list?.length ?? 0), passives: (entry.passives.attributeBonuses?.length ?? 0) + (entry.passives.resistances?.length ?? 0) + (entry.passives.conditions?.length ?? 0) + (entry.passives.senses?.length ?? 0) + (entry.passives.elementAffinity?.length ?? 0) + (entry.passives.conditionalModifiers?.length ?? 0), lineages: entry.lineages.length, evolution: entry.evolvesTo.length }[t.id] || ""
     }));
     context.tab = this.tab;
     context.attributes = attributes;
     context.elements = elements.map(e => ({ id: e.id, label: e.label }));
+    context.affinityOn = isAffinityEnabled();
     context.resistanceTargets = [{ id: "general", label: "Geral" }, ...context.elements];
     context.conditionOptions = getActiveStatusConditions().map(c => ({ id: c.id, label: c.label }));
     context.senseModes = SENSE_TARGETS.map(id => ({ id, label: SENSE_LABELS[id] }));
@@ -403,6 +406,7 @@ export class SpeciesConfigApp extends HandlebarsApplicationMixin(ApplicationV2) 
       part: () => ({ key: "", label: "", slot: "body", hpMax: 10, hpPercent: NIHILITY.PART_HP_PERCENT_BY_SLOT.default, tags: [] }),
       bonus: () => ({ attribute: "strength", amount: 1 }),
       resistance: () => ({ target: "general", amount: 10 }),
+      affinity: () => ({ element: getActiveDamageElements()[0]?.id ?? "", amount: 5 }),
       condition: () => ({ conditionId: getActiveStatusConditions()[0]?.id ?? "", mode: "resist", amount: 30 }),
       sense: () => ({ mode: "senseTremor", range: 0 }),
       rule: () => ({ when: { kind: "always", value: "", threshold: 50 }, then: { kind: "attributeFlat", target: "any", value: 1 }, perEach: "" }),

@@ -71,6 +71,7 @@ import { hitAffinityFactor } from "../combat/damage-rules.js";
 import { lightSourceData } from "../combat/lights.js";
 import { grantSkillUseXp, vitalBase } from "../skills/skill-xp.js";
 import { skillLevelBonuses, effectiveSkillCost, isEnergyPoolEnabled } from "../core/config.js";
+import { affinityPaid } from "../magic/element-affinity.js";
 import { energyValuePath, currentEnergyValue } from "../skills/skill-state.js";
 import { isShipLike } from "../starship/ship-damage.js";
 import { resolveMechArea, resolveStructureArea, fieldLevelWithShift, stepAreaSize, MIN_AREA_SIZE } from "../combat/area-size-rules.js";
@@ -1370,7 +1371,9 @@ export async function regenerateSustainedStructures(holder) {
       if (!mech?.active || !(Number(mech.structureRegen) > 0)) continue;
       const level = mech.level ?? 1;
       const ratio = (mech.variableMana ? mech.investRatio ?? 1 : 1) * (mech.markFactor ?? 1);
-      const cost = isEnergyPoolEnabled() || isShipLike(holder) ? Math.ceil(effectiveSkillCost(Number(mech.structureRegenCost) || 0, level) * ratio) : 0;
+      // Afinidade (1.137.0): a Mana que a regeneração gasta leva o desconto do elemento da Skill (Nave não tem afinidade).
+      const rawCost = isEnergyPoolEnabled() || isShipLike(holder) ? Math.ceil(effectiveSkillCost(Number(mech.structureRegenCost) || 0, level) * ratio) : 0;
+      const cost = affinityPaid(holder, mech, rawCost);
       const step = structureRegenStep({
         hp: instance.hp,
         hpMax: instance.hpMax,

@@ -572,7 +572,7 @@ export class SkillDataModel extends foundry.abstract.TypeDataModel {
        * (`jump`, `effect:<id>`, `sub:<uid>:effect:<id>`, `element:<id>:<n>`…). ESTADO (como o `xp`): fica fora de todas
        * as listas de cópia; a Evolução e a Fusão recomeçam do melhor que existia (skills/chance-rules.js).
        */
-      chanceBonus: new fields.ObjectField({ required: false, initial: {} }),
+      chanceBonus: new fields.ObjectField({ required: false, initial: () => ({}) }),
       /**
        * "Sem limite" (1.124.0, só o Mestre marca): a Skill não tem nível máximo; passado o que seria o máximo, todo nível
        * é Poder. Também fora de todas as listas de cópia (como `coreSkill`): Fusão e Evolução não herdam.
@@ -915,6 +915,18 @@ export class TitleDataModel extends foundry.abstract.TypeDataModel {
         new fields.SchemaField({
           target: new fields.StringField({ required: true, initial: "general" }),
           amount: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 100 })
+        }),
+        { required: false, initial: [] }
+      ),
+
+      /**
+       * Afinidade elemental (1.137.0): bônus fixo, em pontos de %, somado à afinidade de quem tem o Título:
+       * [{ element, amount }]. Lido ao vivo (nunca copiado para a ficha). Só vale com o bloco Afinidade ligado.
+       */
+      elementAffinity: new fields.ArrayField(
+        new fields.SchemaField({
+          element: new fields.StringField({ required: true, initial: "" }),
+          amount: new fields.NumberField({ required: true, initial: 0, min: 0, max: 100 })
         }),
         { required: false, initial: [] }
       ),
@@ -1299,6 +1311,17 @@ export class GenericItemDataModel extends foundry.abstract.TypeDataModel {
         throwBase: new fields.NumberField({ required: false, initial: 10, min: 0 }),
         /** Célula de energia (Lote 9): gastar 1 destas enche a Reserva de uma placa que aceita Célula (ver device-rules.js). */
         energyCell: new fields.BooleanField({ required: false, initial: false })
+      }),
+
+      /**
+       * Cristal de análise (Afinidade, 1.137.0): "Usar" este Item mede a afinidade de quem usa, grava a medida na ficha
+       * (`elementAffinityMeasure`) e posta o card. `visibility`: "whisper" = só quem toca e o Mestre; "public" = a mesa.
+       * `topOnly`: mostra só os 4 maiores. Não gasta o Item. Só vale com o bloco Afinidade ligado.
+       */
+      affinityScan: new fields.SchemaField({
+        enabled: new fields.BooleanField({ required: false, initial: false }),
+        visibility: new fields.StringField({ required: false, initial: "whisper", choices: ["whisper", "public"] }),
+        topOnly: new fields.BooleanField({ required: false, initial: false })
       }),
 
       /**

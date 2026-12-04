@@ -69,6 +69,7 @@ export const COST_WEIGHTS = {
   reviveFlat: 8,
   reflectPerPercentRound: 0.12,
   scryFlat: 5,
+  analyzeAffinityFlat: 2,
   drainFactor: 1.5,
   lifeStealPerPercent: 0.005,
   chainFactor: 0.9,
@@ -176,6 +177,9 @@ export function suggestSkillCost(mech, ctx = {}) {
         const rounds = active ? w.activeTicks : Math.max(1, Math.min(w.maxRounds, Number(e?.durationRounds) || w.foreverRounds));
         p = w.scryFlat + rounds * 0.25 + raw * 0.05;
         text = `Ver pela Marca por ${active ? "rodada ativa" : `${rounds} rodada(s)`}`;
+      } else if (target === "analyzeAffinity") {
+        p = w.analyzeAffinityFlat;
+        text = "Analisar afinidade";
       } else if (target === "antimagic" || target === "emp" || target === "mark") {
         p = w.antimagic;
         text = target === "emp" ? "PEM" : target === "mark" ? "Marca" : "Antimagia";

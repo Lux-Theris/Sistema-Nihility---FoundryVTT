@@ -59,7 +59,7 @@ import {
 } from "../creation/creation.js";
 import { registerItemInCompendium } from "../core/compendium.js";
 import { shopTabAvailable, shopTabContext, bindShopTab, SHOP_TAB_ACTIONS } from "./shop-tab.js";
-import { magicTabAvailable, magicTabContext, MAGIC_TAB_ACTIONS } from "./magic-tab.js";
+import { magicTabAvailable, magicTabContext, bindMagicTab, MAGIC_TAB_ACTIONS } from "./magic-tab.js";
 import { isCircuitSkill } from "../magic/cast-rules.js";
 import { invasionTabAvailable, invasionTabContext } from "./invasion-tab.js";
 import { convertActorCurrency, transferCurrency } from "../economy/currency.js";
@@ -1171,6 +1171,7 @@ export class NihilityActorSheet extends HandlebarsApplicationMixin(ActorSheetV2)
     const rendered = id => !options.parts || options.parts.includes(id);
     if (rendered("inventory")) this._onRenderInventory();
     if (rendered("shop") && this.#availableTabs().includes("shop")) bindShopTab(this);
+    if (rendered("magic") && this.#availableTabs().includes("magic")) bindMagicTab(this);
     enableHotbarDrag(this.element, this.actor);
     enableUnarmedHotbarDrag(this.element, this.actor);
     if (!this.isEditable) return;

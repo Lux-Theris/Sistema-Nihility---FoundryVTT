@@ -221,6 +221,21 @@
           {{/each}}
         </div>
       </div>
+      {{#if @root.affinityOn}}
+      <div class="se-sec">
+        <div class="se-sh">Afinidade elemental <span class="se-badge live">ao vivo</span><span class="se-sp"></span><a class="se-add" data-action="addRow" data-list="passives.elementAffinity" data-template="affinity">+ Afinidade</a></div>
+        <p class="se-dim" style="margin:0">Pontos de % somados à afinidade rolada de quem tem esta origem (+10 em Fogo = 10 pontos a mais). Nunca desce.</p>
+        <div class="se-table">
+          {{#each sel.affinity as |r|}}
+          <div class="se-tr se-pair se-res">
+            <select data-path="passives.elementAffinity.{{r.index}}.element">{{#each r.options as |o|}}<option value="{{o.id}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select>
+            <input type="number" min="0" max="100" step="any" data-path="passives.elementAffinity.{{r.index}}.amount" data-kind="number" value="{{r.amount}}" aria-label="Pontos de afinidade"/>
+            <a class="se-x" data-action="removeRow" data-list="passives.elementAffinity" data-index="{{r.index}}" title="Remover"><i class="fas fa-times"></i></a>
+          </div>
+          {{/each}}
+        </div>
+      </div>
+      {{/if}}
       <div class="se-sec">
         <div class="se-sh">Condições <span class="se-badge live">novo</span><span class="se-sp"></span><a class="se-add" data-action="addRow" data-list="passives.conditions" data-template="condition">+ Condição</a></div>
         <p class="se-dim" style="margin:0">Imune: a Condição nunca pega. Resistência X%: cada exposição conta (1 − X) e a Condição pega ao somar 1 (30% pega na 2ª, 75% na 4ª, 90% na 10ª); quando pega, a força e a duração saem reduzidas em X%.</p>
@@ -288,6 +303,9 @@
           <div class="se-f span2"><span class="se-l">Resistências e fraquezas <a class="se-add" data-action="addRow" data-list="lineages.{{l.index}}.passives.resistances" data-template="resistance">+ Resistência</a> <span class="se-q" title="Positivo protege; negativo é fraqueza (−20 = leva 20% a mais).">?</span></span>
             <div class="se-table">{{#each l.resistances as |r|}}<div class="se-tr se-pair se-res"><select data-path="lineages.{{l.index}}.passives.resistances.{{r.index}}.target">{{#each @root.resistanceTargets as |t|}}<option value="{{t.id}}" {{#if (eq t.id r.target)}}selected{{/if}}>{{t.label}}</option>{{/each}}</select><input type="number" data-path="lineages.{{l.index}}.passives.resistances.{{r.index}}.amount" data-kind="int" data-render="1" value="{{r.amount}}"/><span class="se-restag {{#if r.weak}}weak{{else}}ok{{/if}}">{{r.tag}}</span><a class="se-x" data-action="removeRow" data-list="lineages.{{l.index}}.passives.resistances" data-index="{{r.index}}" title="Remover"><i class="fas fa-times"></i></a></div>{{/each}}</div>
           </div>
+          {{#if @root.affinityOn}}<div class="se-f span2"><span class="se-l">Afinidade elemental <a class="se-add" data-action="addRow" data-list="lineages.{{l.index}}.passives.elementAffinity" data-template="affinity">+ Afinidade</a> <span class="se-q" title="Pontos de % somados à afinidade rolada de quem tem esta Linhagem.">?</span></span>
+            <div class="se-table">{{#each l.affinity as |r|}}<div class="se-tr se-pair se-res"><select data-path="lineages.{{l.index}}.passives.elementAffinity.{{r.index}}.element">{{#each r.options as |o|}}<option value="{{o.id}}" {{#if o.selected}}selected{{/if}}>{{o.label}}</option>{{/each}}</select><input type="number" min="0" max="100" step="any" data-path="lineages.{{l.index}}.passives.elementAffinity.{{r.index}}.amount" data-kind="number" value="{{r.amount}}"/><a class="se-x" data-action="removeRow" data-list="lineages.{{l.index}}.passives.elementAffinity" data-index="{{r.index}}" title="Remover"><i class="fas fa-times"></i></a></div>{{/each}}</div>
+          </div>{{/if}}
           <div class="se-f span2"><span class="se-l">Condições <a class="se-add" data-action="addRow" data-list="lineages.{{l.index}}.passives.conditions" data-template="condition">+ Condição</a></span>
             <div class="se-table">{{#each l.conditions as |c|}}<div class="se-tr se-pair se-res"><select data-path="lineages.{{l.index}}.passives.conditions.{{c.index}}.conditionId">{{#each @root.conditionOptions as |o|}}<option value="{{o.id}}" {{#if (eq o.id c.conditionId)}}selected{{/if}}>{{o.label}}</option>{{/each}}</select><select data-path="lineages.{{l.index}}.passives.conditions.{{c.index}}.mode" data-render="1"><option value="resist" {{#unless c.immune}}selected{{/unless}}>Resistência</option><option value="immune" {{#if c.immune}}selected{{/if}}>Imune</option></select>{{#if c.immune}}<span class="se-restag ok">sempre</span>{{else}}<input type="number" min="0" max="100" data-path="lineages.{{l.index}}.passives.conditions.{{c.index}}.amount" data-kind="int" value="{{c.amount}}"/>{{/if}}<a class="se-x" data-action="removeRow" data-list="lineages.{{l.index}}.passives.conditions" data-index="{{c.index}}" title="Remover"><i class="fas fa-times"></i></a></div>{{/each}}</div>
           </div>

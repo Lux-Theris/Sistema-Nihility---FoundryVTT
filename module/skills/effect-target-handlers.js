@@ -15,7 +15,7 @@
  *
  * Ciclo de import com effects-apply.js: seguro, nada aqui roda na avaliação do módulo (só dentro das funções).
  */
-import { sameActor, getEffectTargetLabels, isInterferenceEnabled, isSkillRangeEnabled } from "../core/config.js";
+import { sameActor, getEffectTargetLabels, isInterferenceEnabled, isSkillRangeEnabled, isAffinityEnabled } from "../core/config.js";
 import { requestShieldLight } from "../combat/lights.js";
 import { addShieldToPool } from "../combat/shield-pools.js";
 import { isShipLike } from "../starship/ship-damage.js";
@@ -27,6 +27,7 @@ import { applyTimeRateEntry, applyMark, restoreVital } from "./effects-apply.js"
 import { applyPurifyEntry, applyReviveEntry, drainVitalEntry } from "./magic-pieces.js";
 import { drainKindOf } from "./drain-rules.js";
 import { openScryFor } from "../combat/scry.js";
+import { measureActor } from "../magic/element-affinity.js";
 
 export const HANDLED = "continue";
 export const FALLTHROUGH = "fallthrough";
@@ -83,6 +84,28 @@ async function handleRevive(entry, ctx) {
 async function handleScry(entry, ctx) {
   const { mech, label, originSkill, origin, targetActor, subSkillIndex, sourceLevel, sourceMagic, sourceTech, appliedBy, summary, xp } = ctx;
   summary.push(await openScryFor(entry, { mech, label, originSkill, origin, targetActor, subSkillIndex, sourceLevel, sourceMagic, sourceTech, appliedBy, xp }));
+  return HANDLED;
+}
+
+/**
+ * Analisar afinidade (1.137.0): mede o alvo (valor = só os N maiores, 0 = todos), grava a medida na ficha dele e sussurra o card a
+ * quem usou, ao alvo e ao Mestre. O resumo do efeito (que pode ir ao chat da mesa) nunca leva os números.
+ */
+async function handleAnalyzeAffinity(entry, ctx) {
+  const { label, originSkill, targetActor, summary, xp } = ctx;
+  if (!isAffinityEnabled()) {
+    summary.push("Analisar afinidade: o recurso Afinidade está desligado");
+    return HANDLED;
+  }
+  if (targetActor.type !== "character") {
+    summary.push(`Analisar afinidade: não se aplica a ${targetActor.name}`);
+    return HANDLED;
+  }
+  const caster = originSkill?.parent ?? null;
+  const observers = caster ? game.users.filter(u => !u.isGM && caster.testUserPermission(u, "OWNER")).map(u => u.id) : [];
+  const measured = await measureActor(targetActor, { source: label, visibility: "whisper", topN: Math.max(0, Math.round(Number(entry.amount) || 0)), observerUserIds: observers });
+  summary.push(measured ? "Afinidade medida (sussurrada)" : "Analisar afinidade: nada para medir");
+  if (measured) xp.push({ flat: true });
   return HANDLED;
 }
 
@@ -197,6 +220,7 @@ export const EFFECT_TARGET_HANDLERS = {
   purify: { stage: "pre", run: handlePurify },
   revive: { stage: "pre", run: handleRevive },
   scry: { stage: "pre", run: handleScry },
+  analyzeAffinity: { stage: "pre", run: handleAnalyzeAffinity },
   antimagic: { stage: "pre", run: handleAntimagicOrEmp },
   emp: { stage: "pre", run: handleAntimagicOrEmp },
   heal: { stage: "post", run: handleHealOrRestore },

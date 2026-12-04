@@ -20,6 +20,7 @@ import { skillStateUpdate, energyValuePath, currentEnergyValue } from "./skill-s
 import { deviceSkillHost } from "../economy/device-state.js";
 import { upkeepDeviceStep } from "../economy/device-rules.js";
 import { regenerateSustainedShields, dropSustainedShields } from "./sustained-shields.js";
+import { affinityPaid } from "../magic/element-affinity.js";
 
 /** "Agora" para o prazo finito dos efeitos ancorados (ver finiteRemaining em effect-anchors.js). */
 export function combatNow() {
@@ -264,6 +265,9 @@ export function collectActiveUpkeepSources(actor) {
         // Ligada pela Marca (H4): o fator da distância, fixado ao ligar, multiplica a manutenção.
         upkeepCost: Math.ceil(effectiveSkillCost(skill.system.upkeepCost, skill.system) * (skill.system.variableMana ? skill.system.investRatio ?? 1 : 1) * (skill.system.markFactor ?? 1))
       });
+      // Afinidade (1.137.0): o que sai da Mana a cada rodada leva o desconto; `upkeepCost` (sem desconto) continua sendo o que
+      // a Reserva da placa, o peso da Mente e a tela leem.
+      sources[sources.length - 1].upkeepPaid = affinityPaid(actor, skill.system, sources[sources.length - 1].upkeepCost);
     }
     (skill.system.subSkills ?? []).forEach((sub, i) => {
       if (sub.hasUpkeep && sub.active) {
@@ -273,6 +277,7 @@ export function collectActiveUpkeepSources(actor) {
           label: `${skill.name} — ${sub.name}`,
           upkeepCost: Math.ceil(effectiveSkillCost(sub.upkeepCost, sub) * (sub.variableMana ? sub.investRatio ?? 1 : 1) * (sub.markFactor ?? 1))
         });
+        sources[sources.length - 1].upkeepPaid = affinityPaid(actor, sub, sources[sources.length - 1].upkeepCost);
       }
     });
   }
@@ -337,10 +342,11 @@ async function drainCharacterUpkeep(actor, sources, steps = 1) {
         continue;
       }
       paying++;
-      const drain = Math.min(source.upkeepCost, energy);
+      const due = source.upkeepPaid ?? source.upkeepCost;
+      const drain = Math.min(due, energy);
       energy -= drain;
       drained.set(source, drained.get(source) + drain);
-      if (drain < source.upkeepCost) dropped.add(source);
+      if (drain < due) dropped.add(source);
     }
     if (!paying) break;
   }
@@ -356,6 +362,11 @@ async function drainCharacterUpkeep(actor, sources, steps = 1) {
     results.push({
       label: source.label,
       drained: drained.get(source),
+      // Afinidade (1.137.0): o card e a nota mostram o dreno SEM desconto (o jogador não vê a afinidade); o que sai da
+      // Mana de verdade é `drained`. Se faltou Mana e a Ativa caiu, mostra o que saiu.
+      shown: !dropped.has(source) && source.upkeepPaid != null && source.upkeepPaid > 0 && !devices.get(source)
+        ? Math.round(drained.get(source) * (source.upkeepCost / source.upkeepPaid))
+        : drained.get(source),
       reserveDrained: reserveSpent.get(source),
       hostName: device?.host.name ?? "",
       deactivated: dropped.has(source)
@@ -482,9 +493,9 @@ export async function tickActorUpkeepSkills(actor, { steps = 1, notes = null } =
     const amount = shipLike
       ? `${r.drained} ${energyLabel} reservado(s) do Reator`
       : viaReserve
-        ? [r.reserveDrained ? `-${r.reserveDrained} Reserva de ${escapeHtml(r.hostName)}` : "", r.drained ? `-${r.drained} ${energyLabel}` : ""].filter(Boolean).join(", ") || "sem custo"
-        : `-${r.drained} ${energyLabel}${steps > 1 ? ` em ${steps} turnos` : ""}`;
-    if (notes && !shipLike && r.drained) notes.push({ label: r.label, text: `−${r.drained} ${getEnergyLabelForActor(actor)}${r.deactivated ? " · desligou" : ""}` });
+        ? [r.reserveDrained ? `-${r.reserveDrained} Reserva de ${escapeHtml(r.hostName)}` : "", r.drained ? `-${r.shown ?? r.drained} ${energyLabel}` : ""].filter(Boolean).join(", ") || "sem custo"
+        : `-${r.shown ?? r.drained} ${energyLabel}${steps > 1 ? ` em ${steps} turnos` : ""}`;
+    if (notes && !shipLike && r.drained) notes.push({ label: r.label, text: `−${r.shown ?? r.drained} ${getEnergyLabelForActor(actor)}${r.deactivated ? " · desligou" : ""}` });
     if (notes && !shipLike && r.reserveDrained) notes.push({ label: r.label, text: `−${r.reserveDrained} Reserva${r.deactivated ? " · desligou" : ""}` });
     const reason = shipLike ? "Reator não sustenta" : viaReserve ? "Reserva ou placa insuficiente" : `${energyLabel} insuficiente`;
     return `<li><strong>${escapeHtml(r.label)}</strong>: ${amount}${r.deactivated ? ` (desativada — ${reason})` : ""}</li>`;

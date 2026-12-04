@@ -69,3 +69,14 @@ export function vitalDeltas(before, after, tracks, { labels = {} } = {}) {
   }
   return out;
 }
+
+/**
+ * Em que "andar" um número flutuante nasce, para eventos seguidos no mesmo Token não caírem no mesmo ponto.
+ * `last` = `{time, slot}` do número anterior do Token (ou null). Dentro da janela, o andar sobe um (até `maxSlots`, depois
+ * recomeça no 0); fora dela, volta ao 0.
+ * @returns {{time: number, slot: number}}
+ */
+export function nextFloatSlot(last, now, { windowMs = 1800, maxSlots = 4 } = {}) {
+  if (!last || now - last.time > windowMs) return { time: now, slot: 0 };
+  return { time: now, slot: (last.slot + 1) % maxSlots };
+}

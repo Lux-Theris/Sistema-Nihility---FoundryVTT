@@ -32,12 +32,12 @@ export function magicTabContext(sheet, context) {
   const catalog = getRuneCatalog();
   const isGm = Boolean(game.user?.isGM);
   const registry = getApprovals();
-  const everyone = catalog.runes.filter(r => r.everyoneKnows && r.id !== "control:ignition").map(r => ({ name: runeName(r), svg: glyphSvg(r.glyph, { size: 16 }), title: r.meaning }));
+  const everyone = catalog.runes.filter(r => r.everyoneKnows && r.id !== "control:ignition").map(r => ({ name: runeName(r), svg: glyphSvg(r.glyph, { size: 24, ring: true }), title: r.meaning }));
   const mine = knownRuneRows(catalog, knownRunesOf(actor)).map(({ id, rune, missing }) => ({
     id,
     missing,
     name: rune ? runeName(rune) : "Runa que não existe mais",
-    svg: rune ? glyphSvg(rune.glyph, { size: 16 }) : "",
+    svg: rune ? glyphSvg(rune.glyph, { size: 24, ring: true }) : "",
     title: rune?.meaning ?? id
   }));
   const circuits = grimoireEntriesOf(actor).map(({ item, entry }) => ({ ...grimoireEntryView(entry, registry), itemId: item.id, itemName: item.name, canCast: castDecision({ status: grimoireEntryView(entry, registry).status, isGm }).ok }));
@@ -132,5 +132,26 @@ export function registerMagicSheetHooks() {
     for (const app of foundry.applications.instances?.values?.() ?? []) {
       if (app.document?.documentName === "Actor" && app.rendered && app.element?.querySelector('[data-tab="magic"]')) app.render({ parts: ["magic"] });
     }
+    refreshMagicChatCards();
   });
+}
+
+/**
+ * Os cards de chat com um círculo desenham-no ao renderizar, a partir do catálogo de agora. Quando o alfabeto muda, os que
+ * já estão na tela são redesenhados (bug B2, sessão 21): o card antigo não fica com os símbolos do alfabeto velho.
+ */
+function refreshMagicChatCards() {
+  try {
+    const ids = new Set();
+    for (const slot of document.querySelectorAll("[data-circle]")) {
+      const id = slot.closest("[data-message-id]")?.dataset.messageId;
+      if (id) ids.add(id);
+    }
+    for (const id of ids) {
+      const message = game.messages?.get(id);
+      if (message) ui.chat?.updateMessage?.(message, false);
+    }
+  } catch (err) {
+    console.warn("nihility-rpg-system | Os cards de círculo não foram redesenhados.", err);
+  }
 }

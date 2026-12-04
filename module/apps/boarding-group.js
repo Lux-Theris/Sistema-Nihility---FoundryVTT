@@ -140,6 +140,9 @@ export class BoardingGroupApp extends HandlebarsApplicationMixin(ApplicationV2) 
       qualityLabel: { clean: "leitura limpa", distorted: "leitura distorcida: o estado pode estar errado", blocked: "sem leitura: os Módulos aparecem como não lidos" }[quality],
       hasModules: rows.length > 0,
       selectedName: selected?.name ?? "",
+      // Chave estável do que o painel mostra: os botões de ação a carregam, em vez de ler o estado da janela no clique.
+      selectedModuleId: selected?.id ?? "",
+      actingUuid: acting?.actor.uuid ?? "",
       selectedRead: selectedRow?.read ?? "",
       selectedHp: selected && (isGM || (reached && quality === "clean")) ? `${selected.system.hp?.value ?? 0}/${selected.system.hp?.max ?? 0}` : "?",
       fromRoom: Boolean(roomId),
@@ -203,7 +206,11 @@ export class BoardingGroupApp extends HandlebarsApplicationMixin(ApplicationV2) 
   static async #onAct(event, target) {
     event.preventDefault();
     const op = target.dataset.op;
-    if (!BOARDING_ACTIONS[op] || !this.#actorUuid || !this.#moduleId) return;
+    // O Módulo e quem age vêm do botão (o que estava na tela no clique), não do estado da janela, que um
+    // re-render por updateItem pode ter trocado no meio da seleção (sessão 21: pedido saiu com "Baterias" após clicar "Escudos").
+    const moduleId = target.dataset.module || this.#moduleId;
+    const actorUuid = target.dataset.actor || this.#actorUuid;
+    if (!BOARDING_ACTIONS[op] || !actorUuid || !moduleId) return;
     // O Mestre aplica direto (sem pedido): a mensagem "Pedido enviado ao Mestre" não vale para ele (sessão 18).
     let success = op === "sabotage" || game.user.isGM ? "" : "Pedido enviado ao Mestre.";
     const extra = {};
@@ -211,13 +218,13 @@ export class BoardingGroupApp extends HandlebarsApplicationMixin(ApplicationV2) 
     if (op === "hack" && !game.user.isGM) {
       const { hackNeedsMinigame, playShipHack } = await import("../invasion/ship-hack.js");
       if (hackNeedsMinigame()) {
-        const boarder = await fromUuid(this.#actorUuid).catch(() => null);
+        const boarder = await fromUuid(actorUuid).catch(() => null);
         if (!boarder) return;
         extra.hackResult = await playShipHack({ host: this.host, boarder });
         success = extra.hackResult.success ? "Pedido enviado ao Mestre." : "";
       }
     }
-    await askBoarding("boardingAction", { op, shipUuid: this.host.uuid, actorUuid: this.#actorUuid, moduleId: this.#moduleId, ...extra }, { success });
+    await askBoarding("boardingAction", { op, shipUuid: this.host.uuid, actorUuid, moduleId, ...extra }, { success });
   }
 
   static async #onLeave(event, target) {

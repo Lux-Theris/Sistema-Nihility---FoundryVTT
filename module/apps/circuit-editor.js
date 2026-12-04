@@ -230,7 +230,7 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
       catLabel: runeCategoryLabel(rune),
       cat: runeCategoryOf(rune),
       search: `${rune.name} ${rune.techName} ${rune.meaning}`.toLowerCase(),
-      svg: glyphSvg(rune.glyph, { size: 22 }),
+      svg: glyphSvg(rune.glyph, { size: 38, ring: true }),
       isElement: rune.kind === "element"
     }));
 
@@ -378,7 +378,8 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
         event.preventDefault();
         event.target.blur();
       });
-      this.#hookId = Hooks.on("nihilityMagicChanged", () => this.rendered && this.render({ parts: ["side"] }));
+      // Alfabeto re-sorteado ou ajuste do Mestre: paleta, círculo e lista também trocam de desenho (bug B2, sessão 21).
+      this.#hookId = Hooks.on("nihilityMagicChanged", () => this.rendered && this.render());
     }
     if (parts.includes("palette")) this.#bindPalette(root);
     if (parts.includes("main")) {

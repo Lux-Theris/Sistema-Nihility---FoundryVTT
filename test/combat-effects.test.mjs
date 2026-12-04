@@ -36,7 +36,7 @@ import {
 } from "../module/core/magic-rules.js";
 import { normalizeRegen, sumRegen, regenAmount } from "../module/core/regen-rules.js";
 import { normalizeCurse, curseCostRound, curseScaled } from "../module/core/curse-rules.js";
-import { VITAL_TRACKS, FLOAT_COLORS, vitalSnapshot, vitalDeltas } from "../module/combat/vital-deltas.js";
+import { VITAL_TRACKS, FLOAT_COLORS, vitalSnapshot, vitalDeltas, nextFloatSlot } from "../module/combat/vital-deltas.js";
 import {
   incapacitatingIds,
   isIncapacitatedBy,
@@ -488,4 +488,13 @@ test("Início de turno: a ordem dos passos está congelada", async () => {
     "surfaceCombatant", "periodicEffects", "regeneration", "upkeepRemoval", "upkeepDrain", "mentalStrain", "curses", "announce", "starshipPower"
   ]);
   assert.deepEqual(STOPPED_STEP_IDS, ["stoppedTimeEnd", "stoppedZones", "stoppedSurfaces", "stoppedNotice"]);
+});
+
+test("números flutuantes seguidos no mesmo Token descem de andar e recomeçam depois da janela", () => {
+  const a = nextFloatSlot(null, 1000);
+  const b = nextFloatSlot(a, 1500);
+  const c = nextFloatSlot(b, 2000);
+  assert.deepEqual([a.slot, b.slot, c.slot], [0, 1, 2]);
+  assert.equal(nextFloatSlot(c, 9000).slot, 0);
+  assert.equal(nextFloatSlot({ time: 0, slot: 3 }, 100).slot, 0);
 });

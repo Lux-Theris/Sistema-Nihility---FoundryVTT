@@ -367,3 +367,43 @@ export function spaceSentence(entry, { range = 0 } = {}) {
 export function spaceShortLabel(entry) {
   return spaceModeLabel(entry?.spaceMode);
 }
+
+/**
+ * Tira os pontos repetidos de um destino de portal (mesmo nome e mesma posição, ao pixel); pontos de mesmo nome em
+ * lugares diferentes ganham " (2)", " (3)"… para o Mestre os distinguir na lista.
+ * @param {Array<{id: string, label: string, x: number, y: number}>} points
+ */
+export function dedupePortalPoints(points = []) {
+  const seen = new Set();
+  const names = new Map();
+  const out = [];
+  for (const p of points) {
+    const key = `${p.label}|${Math.round(p.x)}|${Math.round(p.y)}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const n = (names.get(p.label) ?? 0) + 1;
+    names.set(p.label, n);
+    out.push(n > 1 ? { ...p, label: `${p.label} (${n})` } : p);
+  }
+  return out;
+}
+
+/**
+ * A lista de destinos do Portal em outra cena, agrupada: cada cena com Marcas ganha o seu grupo (ordem alfabética, com o
+ * ponto inicial e as Marcas); as cenas sem Marca vão juntas num grupo só, "ponto inicial", para a lista não virar 55 linhas
+ * soltas. Tudo continua alcançável.
+ * @param {Array<{id: string, name: string, points: Array<{id: string, label: string, x: number, y: number}>}>} scenes (a cena de agora já fora)
+ * @returns {Array<{label: string, options: Array<{value: string, text: string}>}>}
+ */
+export function portalDestinationGroups(scenes = []) {
+  const byName = (a, b) => String(a.name).localeCompare(String(b.name), "pt-BR");
+  const marked = [];
+  const plain = [];
+  for (const scene of [...scenes].sort(byName)) {
+    const points = dedupePortalPoints(scene.points ?? []);
+    if (!points.length) continue;
+    if (points.length > 1) marked.push({ label: scene.name, options: points.map(p => ({ value: `${scene.id}|${p.id}`, text: p.label })) });
+    else plain.push({ value: `${scene.id}|${points[0].id}`, text: `${scene.name} — ${points[0].label}` });
+  }
+  return [...marked, ...(plain.length ? [{ label: "Outras cenas (ponto inicial)", options: plain }] : [])];
+}

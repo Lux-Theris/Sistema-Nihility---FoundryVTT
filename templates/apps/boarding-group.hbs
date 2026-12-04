@@ -61,9 +61,9 @@
     <h3>{{actingName}} · {{selectedName}} <small>{{selectedRead}}</small></h3>
     {{#if fromRoom}}<p class="boarding-note">Está na sala deste Módulo: o painel age sobre ele sem perguntar.</p>{{/if}}
     <div class="boarding-buttons">
-      <button type="button" class="pri" data-action="boardingSabotage" data-op="sabotage" {{#unless canSabotage}}disabled title="{{sabotageWhy}}"{{/unless}}>Sabotar</button>
-      <button type="button" data-action="boardingDisable" data-op="disable" {{#unless canDisable}}disabled title="{{disableWhy}}"{{/unless}}>Desligar</button>
-      <button type="button" data-action="boardingHack" data-op="hack" {{#unless canHack}}disabled title="{{hackWhy}}"{{/unless}}>Hackear</button>
+      <button type="button" class="pri" data-action="boardingSabotage" data-op="sabotage" data-module="{{selectedModuleId}}" data-actor="{{actingUuid}}" {{#unless canSabotage}}disabled title="{{sabotageWhy}}"{{/unless}}>Sabotar</button>
+      <button type="button" data-action="boardingDisable" data-op="disable" data-module="{{selectedModuleId}}" data-actor="{{actingUuid}}" {{#unless canDisable}}disabled title="{{disableWhy}}"{{/unless}}>Desligar</button>
+      <button type="button" data-action="boardingHack" data-op="hack" data-module="{{selectedModuleId}}" data-actor="{{actingUuid}}" {{#unless canHack}}disabled title="{{hackWhy}}"{{/unless}}>Hackear</button>
     </div>
     <p class="boarding-note"><b>Sabotar:</b> ataque do personagem direto no Módulo. Dano direto, sem escala, sem Escudo nem Casco: está nos circuitos. Vida do Módulo: <b>{{selectedHp}}</b>. <b>Desligar e Hackear:</b> o pedido vai ao Mestre como card no chat.</p>
   </section>

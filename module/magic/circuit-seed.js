@@ -1,18 +1,16 @@
 /**
- * Semente do mundo e glifos das runas (Magia, Lote 0). PURO: nada de Foundry, nada de settings.
+ * Semente do mundo e glifos das runas (Magia, Lote 0; glifos reais desde a 1.136.0). PURO: nada de Foundry, nada de settings.
  *
- * O glifo de uma runa é função pura de (semente do mundo, chave fixa da runa): o mesmo mundo dá sempre o
- * mesmo desenho; um mundo novo, outro alfabeto. A chave é a da runa (`element:fire`), nunca a posição na
- * lista nem o nome, então renomear ou reordenar um catálogo não muda nenhum glifo.
+ * O glifo de uma runa é um símbolo de verdade (Futhark, Ogham, alquímico, astrológico, matemático) sorteado do conjunto
+ * `glyph-pool.js`: função pura de (semente do mundo, chave fixa da runa). O mesmo mundo dá sempre o mesmo alfabeto; um
+ * mundo novo, outro. A chave é a da runa (`element:fire`), nunca a posição na lista nem o nome, então renomear ou
+ * reordenar um catálogo não muda nenhum glifo. Duas runas nunca dividem o mesmo glifo.
  *
- * Quem GRAVA a semente (setting de mundo `magicSeed`, "re-sortear o alfabeto") é do Lote 4; aqui só a conta.
+ * Quem GRAVA a semente (setting de mundo `magicSeed`, "re-sortear o alfabeto") é do lado Foundry; aqui só a conta.
  */
+import { GLYPH_POOL, GLYPH_POOL_GROUPS } from "./glyph-pool.js";
 
-/** A grade de pontos de um glifo: 3 colunas × 4 linhas, pontos numerados 0..11 (índice = linha * 3 + coluna). */
-export const GLYPH_GRID = Object.freeze({ cols: 3, rows: 4, points: 12 });
-
-/** Quantos traços ligados um glifo tem (3 a 5). */
-export const GLYPH_STROKES = Object.freeze({ min: 3, max: 5 });
+export { GLYPH_POOL, GLYPH_POOL_GROUPS };
 
 /** Hash de texto, 32 bits (FNV-1a). */
 export function hashString(text) {
@@ -61,83 +59,74 @@ export function resolveWorldSeed(stored, random = Math.random) {
   return seed ? { seed, isNew: false } : { seed: generateSeed(random), isNew: true };
 }
 
-const coordsOf = index => ({ col: index % GLYPH_GRID.cols, row: Math.floor(index / GLYPH_GRID.cols) });
-
-/** O traço entre dois pontos como texto canônico (sem direção: "2-7" e "7-2" são o mesmo traço). */
-function strokeKey(a, b) {
-  return a < b ? `${a}-${b}` : `${b}-${a}`;
+/** O glifo do conjunto que tem este caractere (ou null). É o caractere que o mundo guarda (travas do Mestre). */
+export function glyphByChar(char) {
+  return GLYPH_BY_CHAR.get(String(char ?? "")) ?? null;
 }
 
+const GLYPH_BY_CHAR = new Map(GLYPH_POOL.map(g => [g.char, g]));
+
 /**
- * O glifo de uma runa. `attempt` > 0 é o "Redesenhar" do Mestre (sorteia outro desenho para a mesma runa).
- * @returns {{strokes: Array<[number, number]>, dot: number|null, arc: number|null, attempt: number, signature: string}}
- *   `strokes`: traços ligados em cadeia (cada um começa onde o anterior terminou); `dot`: ponto solto opcional;
- *   `arc`: ponto onde um arco curva o desenho (opcional); `signature`: texto canônico para comparar glifos
+ * De qual parte do conjunto uma runa sorteia. Elementos (Tipos de Dano) pegam alquímicos e astrológicos; controle e formas
+ * (Número, Alcance, Se, Esfera…) pegam símbolos matemáticos; o resto (Efeitos, Condições, Estruturas, runas do Mestre)
+ * pega Futhark, medievais e Ogham.
+ * @param {string} runeId - `<grupo>:<chave>`
  */
-export function glyphFor(seed, key, attempt = 0) {
-  const rand = seededRandom(hashString(`${normalizeSeed(seed)}|${key}|${Math.max(0, Math.floor(attempt) || 0)}`));
-  const count = GLYPH_STROKES.min + Math.floor(rand() * (GLYPH_STROKES.max - GLYPH_STROKES.min + 1));
-  const strokes = [];
-  const used = new Set();
-  let at = Math.floor(rand() * GLYPH_GRID.points);
-  let guard = 0;
-  while (strokes.length < count && guard++ < 200) {
-    const next = Math.floor(rand() * GLYPH_GRID.points);
-    if (next === at || used.has(strokeKey(at, next))) continue;
-    used.add(strokeKey(at, next));
-    strokes.push([at, next]);
-    at = next;
+export function glyphGroupOf(runeId) {
+  const group = String(runeId ?? "").split(":")[0];
+  if (group === "element") return "element";
+  if (group === "control" || group === "form") return "math";
+  return "rune";
+}
+
+/** Os glifos de um grupo do conjunto embaralhados pela semente: a ordem em que o grupo é distribuído neste mundo. */
+function shuffledGroup(seed, group) {
+  const list = GLYPH_POOL.filter(g => g.group === group);
+  const rand = seededRandom(hashString(`${normalizeSeed(seed)}|pool|${group}`));
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
   }
-  const touched = new Set(strokes.flat());
-  const free = Array.from({ length: GLYPH_GRID.points }, (_, i) => i).filter(i => !touched.has(i));
-  const dot = rand() < 0.5 && free.length ? free[Math.floor(rand() * free.length)] : null;
-  const arc = rand() < 0.3 ? strokes[Math.floor(rand() * strokes.length)][0] : null;
-  const signature = `${[...used].sort().join(",")}|${dot ?? "-"}|${arc ?? "-"}`;
-  return { strokes, dot, arc, attempt: Math.max(0, Math.floor(attempt) || 0), signature };
-}
-
-/** O quanto dois glifos se parecem: 0 = idênticos, 1 = nada em comum (Jaccard sobre os traços sem direção). */
-export function glyphDistance(a, b) {
-  const sa = new Set((a?.strokes ?? []).map(([x, y]) => strokeKey(x, y)));
-  const sb = new Set((b?.strokes ?? []).map(([x, y]) => strokeKey(x, y)));
-  if (!sa.size && !sb.size) return 0;
-  let both = 0;
-  for (const k of sa) if (sb.has(k)) both++;
-  return 1 - both / (sa.size + sb.size - both);
-}
-
-/** As coordenadas (coluna, linha) de um ponto da grade, para o desenho em SVG. */
-export function glyphPoint(index) {
-  return coordsOf(index);
+  return list;
 }
 
 /**
- * Glifos para um conjunto de chaves, sem dois "parecidos demais": em ordem alfabética das chaves, quem fica perto
- * demais de um glifo já dado (distância abaixo de `minDistance`) ganha o próximo `attempt`. Como a ordem é a das
- * chaves, e não a do catálogo, reordenar o catálogo não muda nada. `fixed` (chave → glifo) são os glifos que o
- * Mestre travou: entram como estão e contam para a comparação.
+ * Glifos para um conjunto de chaves, sem dois iguais. Cada chave tem uma posição preferida na lista embaralhada do seu
+ * grupo (hash da semente e da chave) e, se ela já está tomada, vai para a próxima livre; as chaves são tratadas em
+ * ordem alfabética, e não na do catálogo, então reordenar o catálogo não muda nada, e acrescentar uma runa quase nunca
+ * mexe nas outras. `fixed` (chave → caractere) são os glifos que o Mestre travou: entram como estão e ninguém mais os
+ * usa. "Redesenhar" (`attempts`, chave → n) escolhe outro ponto de partida na mesma lista.
+ * Grupo esgotado (um Mestre com centenas de runas): sobra de qualquer grupo.
  * @param {string} seed
  * @param {string[]} keys
- * @param {{minDistance?: number, fixed?: Record<string, object>, attempts?: Record<string, number>}} [options]
- * @returns {Map<string, object>}
+ * @param {{fixed?: Record<string, string>, attempts?: Record<string, number>, groupOf?: (key: string) => string}} [options]
+ * @returns {Map<string, {char: string, group: string, path: string}>}
  */
-export function assignGlyphs(seed, keys, { minDistance = 0.4, fixed = {}, attempts = {} } = {}) {
+export function assignGlyphs(seed, keys, { fixed = {}, attempts = {}, groupOf = glyphGroupOf } = {}) {
   const out = new Map();
-  const given = [];
+  const used = new Set();
   for (const key of keys) {
-    if (fixed[key]) {
-      out.set(key, fixed[key]);
-      given.push(fixed[key]);
+    const glyph = glyphByChar(fixed[key]);
+    if (glyph && !used.has(glyph.char)) {
+      out.set(key, glyph);
+      used.add(glyph.char);
     }
   }
+  const lists = Object.fromEntries(GLYPH_POOL_GROUPS.map(g => [g, shuffledGroup(seed, g)]));
+  const everything = GLYPH_POOL_GROUPS.flatMap(g => lists[g]);
   for (const key of [...new Set(keys)].sort()) {
     if (out.has(key)) continue;
-    let attempt = Number(attempts[key]) || 0;
-    let glyph = glyphFor(seed, key, attempt);
-    // O "Redesenhar" manual (attempts) é respeitado; a conferência só avança além dele.
-    for (let i = 0; i < 40 && given.some(g => glyphDistance(g, glyph) < minDistance); i++) glyph = glyphFor(seed, key, ++attempt);
-    out.set(key, glyph);
-    given.push(glyph);
+    const attempt = Math.max(0, Math.floor(Number(attempts[key])) || 0);
+    const list = lists[groupOf(key)] ?? everything;
+    const start = (hashString(`${normalizeSeed(seed)}|${key}`) + attempt * 7) % list.length;
+    let pick = null;
+    for (let i = 0; i < list.length && !pick; i++) {
+      const candidate = list[(start + i) % list.length];
+      if (!used.has(candidate.char)) pick = candidate;
+    }
+    pick ??= everything.find(g => !used.has(g.char)) ?? list[start];
+    out.set(key, pick);
+    used.add(pick.char);
   }
   return out;
 }

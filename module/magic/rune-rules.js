@@ -8,7 +8,7 @@
  *
  * Runa e Skill são coisas diferentes (decisão do dono, 26/11): nenhuma Skill concede runa sozinha.
  */
-import { assignGlyphs } from "./circuit-seed.js";
+import { assignGlyphs, glyphByChar } from "./circuit-seed.js";
 
 /** Os grupos por origem, na ordem em que aparecem no catálogo. */
 export const RUNE_GROUPS = Object.freeze([
@@ -100,8 +100,8 @@ export function sanitizeGmRunes(list) {
  * @param {Record<string, string>} [input.effectLabels] - rótulos dos alvos (atributos pelo nome que o Mestre deu)
  * @param {Array<{id: string, label?: string}>} [input.structures] - getStructures()
  * @param {Array<object>} [input.gmRunes] - as runas do Mestre (sanitizeGmRunes)
- * @param {Record<string, {name?: string, techName?: string, meaning?: string, everyoneKnows?: boolean, glyph?: object, glyphAttempt?: number}>} [input.overrides]
- *   o que o Mestre mexeu num cartão do catálogo: nomes, "todos conhecem", glifo travado (`glyph`) ou "Redesenhar" (`glyphAttempt`)
+ * @param {Record<string, {name?: string, techName?: string, meaning?: string, everyoneKnows?: boolean, glyph?: string, glyphAttempt?: number}>} [input.overrides]
+ *   o que o Mestre mexeu num cartão do catálogo: nomes, "todos conhecem", glifo travado (`glyph` = o caractere do glifo, ex. "🜂") ou "Redesenhar" (`glyphAttempt`)
  * @returns {{runes: object[], byId: Record<string, object>, counts: Record<string, number>}}
  */
 export function buildRuneCatalog({ seed, elements = [], conditions = [], effectTargets = [], effectLabels = {}, structures = [], gmRunes = [], overrides = {} } = {}) {
@@ -145,7 +145,7 @@ export function buildRuneCatalog({ seed, elements = [], conditions = [], effectT
   const attempts = {};
   for (const r of unique) {
     const o = overrides?.[r.id];
-    if (o?.glyph) fixedGlyphs[r.id] = o.glyph;
+    if (typeof o?.glyph === "string" && glyphByChar(o.glyph)) fixedGlyphs[r.id] = o.glyph;
     if (o?.glyphAttempt) attempts[r.id] = o.glyphAttempt;
   }
   const glyphs = assignGlyphs(seed, unique.map(r => r.id), { fixed: fixedGlyphs, attempts });
@@ -160,7 +160,7 @@ export function buildRuneCatalog({ seed, elements = [], conditions = [], effectT
         techName: o.techName || r.techName,
         meaning: o.meaning || r.meaning,
         everyoneKnows: o.everyoneKnows ?? r.everyoneKnows,
-        locked: Boolean(o.glyph),
+        locked: Boolean(fixedGlyphs[r.id]) && glyphs.get(r.id)?.char === fixedGlyphs[r.id],
         glyph: glyphs.get(r.id)
       };
     })

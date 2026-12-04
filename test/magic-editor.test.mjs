@@ -302,6 +302,15 @@ test("SVG: o glifo e o círculo saem iguais para o mesmo circuito, sem depender 
   assert.equal(glyphSvg(rune.glyph), glyphSvg(rune.glyph));
   assert.match(glyphSvg(rune.glyph, { size: 40 }), /^<svg[^>]+width="40"/);
   assert.equal(glyphSvg(null), "");
+  assert.equal(glyphSvg({ char: "x", path: "M0 0<script>" }), "", "caminho com texto que não é de caminho não passa");
+  const plain = glyphSvg(rune.glyph);
+  assert.match(plain, /viewBox="0 0 24 32"[^>]*fill="currentColor"/);
+  assert.equal((plain.match(/<path/g) ?? []).length, 1, "sem anel: só o símbolo");
+  const sealed = glyphSvg(rune.glyph, { size: 38, ring: true });
+  assert.match(sealed, /^<svg[^>]+width="38" height="38" viewBox="0 0 40 40"/);
+  assert.match(sealed, /stroke-dasharray/, "anel interno tracejado");
+  assert.ok(sealed.includes(rune.glyph.path), "o símbolo dentro do selo");
+  assert.ok(!/NaN|undefined/.test(sealed));
   const { c, hit } = lance();
   const a = circleSvg(circleSpec(c, catalog), catalog);
   const b = circleSvg(circleSpec(graph.moveNode(c, hit, 300, 300), catalog), catalog);

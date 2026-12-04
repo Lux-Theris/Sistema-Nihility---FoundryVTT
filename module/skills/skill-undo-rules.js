@@ -185,6 +185,15 @@ export function undoPreviewRows(record, { damage = [], skillLabel = "" } = {}) {
     if (hit.applied) {
       const total = (hit.applied.toHp ?? 0) + (hit.applied.toShield ?? 0);
       rows.push({ tag: fmt(total || 0), tone: "heal", text: `Vida${hit.applied.toShield ? " e Escudo" : ""} de volta para ${hit.name} (dano já aplicado)` });
+      // Condições/Efeitos que caíram junto com o dano (efeitos do golpe): saem no mesmo Desfazer.
+      const extra = hit.applied.skillEffects;
+      // O caminho de hoje grava só os ids criados (`createdEffectIds`); `damageCardHits` resolve os nomes.
+      const listed = new Set((extra?.effects?.created ?? []).map(e => e.name));
+      for (const name of hit.effectNames ?? []) if (!listed.has(name)) rows.push({ tag: "sai", tone: "effect", text: `${name} em ${hit.name} (veio com o dano)` });
+      for (const e of extra?.effects?.created ?? []) rows.push({ tag: "sai", tone: "effect", text: `${e.name || "Efeito"} em ${hit.name} (veio com o dano)` });
+      for (const e of extra?.effects?.changed ?? []) rows.push({ tag: "volta", tone: "effect", text: `${e.name || "Efeito"} em ${hit.name} volta como estava (veio com o dano)` });
+      for (const e of extra?.effects?.deleted ?? []) rows.push({ tag: "volta", tone: "effect", text: `${e.name || "Efeito"} em ${hit.name} (o golpe tinha tirado)` });
+      if (extra?.vitals?.length || extra?.pools || extra?.partsBefore) rows.push({ tag: "volta", tone: "effect", text: `Escudo, energia ou partes do corpo de ${hit.name} mexidos pelos efeitos do golpe` });
     } else {
       rows.push({ tag: "—", tone: "muted", text: `${hit.name}: dano ainda não aplicado, nada a voltar` });
     }

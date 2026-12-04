@@ -4,7 +4,7 @@
  *
  * O círculo sai igual toda vez e em todo lugar: é função da forma lógica (`circleSpec`), nunca da posição das runas.
  */
-import { GLYPH_GRID, hashString } from "./circuit-seed.js";
+import { hashString } from "./circuit-seed.js";
 
 const GOLD = "#e8c170";
 const CYAN = "#6ee7ff";
@@ -12,30 +12,40 @@ const ORANGE = "#ff9b5c";
 
 const round = n => Math.round(n * 100) / 100;
 
-/** Coordenada de um ponto da grade do glifo (viewBox 24 × 32). */
-function pointXY(index) {
-  const col = index % GLYPH_GRID.cols;
-  const row = Math.floor(index / GLYPH_GRID.cols);
-  return { x: 4 + col * 8, y: 4 + row * 8 };
+/** Só caracteres que um caminho SVG aceita (o dado vem do conjunto, mas o glifo chega por settings: nada passa sem conferir). */
+const SAFE_PATH = /^[MLQZ0-9 .-]*$/;
+
+/** O contorno de um glifo como dado de caminho SVG (caixa 24 × 32), ou "" se o glifo não é do conjunto. */
+export function glyphPathData(glyph) {
+  const d = glyph?.path;
+  return typeof d === "string" && SAFE_PATH.test(d) ? d : "";
+}
+
+/** O selo: anel externo, anel interno tracejado e 8 marcas (caixa 40 × 40, centro 20,20). */
+function sealMarks() {
+  let ticks = "";
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const c = Math.cos(a);
+    const s = Math.sin(a);
+    ticks += `M${round(20 + c * 15.4)} ${round(20 + s * 15.4)}L${round(20 + c * 18.6)} ${round(20 + s * 18.6)}`;
+  }
+  return `<circle cx="20" cy="20" r="18.6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.85"/><circle cx="20" cy="20" r="15.4" fill="none" stroke="currentColor" stroke-width="0.7" stroke-dasharray="1.6 1.9" opacity="0.7"/><path d="${ticks}" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" opacity="0.85"/>`;
 }
 
 /**
- * O glifo de uma runa. `currentColor` no traço: quem usa escolhe a cor pelo CSS.
- * @param {{strokes: Array<[number, number]>, dot: number|null, arc: number|null}} glyph
+ * O glifo de uma runa: o símbolo preenchido (`currentColor`: quem usa escolhe a cor pelo CSS). Com `ring: true` vem dentro
+ * do selo (anel com marcas), numa caixa quadrada de `size`; sem ele, só o símbolo, numa caixa de 24 × 32 (para dentro de
+ * nós já redondos).
+ * @param {{char: string, path: string}} glyph - um item de `GLYPH_POOL` (`rune.glyph`)
  */
-export function glyphSvg(glyph, { size = 32, strokeWidth = 1.8, className = "nihility-glyph" } = {}) {
-  if (!glyph?.strokes) return "";
-  const lines = glyph.strokes
-    .map(([a, b]) => {
-      const p = pointXY(a);
-      const q = pointXY(b);
-      return `<path d="M${p.x} ${p.y}L${q.x} ${q.y}"/>`;
-    })
-    .join("");
-  const dot = glyph.dot === null || glyph.dot === undefined ? "" : (() => { const p = pointXY(glyph.dot); return `<circle cx="${p.x}" cy="${p.y}" r="1.4" fill="currentColor" stroke="none"/>`; })();
-  const arc = glyph.arc === null || glyph.arc === undefined ? "" : (() => { const p = pointXY(glyph.arc); return `<path d="M${p.x - 3.5} ${p.y}a3.5 3.5 0 0 1 7 0"/>`; })();
+export function glyphSvg(glyph, { size = 32, ring = false, className = "nihility-glyph" } = {}) {
+  const d = glyphPathData(glyph);
+  if (!d) return "";
+  const label = `class="${className}"`;
+  if (ring) return `<svg ${label} width="${size}" height="${size}" viewBox="0 0 40 40" fill="currentColor" aria-hidden="true">${sealMarks()}<path transform="translate(11.6 8.8) scale(0.7)" d="${d}"/></svg>`;
   const height = round((size * 32) / 24);
-  return `<svg class="${className}" width="${size}" height="${height}" viewBox="0 0 24 32" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lines}${arc}${dot}</svg>`;
+  return `<svg ${label} width="${size}" height="${height}" viewBox="0 0 24 32" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
 }
 
 /** Uma cor estável por elemento (o catálogo do Mestre pode ter qualquer elemento). */
@@ -90,13 +100,12 @@ export function circleSvg(spec, catalog, { size = 170, className = "nihility-cir
   // Anel externo: o glifo de cada runa na ordem do fluxo (sem a Ignição, que é o centro).
   const outer = (spec.outer ?? []).filter(id => id !== spec.center);
   outer.forEach((id, i) => {
-    const glyph = catalog?.byId?.[id]?.glyph;
-    if (!glyph) return;
+    const d = glyphPathData(catalog?.byId?.[id]?.glyph);
+    if (!d) return;
     const a = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(outer.length, 1);
     const x = round(C + Math.cos(a) * 184);
     const y = round(C + Math.sin(a) * 184);
-    const body = glyphSvg(glyph, { size: 20, strokeWidth: 2.2, className: "" }).replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "").replace(/currentColor/g, GOLD);
-    parts.push(`<g transform="translate(${round(x - 10)} ${round(y - 13)}) scale(0.83)" stroke="${GOLD}" stroke-width="2.4"><rect x="-2" y="-2" width="28" height="36" rx="6" fill="#10121a" stroke="none"/>${body}</g>`);
+    parts.push(`<g transform="translate(${round(x - 10)} ${round(y - 13)}) scale(0.83)"><rect x="-2" y="-2" width="28" height="36" rx="6" fill="#10121a" stroke="none"/><path d="${d}" fill="${GOLD}" stroke="none"/></g>`);
   });
 
   return `<svg class="${className}" width="${size}" height="${size}" viewBox="0 0 400 400" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${parts.join("")}</svg>`;

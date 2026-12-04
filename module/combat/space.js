@@ -58,6 +58,8 @@ import { isTimeStopped, blockIfTimeStopped } from "./time-stop-state.js";
 import { moveTokenForced, moveBlockingWalls } from "./forced-movement.js";
 import {
   spaceEntriesOf,
+  dedupePortalPoints,
+  portalDestinationGroups,
   spaceModeIsLive,
   normalizeSpaceMode,
   spaceModeLabel,
@@ -599,7 +601,7 @@ export function portalDestinationPoints(source, destScene) {
     const c = tokenDocCenter(token, size);
     points.push({ id: `mark:${token.id}`, label: `Marca: ${token.name || token.actor.name}`, x: c.x, y: c.y });
   }
-  return points;
+  return dedupePortalPoints(points);
 }
 
 let destinationAsk = null;
@@ -619,16 +621,16 @@ function chooseDestination(input) {
 }
 
 async function askDestination({ label, scene, source }) {
-  const options = [{ value: "here", text: "Esta cena (clicar no mapa)" }];
-  for (const other of game.scenes) {
-    if (other.id === scene.id) continue;
-    for (const point of portalDestinationPoints(source, other)) options.push({ value: `${other.id}|${point.id}`, text: `${other.name} — ${point.label}` });
-  }
-  if (options.length === 1) return { here: true };
+  const groups = portalDestinationGroups(game.scenes.filter(other => other.id !== scene.id).map(other => ({ id: other.id, name: other.name, points: portalDestinationPoints(source, other) })));
+  if (!groups.length) return { here: true };
+  // A cena de agora vem primeiro e sozinha; depois as cenas com Marca (um grupo cada) e, por fim, as demais juntas.
+  const optionsHtml = [`<option value="here">Esta cena (clicar no mapa)</option>`]
+    .concat(groups.map(g => `<optgroup label="${escapeHtml(g.label)}">${g.options.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.text)}</option>`).join("")}</optgroup>`))
+    .join("");
   const picked = await foundry.applications.api.DialogV2.wait({
     window: { title: `${label}: onde abre a outra ponta?` },
     classes: ["nihility-portal-dest"],
-    content: `<div class="nihility-portal-dest"><p>O portal liga duas pontas, nos dois sentidos, e não deixa ver o outro lado. Escolha onde fica a ponta B.</p><select name="dest">${options.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.text)}</option>`).join("")}</select></div>`,
+    content: `<div class="nihility-portal-dest"><p>O portal liga duas pontas, nos dois sentidos, e não deixa ver o outro lado. Escolha onde fica a ponta B.</p><select name="dest">${optionsHtml}</select></div>`,
     buttons: [
       { action: "ok", label: "Abrir o portal", default: true, callback: (event, button) => button.form?.elements?.dest?.value ?? "here" },
       { action: "cancel", label: "Cancelar" }

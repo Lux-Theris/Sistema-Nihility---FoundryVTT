@@ -381,3 +381,19 @@ test("a Condição Preso de fábrica segura o teleporte e o Glossário tem Porta
   const glossary = JSON.stringify(buildGlossary({ features: { spaceManipulation: true, timeManipulation: true } }, {}));
   for (const id of ["portal", "pocket", "domain"]) assert.ok(glossary.includes(id), id);
 });
+
+import { dedupePortalPoints, portalDestinationGroups } from "../module/combat/space-rules.js";
+
+test("destinos do Portal: repetidos somem e as cenas se agrupam", () => {
+  const drone = n => ({ id: `mark:${n}`, label: "Marca: Drone", x: 100, y: 100 });
+  const pts = dedupePortalPoints([{ id: "initial", label: "ponto inicial da cena", x: 0, y: 0 }, drone(1), drone(2), { id: "mark:3", label: "Marca: Drone", x: 300, y: 100 }]);
+  assert.deepEqual(pts.map(p => p.label), ["ponto inicial da cena", "Marca: Drone", "Marca: Drone (2)"]);
+  const groups = portalDestinationGroups([
+    { id: "b", name: "Beta", points: [{ id: "initial", label: "ponto inicial da cena", x: 0, y: 0 }] },
+    { id: "a", name: "Alfa", points: pts },
+    { id: "c", name: "Gama", points: [{ id: "initial", label: "ponto inicial da cena", x: 0, y: 0 }] }
+  ]);
+  assert.equal(groups[0].label, "Alfa");
+  assert.equal(groups[0].options.length, 3);
+  assert.deepEqual(groups[1].options.map(o => o.value), ["b|initial", "c|initial"]);
+});

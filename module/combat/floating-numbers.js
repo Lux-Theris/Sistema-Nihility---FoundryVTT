@@ -13,7 +13,7 @@
  * `canvas.interface.createScrollingText`; a opção `floatingNumbers` (client) desliga só os nossos.
  */
 import { SYSTEM_ID, NIHILITY, getEnergyLabelForActor } from "../core/config.js";
-import { VITAL_TRACKS, vitalSnapshot, vitalDeltas } from "./vital-deltas.js";
+import { VITAL_TRACKS, vitalSnapshot, vitalDeltas, nextFloatSlot } from "./vital-deltas.js";
 
 /** uuid do Ator → última leitura. */
 const lastSeen = new Map();
@@ -35,12 +35,22 @@ export function enabledForMe() {
   }
 }
 
+/** Último número de cada Token (id do documento): o próximo, se vier logo, nasce uns pixels mais abaixo. */
+const lastFloat = new Map();
+
+/** O ponto onde o número do Token nasce: o centro, descido por andar (eventos seguidos não se sobrepõem). */
+function floatOrigin(token, step) {
+  const next = nextFloatSlot(lastFloat.get(token.id), Date.now());
+  lastFloat.set(token.id, next);
+  return { x: token.center.x, y: token.center.y + next.slot * step };
+}
+
 function show(token, entries) {
   entries.forEach((entry, i) => {
     // Escudo e Vida do mesmo golpe saem um depois do outro, não empilhados no mesmo ponto.
     setTimeout(() => {
       if (!token.visible || token.destroyed) return;
-      canvas.interface.createScrollingText(token.center, entry.text, {
+      canvas.interface.createScrollingText(floatOrigin(token, 26), entry.text, {
         anchor: CONST.TEXT_ANCHOR_POINTS.CENTER,
         direction: CONST.TEXT_ANCHOR_POINTS.TOP,
         distance: 2 * token.h,
@@ -84,7 +94,7 @@ export function floatTextOnActor(actor, text, { fill = "#ffffff", fontSize = 30,
     if (!token.visible || token.document.isSecret) continue;
     setTimeout(() => {
       if (token.destroyed || !token.visible) return;
-      canvas.interface.createScrollingText(token.center, text, {
+      canvas.interface.createScrollingText(floatOrigin(token, 26), text, {
         anchor: CONST.TEXT_ANCHOR_POINTS.TOP,
         direction: CONST.TEXT_ANCHOR_POINTS.TOP,
         distance: 2.2 * token.h,

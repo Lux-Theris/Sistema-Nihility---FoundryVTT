@@ -11,7 +11,7 @@ import { NIHILITY } from "../module/core/config.js";
 import { GRANTED_MECHANIC_FIELDS } from "../module/skills/skill-snapshot.js";
 import { suggestSkillCost } from "../module/skills/skill-cost-rules.js";
 import { ONLY_IF_KINDS } from "../module/skills/only-if-rules.js";
-import { glyphFor, glyphDistance, assignGlyphs, generateSeed, resolveWorldSeed, normalizeSeed, hashString, GLYPH_GRID } from "../module/magic/circuit-seed.js";
+import { assignGlyphs, glyphByChar, glyphGroupOf, GLYPH_POOL, GLYPH_POOL_GROUPS, generateSeed, resolveWorldSeed, normalizeSeed, hashString } from "../module/magic/circuit-seed.js";
 import { buildRuneCatalog, sanitizeGmRunes, RUNE_GROUPS, SUPPORTED_EFFECT_TARGETS, searchRunes, runeName } from "../module/magic/rune-rules.js";
 import * as graph from "../module/magic/circuit-rules.js";
 import { compileCircuit, effectIdOf } from "../module/magic/circuit-compiler.js";
@@ -57,33 +57,93 @@ function chain(runes, { nature = "magic", name = "Teste" } = {}) {
 
 /* --------------------------------------------------------------------------------------------- semente e glifos */
 
-test("glifo: o mesmo mundo dá sempre o mesmo desenho; outra semente, outro alfabeto", () => {
-  const a = glyphFor(SEED, "element:fire");
-  assert.deepEqual(glyphFor(SEED, "element:fire"), a);
-  assert.deepEqual(glyphFor(`  ${SEED.toLowerCase()} `, "element:fire"), a, "a semente é normalizada");
-  assert.notEqual(glyphFor("AAAAAA", "element:fire").signature, a.signature);
-  assert.notEqual(glyphFor(SEED, "element:ice").signature, a.signature);
-  assert.ok(a.strokes.length >= 3 && a.strokes.length <= 5);
-  for (const [p, q] of a.strokes) assert.ok(p >= 0 && p < GLYPH_GRID.points && q >= 0 && q < GLYPH_GRID.points && p !== q);
-  assert.notEqual(glyphFor(SEED, "element:fire", 1).signature, a.signature, "Redesenhar muda o glifo");
+const CATALOG_INPUT = { elements: NIHILITY.DEFAULT_DAMAGE_ELEMENTS, conditions: NIHILITY.DEFAULT_STATUS_CONDITIONS, effectTargets: NIHILITY.EFFECT_TARGETS, structures: NIHILITY.DEFAULT_STRUCTURES };
+const charsOf = cat => Object.fromEntries(cat.runes.map(r => [r.id, r.glyph.char]));
+
+test("conjunto de glifos: cada entrada tem caractere único, grupo válido e contorno não vazio dentro da caixa 24 x 32", () => {
+  assert.ok(GLYPH_POOL.length >= 300, "bem acima das runas do catálogo");
+  assert.equal(new Set(GLYPH_POOL.map(g => g.char)).size, GLYPH_POOL.length, "caracteres únicos");
+  assert.equal(new Set(GLYPH_POOL.map(g => g.path)).size, GLYPH_POOL.length, "contornos únicos");
+  for (const g of GLYPH_POOL) {
+    assert.ok(GLYPH_POOL_GROUPS.includes(g.group), g.char);
+    assert.match(g.path, /^[MLQZ0-9 .\-]+$/, g.char);
+    const nums = g.path.replace(/[MLQZ]/g, " ").trim().split(/\s+/).map(Number);
+    assert.ok(nums.length >= 6 && nums.length % 2 === 0 && nums.every(Number.isFinite), g.char);
+    for (let i = 0; i < nums.length; i += 2) {
+      assert.ok(nums[i] >= 0 && nums[i] <= 24, `x de ${g.char}: ${nums[i]}`);
+      assert.ok(nums[i + 1] >= 0 && nums[i + 1] <= 32, `y de ${g.char}: ${nums[i + 1]}`);
+    }
+  }
+  for (const group of GLYPH_POOL_GROUPS) assert.ok(GLYPH_POOL.filter(g => g.group === group).length >= 60, group);
+  for (const c of "∞∑∏∫∂∇√∴∵⊕⊗⊙∅≡≈∝∀∃⊥∠△◇") assert.ok(glyphByChar(c), `símbolo matemático ${c}`);
+  for (const c of "🜂🜄🜁🜃ᚠᚢᚦ") assert.ok(glyphByChar(c), `elemento ou runa ${c}`);
+  assert.equal(glyphByChar("x"), null);
 });
 
-test("glifo: o catálogo padrão não tem dois glifos parecidos demais, em várias sementes", () => {
+test("glifo: a runa de cada categoria sorteia do seu grupo", () => {
+  assert.equal(glyphGroupOf("element:fire"), "element");
+  assert.equal(glyphGroupOf("control:number"), "math");
+  assert.equal(glyphGroupOf("form:circle"), "math");
+  for (const id of ["condition:poison", "effect:heal", "structure:wall", "gm:juramento"]) assert.equal(glyphGroupOf(id), "rune", id);
+  for (const r of catalog.runes) assert.equal(r.glyph.group, glyphGroupOf(r.id), r.id);
+});
+
+test("glifo: o mesmo mundo dá sempre o mesmo alfabeto; outra semente, outro alfabeto", () => {
+  const again = buildRuneCatalog({ seed: ` ${SEED.toLowerCase()} `, ...CATALOG_INPUT });
+  assert.deepEqual(charsOf(again), charsOf(buildRuneCatalog({ seed: SEED, ...CATALOG_INPUT })), "a semente é normalizada");
+  const other = charsOf(buildRuneCatalog({ seed: "AAAAAA", ...CATALOG_INPUT }));
+  const base = charsOf(catalog);
+  const same = Object.keys(base).filter(id => base[id] === other[id]).length;
+  assert.ok(same < Object.keys(base).length / 3, `outra semente muda a maioria dos glifos (${same} iguais)`);
+});
+
+test("glifo: o catálogo padrão não repete glifo, em várias sementes", () => {
   for (const seed of ["7F3A92", "000000", "ZZZ", "C0FFEE", "123456"]) {
-    const { runes } = buildRuneCatalog({ seed, elements: NIHILITY.DEFAULT_DAMAGE_ELEMENTS, conditions: NIHILITY.DEFAULT_STATUS_CONDITIONS, effectTargets: NIHILITY.EFFECT_TARGETS, structures: NIHILITY.DEFAULT_STRUCTURES });
-    for (let i = 0; i < runes.length; i++) {
-      for (let j = i + 1; j < runes.length; j++) assert.ok(glyphDistance(runes[i].glyph, runes[j].glyph) >= 0.4, `${seed}: ${runes[i].id} ~ ${runes[j].id}`);
-    }
+    const { runes } = buildRuneCatalog({ seed, ...CATALOG_INPUT });
+    assert.equal(new Set(runes.map(r => r.glyph.char)).size, runes.length, seed);
   }
 });
 
-test("glifo: a ordem das chaves não muda nada; o glifo travado entra como está", () => {
+test("glifo: muitas runas do Mestre esgotam o grupo, mas ninguém repete glifo", () => {
+  const gm = Array.from({ length: 160 }, (_, i) => ({ name: `Runa ${i}`, text: "texto" }));
+  const { runes } = buildRuneCatalog({ seed: SEED, ...CATALOG_INPUT, gmRunes: gm });
+  assert.equal(new Set(runes.map(r => r.glyph.char)).size, runes.length);
+});
+
+test("glifo: a ordem das chaves não muda nada; acrescentar uma chave quase não mexe nas outras; o travado entra como está", () => {
   const keys = ["a", "b", "c", "d", "e", "f"];
   const one = assignGlyphs(SEED, keys);
   const two = assignGlyphs(SEED, [...keys].reverse());
   for (const k of keys) assert.deepEqual(one.get(k), two.get(k));
-  const locked = glyphFor("XYZ", "other");
-  assert.deepEqual(assignGlyphs(SEED, keys, { fixed: { a: locked } }).get("a"), locked);
+  const more = assignGlyphs(SEED, [...keys, "g", "h"]);
+  assert.ok(keys.filter(k => more.get(k).char === one.get(k).char).length >= keys.length - 1);
+  const locked = glyphByChar("∞");
+  const fixed = assignGlyphs(SEED, keys, { fixed: { a: "∞" }, groupOf: () => "math" });
+  assert.equal(fixed.get("a").char, "∞");
+  for (const k of keys.slice(1)) assert.notEqual(fixed.get(k).char, locked.char, "ninguém mais usa o travado");
+});
+
+test("glifo: o Mestre trava um glifo (caractere) e a runa mantém; trava inválida é ignorada", () => {
+  const custom = catalogOf({ overrides: { "element:fire": { glyph: "🜃" } } });
+  assert.equal(custom.byId["element:fire"].glyph.char, "🜃");
+  assert.equal(custom.byId["element:fire"].locked, true);
+  assert.ok(!custom.runes.some(r => r.id !== "element:fire" && r.glyph.char === "🜃"), "o travado não se repete");
+  const bad = catalogOf({ overrides: { "element:fire": { glyph: "x" }, "element:ice": { glyph: { strokes: [] } } } });
+  assert.equal(bad.byId["element:fire"].locked, false);
+  assert.equal(bad.byId["element:ice"].locked, false);
+  assert.equal(bad.byId["element:fire"].glyph.char, catalog.byId["element:fire"].glyph.char);
+});
+
+test("glifo: Redesenhar (glyphAttempt) dá outro glifo do mesmo grupo, sem repetir", () => {
+  const redo = catalogOf({ overrides: { "element:fire": { glyphAttempt: 1 } } });
+  assert.notEqual(redo.byId["element:fire"].glyph.char, catalog.byId["element:fire"].glyph.char);
+  assert.equal(redo.byId["element:fire"].glyph.group, "element");
+  assert.equal(new Set(redo.runes.map(r => r.glyph.char)).size, redo.runes.length);
+});
+
+test("glifo: re-sortear a semente muda o alfabeto do catálogo inteiro", () => {
+  const rerolled = buildRuneCatalog({ seed: generateSeed(() => 0.123), ...CATALOG_INPUT });
+  assert.notDeepEqual(charsOf(rerolled), charsOf(catalog));
 });
 
 test("semente: sorteio, normalização e primeiro uso", () => {
@@ -112,7 +172,7 @@ test("catálogo: cada Tipo de Dano, Condição, alvo de Efeito e Estrutura vira 
   assert.equal(Object.keys(catalog.counts).length, RUNE_GROUPS.length);
   for (const r of catalog.runes) {
     assert.ok(r.name && r.techName && r.meaning, r.id);
-    assert.ok(r.glyph.strokes.length >= 3, r.id);
+    assert.ok(r.glyph.char && r.glyph.path, r.id);
   }
 });
 
@@ -144,7 +204,7 @@ test("catálogo: elemento novo do Mestre ganha runa; nomes mágico e técnico; t
   assert.equal(runeName(catalog.byId["control:ignition"], "magic"), "Ignição");
   assert.equal(catalog.byId["control:ignition"].everyoneKnows, true);
   assert.equal(catalog.byId["element:physical"].everyoneKnows, true);
-  const custom = catalogOf({ overrides: { "element:fire": { name: "Brasa", everyoneKnows: true, glyph: glyphFor("QQ", "x") } } });
+  const custom = catalogOf({ overrides: { "element:fire": { name: "Brasa", everyoneKnows: true, glyph: "🜃" } } });
   assert.equal(custom.byId["element:fire"].name, "Brasa");
   assert.equal(custom.byId["element:fire"].everyoneKnows, true);
   assert.equal(custom.byId["element:fire"].locked, true);

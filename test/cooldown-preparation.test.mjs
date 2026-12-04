@@ -186,3 +186,19 @@ test("Desfazer uso: recarga e preparo aparecem na prévia", () => {
   assert.ok(texts.includes("Preparo de Kira"));
   assert.ok(!texts.some(t => /volta como estava/.test(t)), "a recarga não vira a linha genérica");
 });
+
+test("Desfazer uso lista as Condições que vieram junto com o dano", () => {
+  const rows = undoPreviewRows({ actors: [] }, {
+    damage: [{ name: "Orc", applied: { toHp: 5, toShield: 0, skillEffects: { effects: { created: [{ name: "Queimadura" }], changed: [], deleted: [] } } } }]
+  });
+  assert.ok(rows.some(r => r.tag === "sai" && /Queimadura em Orc/.test(r.text)));
+});
+
+test("Desfazer uso lista os Efeitos criados pelo Aplicar (createdEffectIds → nomes), sem repetir", () => {
+  const rows = undoPreviewRows({ actors: [] }, {
+    damage: [{ name: "Goblin 1", applied: { toHp: 3, toShield: 0, createdEffectIds: ["a"] }, effectNames: ["Lentidão"] },
+      { name: "Orc", applied: { toHp: 2, toShield: 0, skillEffects: { effects: { created: [{ name: "Queimadura" }], changed: [], deleted: [] } } }, effectNames: ["Queimadura"] }]
+  });
+  assert.ok(rows.some(r => r.tag === "sai" && r.text === "Lentidão em Goblin 1 (veio com o dano)"));
+  assert.equal(rows.filter(r => /Queimadura em Orc/.test(r.text)).length, 1);
+});

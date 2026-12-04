@@ -605,11 +605,19 @@ async function undoDamage(message) {
  * do Desfazer uso (skill-undo.js). Card sem dano a aplicar → [].
  */
 export function damageCardHits(message) {
+  // Os nomes dos Efeitos/Condições que o Aplicar criou (`createdEffectIds`), para a confirmação listá-los (sessão 22).
+  const names = (uuid, applied) => {
+    const ids = applied?.createdEffectIds ?? [];
+    if (!ids.length) return [];
+    let actor = null;
+    try { actor = fromUuidSync(uuid); } catch (err) { actor = null; }
+    return ids.map(id => actor?.effects?.get?.(id)?.name).filter(Boolean);
+  };
   const many = message.getFlag(SYSTEM_ID, "damageApplyMany");
-  if (many?.entries?.length) return many.entries.map(e => ({ name: e.name ?? "?", applied: e.applied ?? null }));
+  if (many?.entries?.length) return many.entries.map(e => ({ name: e.name ?? "?", applied: e.applied ?? null, effectNames: names(e.targetUuid, e.applied) }));
   const state = message.getFlag(SYSTEM_ID, "damageApply");
   if (!state) return [];
-  return [{ name: state.name ?? fromUuidSync(state.targetUuid)?.name ?? "?", applied: state.applied ?? null }];
+  return [{ name: state.name ?? fromUuidSync(state.targetUuid)?.name ?? "?", applied: state.applied ?? null, effectNames: names(state.targetUuid, state.applied) }];
 }
 
 /** Desfaz todo dano já aplicado deste card (alvo único ou área). Usado pelo Desfazer uso. */

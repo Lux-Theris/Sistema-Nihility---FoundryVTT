@@ -1,8 +1,8 @@
 /**
  * Catálogo de runas (Magia, Lote 4a; prancha "Catálogo de runas", só a parte mínima). Só o Mestre abre.
  *
- * Mostra o alfabeto deste mundo: cada runa com o desenho, o nome mágico e o técnico, o significado, a categoria e de onde
- * vem, agrupadas como no plano. "Re-sortear o alfabeto" troca a semente: TODO desenho de runa muda (o Mestre confirma).
+ * Mostra o alfabeto deste mundo: cada runa com o símbolo no selo, o nome mágico e o técnico, o significado, a categoria e de onde
+ * vem, agrupadas como no plano. "Re-sortear o alfabeto" troca a semente: TODO símbolo muda (o Mestre confirma).
  * Ainda não edita runa nem trava glifo (as runas e os ajustes do Mestre já são lidos do mundo, `magicGmRunes` e
  * `magicRuneOverrides`, mas não têm tela): ver "Limites" em docs/claude/magia.md.
  */
@@ -54,7 +54,7 @@ export class RuneCatalogApp extends HandlebarsApplicationMixin(ApplicationV2) {
       label: group.label,
       runes: catalog.runes
         .filter(r => r.group === group.id && (!q || `${r.name} ${r.techName} ${r.meaning}`.toLowerCase().includes(q)))
-        .map(r => ({ id: r.id, name: r.name, svg: glyphSvg(r.glyph, { size: 22 }), selected: r.id === this.#selected, locked: r.locked }))
+        .map(r => ({ id: r.id, name: r.name, svg: glyphSvg(r.glyph, { size: 30, ring: true }), selected: r.id === this.#selected, locked: r.locked }))
     })).filter(g => g.runes.length);
     const rune = catalog.byId[this.#selected] ?? catalog.runes[0];
     const group = rune ? RUNE_GROUPS.find(g => g.id === rune.group) : null;
@@ -73,7 +73,7 @@ export class RuneCatalogApp extends HandlebarsApplicationMixin(ApplicationV2) {
             everyone: rune.everyoneKnows,
             supported: rune.supported,
             locked: rune.locked,
-            svg: glyphSvg(rune.glyph, { size: 150, strokeWidth: 1.2, className: "nihility-glyph big" })
+            svg: glyphSvg(rune.glyph, { size: 200, ring: true, className: "nihility-glyph big" })
           }
         : null
     });

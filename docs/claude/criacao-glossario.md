@@ -75,3 +75,5 @@ The owner approved the Design artifact "Glossário do Mundo" (boards 1–4); bui
   - `game.nihility.glossary(key)`;
   - the `<a class="nihility-open-glossary">` on the first page of Regras desta mesa, caught by a document click listener (`registerGlossaryLinks`) because journal pages run no script.
 - The Regras desta mesa Conditions page now also shows "Na mesa".
+
+**Energia nos textos (sessão 21):** glossário (`glossary-rules.js`) e Regras desta mesa (`table-rules-text.js`) nunca escrevem "Mana": usam `{E}` / `energy`, em frases sem gênero ("o que foi gasto de {E}", não "a {E} gasta"). Só o valor padrão de `energyLabel` sem rótulo do mundo fica "Mana".

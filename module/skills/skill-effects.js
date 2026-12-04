@@ -40,6 +40,8 @@ import { planSpaceUse, runSkillSpace } from "../combat/space.js";
 import { spaceEntriesOf } from "../combat/space-rules.js";
 import { runSkillSurfaces, surfaceEffectsOf } from "../environment/surfaces.js";
 import { applyEffectsToActor } from "./effects-apply.js";
+import { skillMechFromOrigin } from "./hit-effects.js";
+import { hitEffectsPlan } from "./hit-effects-rules.js";
 import { isShipLike } from "../starship/ship-damage.js";
 import { publicRollModeOption } from "../helpers/foundry-compat.js";
 import { skillStateUpdate, energyValuePath, currentEnergyValue, warnInsufficientEnergy } from "./skill-state.js";
@@ -762,9 +764,12 @@ async function fireStrikes({ sourceActor, skill, mech, label, options, isEmissio
 /** Um golpe: a rolagem de dano (alvo único ou área) ou os efeitos (alvo ou área), com o XP por uso e a Maestria. */
 async function fireOnce({ sourceActor, skill, mech, label, options, isEmission }) {
   if (mech.effectType === "damage") {
+    // Dano que também aplica Efeitos (1.132.0): o plano vai no card de cada alvo e os Efeitos caem no Aplicar (ver hit-effects.js).
+    const plan = hitEffectsPlan(mech, { sourceUuid: skill.uuid, subSkillIndex: options.subSkillIndex ?? null, partIndex: Number.isInteger(mech.combinedPartIndex) ? mech.combinedPartIndex : null, casterUuid: sourceActor.uuid });
+    const rolling = plan ? { ...plainMech(mech), hitEffects: plan } : mech;
     const result = isEmission
-      ? await rollSkillDamageArea(sourceActor, mech, label, options.targetActors ?? [], options.rollOptions ?? null)
-      : await rollSkillDamage(sourceActor, mech, label, options.targetActor ?? null, options.rollOptions ?? null, { aim: !options.prepaid && !options.noAim });
+      ? await rollSkillDamageArea(sourceActor, rolling, label, options.targetActors ?? [], options.rollOptions ?? null)
+      : await rollSkillDamage(sourceActor, rolling, label, options.targetActor ?? null, options.rollOptions ?? null, { aim: !options.prepaid && !options.noAim });
     await grantSkillUseXp(skill, damageXpMeasures(result, options.targetActor));
     // Golpe de arma (H6): a Maestria do tipo ganha a fatia dela (ou a prática conta).
     await afterSkillStrike(sourceActor, mech, result, options.targetActor ?? null);
@@ -1019,19 +1024,9 @@ export async function applySkillEffectsAsGm(payload, user) {
   let mech;
   let label = origin.name;
   if (origin.type === "skill") {
-    mech = origin.system;
-    if (request.subSkillIndex != null) {
-      const sub = (origin.system.subSkills ?? [])[request.subSkillIndex];
-      if (!sub) return refuse(RELAY_REASONS.invalid);
-      mech = sub;
-      label = `${origin.name} — ${sub.name}`;
-    } else if (request.partIndex != null) {
-      // Parte de uma Combinada (8c.2): a mecânica da parte, ancorada à Skill-mãe (sem índice de Sub-Skill).
-      const part = isCombinedSkill(origin.system) ? origin.system.subSkills[request.partIndex] : null;
-      if (!part) return refuse(RELAY_REASONS.invalid);
-      mech = combinedPartMech(origin.system, part, { magic: isMagicUse(origin.system, origin.parent), tech: isTechUse(origin.system, origin.parent) });
-      label = `${origin.name} — ${part.name}`;
-    }
+    const found = skillMechFromOrigin(origin, request);
+    if (!found) return refuse(RELAY_REASONS.invalid);
+    ({ mech, label } = found);
   } else if (origin.system?.consumable?.enabled) {
     const { consumableMech } = await import("../economy/consumables.js");
     mech = consumableMech(origin);

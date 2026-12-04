@@ -29,6 +29,7 @@ import { isShipLike, applyShipWeaponBonus, applyStarshipDamageCascade } from "..
 import { escapeHtml } from "../helpers/html.js";
 import { normalizeLifeSteal } from "./life-steal-rules.js";
 import { effectiveChance, chanceBonusOf } from "../skills/chance-rules.js";
+import { hitEffectsFlavor } from "../skills/hit-effects-rules.js";
 import { currentSkillUseId } from "../skills/skill-use-context.js";
 import { weaponMasteryHit, afterWeaponAttack, strikeMasteryBonus } from "./weapon-mastery.js";
 import { masteryFactor, masteryTraceRow, formatMasteryPercent } from "./weapon-mastery-rules.js";
@@ -629,8 +630,15 @@ export async function rollSkillDamage(actor, mech, label, targetActor = null, ro
     bodyPart: aimedPart,
     lifeSteal: lifeStealFor(mech, actor),
     attackerUuid: actor?.uuid ?? "",
+    skillEffects: mech.hitEffects ?? null,
     label
   });
+  if (baseFlags[SYSTEM_ID]?.damageApply?.skillEffects) flavor += hitEffectsFlavor(mech.hitEffects);
+  // Alvo Nave: não há card (a cascata já aplicou), então os Efeitos de um golpe de dano caem agora, no mesmo momento do dano.
+  if (mech.hitEffects && isShipLike(targetActor) && finalDamage > 0) {
+    const { applyHitSkillEffects } = await import("../skills/hit-effects.js");
+    await applyHitSkillEffects(mech.hitEffects, targetActor, { hitDamage: finalDamage });
+  }
   // Com quem a reação conduziu: o card vira um card de vários alvos (o principal e os conduzidos).
   let applyFlags = baseFlags;
   if (conducted.entries.length) {
@@ -824,6 +832,11 @@ export async function rollSkillDamageArea(actor, mech, label, targetActors, roll
       });
       traceRows.push(...(cascadeRows ?? []));
       hits.push({ actor: targetActor, damage: toShield + toCasco + toHull });
+      // Sem card para a Nave: os Efeitos do golpe caem agora (ver rollSkillDamage).
+      if (mech.hitEffects && toShield + toCasco + toHull > 0) {
+        const { applyHitSkillEffects } = await import("../skills/hit-effects.js");
+        await applyHitSkillEffects(mech.hitEffects, targetActor, { hitDamage: toShield + toCasco + toHull });
+      }
       const detalhe = structuralHits?.length ? ` (${structuralHits.map(h => (h.damage == null ? escapeHtml(h.name) : `${escapeHtml(h.name)} -${h.damage}`)).join(", ")})` : "";
       rows.push(
         `<li><strong>${escapeHtml(targetActor.name)}</strong>: Escudo -${toShield} · Casco -${toCasco} · Integridade Estrutural -${toHull}${detalhe}</li>`
@@ -835,10 +848,10 @@ export async function rollSkillDamageArea(actor, mech, label, targetActors, roll
       // Botões por alvo no card (Aplicar / em todos / aos selecionados — ver damage-apply.js): o
       // número de cada um já sai com as defesas dele, e as Condições disparadas só valem quando o
       // Mestre aplica, como no alvo único. Área não cai em parte do corpo (`noBodyPart`).
-      const hit = damageEntryFrom(targetActor, reduction, mech, label, { noBodyPart: true, surface: surfaceOrigin(mech, actor), lifeSteal: lifeStealFor(mech, actor), attackerUuid: actor?.uuid ?? "" });
+      const hit = damageEntryFrom(targetActor, reduction, mech, label, { noBodyPart: true, surface: surfaceOrigin(mech, actor), lifeSteal: lifeStealFor(mech, actor), attackerUuid: actor?.uuid ?? "", skillEffects: mech.hitEffects ?? null });
       if (hit) applyEntries.push({ ...hit, name: targetActor.name });
       hits.push({ actor: targetActor, damage: reduction.finalDamage });
-      rows.push(`<li><strong>${escapeHtml(targetActor.name)}</strong>: ${reduction.finalDamage}${reactionLabel(reduction.reactions)}${triggeredLabel(reduction.triggeredConditions)}</li>`);
+      rows.push(`<li><strong>${escapeHtml(targetActor.name)}</strong>: ${reduction.finalDamage}${reactionLabel(reduction.reactions)}${triggeredLabel(reduction.triggeredConditions)}${hit?.skillEffects ? escapeHtml(hitEffectsFlavor(hit.skillEffects)) : ""}</li>`);
       // Reação que espalha: quem está perto e carrega o mesmo elemento (fora quem já é alvo da área).
       if (reduction.reactions?.some(r => r.spread)) {
         const conducted = await conductReactions(reduction.reactions, targetActor, mech, {

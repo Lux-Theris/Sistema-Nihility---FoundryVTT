@@ -28,12 +28,13 @@
   {{/if}}
 
   {{#if isPassword}}
-  <div class="inv-guess">
-    {{#each guessed as |g|}}<div><b>{{g.code}}</b><span>{{g.text}}</span></div>{{/each}}
-    {{#if candidates.length}}<div class="inv-blank"><b>{{blank}}</b><span>?</span></div>{{/if}}
+  <div class="inv-term" role="group" aria-label="Terminal">
+    {{#each termLines as |line|}}<div class="inv-term-line">{{#each line as |p|}}{{#if p.word}}{{#if p.live}}<button type="button" class="inv-word" data-action="guess" data-index="{{p.index}}" title="{{p.title}}">{{p.text}}</button>{{else}}<span class="inv-word {{#if p.removed}}removed{{/if}} {{#if p.guessed}}guessed{{/if}}" title="{{p.title}}">{{p.text}}</span>{{/if}}{{else}}{{#if p.pair}}{{#if p.live}}<button type="button" class="inv-pair" data-action="bracket" data-id="{{p.id}}" title="{{p.title}}">{{p.text}}</button>{{else}}<span class="inv-pair used" title="{{p.title}}">{{p.text}}</span>{{/if}}{{else}}<span class="inv-junk">{{p.text}}</span>{{/if}}{{/if}}{{/each}}</div>{{/each}}
   </div>
-  <div class="inv-cands">
-    {{#each candidates as |cand|}}<button type="button" class="inv-cand" data-action="guess" data-index="{{cand.index}}">{{cand.code}}</button>{{/each}}
+  <div class="inv-guess">
+    <div class="inv-guess-head"><span>Chutes</span><span>pares de colchetes: {{pairsLeft}}</span></div>
+    {{#each guessed as |g|}}<div><b>{{g.code}}</b><span>{{g.text}}</span></div>{{/each}}
+    {{#unless guessed.length}}<div class="inv-blank"><b>{{blank}}</b><span>nenhum chute ainda</span></div>{{/unless}}
   </div>
   {{/if}}
 

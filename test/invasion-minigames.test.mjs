@@ -10,13 +10,14 @@ import {
   generateCircuit, newCircuitGame, applyTurn, solveCircuit, flow, rotateMask, tileMask, circuitLeft, N, E, S, W
 } from "../module/invasion/circuit-rules.js";
 import {
-  generatePassword, newPasswordGame, applyGuess, matches, worstCaseGuesses, passwordFailures, passwordLeft
+  generatePassword, newPasswordGame, applyGuess, applyBracket, likeness, skinWord, removableWords, passwordFailures, passwordLeft,
+  WORDS, GLYPH_ALPHABET, JUNK_TECH, JUNK_MAGIC, BRACKET_PAIRS, LINE_WIDTH
 } from "../module/invasion/password-rules.js";
 import {
   generateTrace, newTraceGame, applyLock, signalAt, perfectLockTime, currentZone, worstWait, traceLeft
 } from "../module/invasion/trace-rules.js";
 import {
-  MINIGAME_IDS, drawMinigame, minigameParams, createGame, playMove, gameProgress, resultAttempts, gameCopy
+  MINIGAME_IDS, PASSWORD_ROWS, drawMinigame, minigameParams, createGame, playMove, gameProgress, resultAttempts, gameCopy
 } from "../module/invasion/minigames.js";
 
 const SKINS = ["tech", "magic"];
@@ -111,82 +112,200 @@ test("Circuito: ligar na última jogada vale vitória (ganha de acabar os giros)
   assert.equal(state.used, state.max);
 });
 
-/* ------------------------------------------------------------------ Senha */
+/* ------------------------------------------------------------------ Senha (terminal, 1.130.0) */
 
-test("Senha: determinística, com a pele escolhendo os símbolos (hexadecimais ou glifos)", () => {
-  const a = generatePassword({ length: 4, candidates: 6, chutes: 4, seed: 9 });
-  assert.deepEqual(a, generatePassword({ length: 4, candidates: 6, chutes: 4, seed: 9 }));
-  assert.ok(a.candidates.flat().every(ch => /^[0-9A-F]$/.test(ch)));
-  const m = generatePassword({ length: 4, candidates: 6, chutes: 4, seed: 9, skin: "magic" });
-  assert.ok(m.candidates.flat().every(ch => /^[ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃ]$/.test(ch)));
-  assert.equal(matches(["A", "B", "C"], ["A", "X", "C"]), 2);
+const lineText = (puzzle, parts) => parts.map(p => (p.k === "word" ? puzzle.shown[p.w] : p.k === "pair" ? `${p.open}${p.text}${p.close}` : p.text)).join("");
+
+test("Senha: as listas de palavras (5 a 8 letras, sem acento, maiúsculas, distintas, com folga sobre 16)", () => {
+  for (const len of [5, 6, 7, 8]) {
+    const list = WORDS[len];
+    assert.ok(list.length >= 30, `tamanho ${len}: ${list.length}`);
+    assert.equal(new Set(list).size, list.length);
+    for (const w of list) assert.ok(w.length === len && /^[A-Z]+$/.test(w), w);
+  }
+  assert.equal(GLYPH_ALPHABET.length, 26);
+  assert.equal(new Set(GLYPH_ALPHABET).size, 26);
+  const brackets = BRACKET_PAIRS.flat().join("");
+  assert.ok(![...JUNK_TECH, ...JUNK_MAGIC].some(ch => brackets.includes(ch) || /[A-Z]/.test(ch)));
 });
 
-test("Senha: solúvel por construção (o pior caso de chutes coerentes cabe nos chutes)", () => {
+test("Senha: determinística; a senha está entre palavras distintas; a semelhança é letra igual na mesma posição", () => {
+  const a = generatePassword({ words: 12, length: 6, chutes: 3, seed: 9 });
+  assert.deepEqual(a, generatePassword({ words: 12, length: 6, chutes: 3, seed: 9 }));
+  assert.notDeepEqual(a.words, generatePassword({ words: 12, length: 6, chutes: 3, seed: 10 }).words);
+  assert.equal(likeness("FALCAO", "FOLCAO"), 5);
+  assert.equal(likeness("ABC", "CBA"), 1);
   for (const skin of SKINS) {
-    for (let length = 3; length <= 6; length++) {
-      for (let candidates = 4; candidates <= 9; candidates++) {
-        for (let chutes = 3; chutes <= 5; chutes++) {
-          for (let seed = 1; seed <= 6; seed++) {
-            const puzzle = generatePassword({ length, candidates, chutes, seed: seed * 131 + candidates, skin });
-            assert.ok(puzzle.candidates.length >= 2);
-            assert.ok(puzzle.secret >= 0 && puzzle.secret < puzzle.candidates.length);
-            assert.ok(worstCaseGuesses(puzzle.candidates, puzzle.secret) <= chutes, `${length}/${candidates}/${chutes} seed ${seed}`);
-            assert.equal(puzzle.worst <= chutes, true);
-            const codes = puzzle.candidates.map(c => c.join(""));
-            assert.equal(new Set(codes).size, codes.length, "sem candidatas repetidas");
-          }
+    for (let count = 10; count <= 16; count++) {
+      for (let length = 5; length <= 8; length++) {
+        for (let seed = 1; seed <= 12; seed++) {
+          const p = generatePassword({ words: count, length, chutes: 3, seed, skin });
+          assert.equal(p.words.length, count);
+          assert.equal(new Set(p.words).size, count, "palavras distintas");
+          assert.ok(p.words.every(w => WORDS[length].includes(w)));
+          assert.ok(p.secret >= 0 && p.secret < count);
+          assert.equal(p.shown.length, count);
+          assert.equal(new Set(p.shown).size, count, "distintas também na pele");
+          // só a senha tem semelhança igual ao tamanho com ela mesma; as outras sempre ficam abaixo (a pista distingue)
+          p.words.forEach((w, i) => assert.equal(likeness(w, p.words[p.secret]) === length, i === p.secret));
         }
       }
     }
   }
 });
 
-test("Senha: qualquer ordem de chutes coerentes vence dentro dos chutes", () => {
-  for (let seed = 1; seed <= 40; seed++) {
-    const puzzle = generatePassword({ length: 4, candidates: 6, chutes: 4, seed });
-    let state = newPasswordGame(puzzle);
-    // chuta sempre o ÚLTIMO da lista restante (uma ordem qualquer), até acabar
-    while (state.status === "playing") state = applyGuess(puzzle, state, state.remaining.at(-1));
-    assert.equal(state.status, "won", `seed ${seed}`);
-    assert.ok(state.guesses.length <= 4);
-    state = newPasswordGame(puzzle);
-    while (state.status === "playing") state = applyGuess(puzzle, state, state.remaining[0]);
-    assert.equal(state.status, "won");
+test("Senha: pele mágica mostra glifos (uma letra, um glifo) e a semelhança é a mesma", () => {
+  const tech = generatePassword({ words: 12, length: 6, seed: 4 });
+  const magic = generatePassword({ words: 12, length: 6, seed: 4, skin: "magic" });
+  assert.deepEqual(tech.words, magic.words, "a regra é a mesma; só a forma muda");
+  assert.ok(magic.shown.every(w => [...w].length === 6 && [...w].every(ch => GLYPH_ALPHABET.includes(ch))));
+  assert.ok(tech.shown.every(w => /^[A-Z]{6}$/.test(w)));
+  assert.equal(skinWord("ABZ", "magic"), GLYPH_ALPHABET[0] + GLYPH_ALPHABET[1] + GLYPH_ALPHABET[25]);
+  assert.equal(likeness(magic.shown[0], magic.shown[1]), likeness(magic.words[0], magic.words[1]));
+});
+
+test("Senha: as linhas têm a largura certa, cada palavra aparece uma vez e o lixo nunca tem letras", () => {
+  for (const skin of SKINS) {
+    for (let seed = 1; seed <= 40; seed++) {
+      const p = generatePassword({ words: 10 + (seed % 7), length: 5 + (seed % 4), seed, skin });
+      const seen = [];
+      for (const parts of p.lines) {
+        assert.equal([...lineText(p, parts)].length, LINE_WIDTH, `largura (seed ${seed})`);
+        for (const part of parts) {
+          if (part.k === "word") seen.push(part.w);
+          if (part.k === "junk") assert.ok([...part.text].every(ch => (skin === "magic" ? JUNK_MAGIC : JUNK_TECH).includes(ch)));
+        }
+      }
+      assert.deepEqual([...seen].sort((x, y) => x - y), p.words.map((_, i) => i), "toda palavra uma vez");
+    }
   }
 });
 
-test("Senha: chute errado gasta um chute, diz quantos estão certos e tira as que não combinam; o certo vence", () => {
-  const puzzle = generatePassword({ length: 4, candidates: 6, chutes: 4, seed: 5 });
+test("Senha: os pares de colchetes ficam na mesma linha, em volta de lixo puro, nunca atravessam uma palavra", () => {
+  let total = 0;
+  for (const skin of SKINS) {
+    for (let seed = 1; seed <= 60; seed++) {
+      const p = generatePassword({ words: 10 + (seed % 7), length: 5 + (seed % 4), seed, skin });
+      assert.ok(p.pairs.length >= 1 && p.pairs.length <= 5);
+      assert.deepEqual(p.pairs.map(x => x.id), p.pairs.map((_, i) => i));
+      const found = new Set();
+      for (const parts of p.lines) {
+        for (const part of parts) {
+          if (part.k !== "pair") continue;
+          found.add(part.id);
+          const pair = p.pairs[part.id];
+          assert.ok(BRACKET_PAIRS.some(([o, c]) => o === pair.open && c === pair.close), "abre e fecha combinam");
+          assert.equal(part.open, pair.open);
+          assert.ok(part.text.length >= 2, "pelo menos 2 de lixo entre as pontas");
+          assert.ok([...part.text].every(ch => (skin === "magic" ? JUNK_MAGIC : JUNK_TECH).includes(ch)), "só lixo entre as pontas, sem palavra nem colchete");
+          total++;
+        }
+      }
+      assert.deepEqual([...found].sort(), p.pairs.map(x => x.id), "cada par aparece uma vez");
+      assert.ok(p.pairs.every(x => x.effect === "remove" || x.effect === "restore"));
+    }
+  }
+  assert.ok(total > 100);
+});
+
+test("Senha: chutar uma palavra errada gasta um chute, mostra a semelhança e NÃO risca nada; a certa vence sem gastar", () => {
+  const puzzle = generatePassword({ words: 12, length: 6, chutes: 3, seed: 5 });
   const start = newPasswordGame(puzzle);
-  const wrong = puzzle.candidates.findIndex((_, i) => i !== puzzle.secret);
+  const wrong = puzzle.words.findIndex((_, i) => i !== puzzle.secret);
   const next = applyGuess(puzzle, start, wrong);
   assert.equal(start.guesses.length, 0, "o estado de entrada não muda");
-  if (next.status === "playing") {
-    assert.equal(next.last, "wrong");
-    assert.equal(next.guesses[0].hits, matches(puzzle.candidates[wrong], puzzle.candidates[puzzle.secret]));
-    assert.ok(!next.remaining.includes(wrong));
-    assert.ok(next.remaining.includes(puzzle.secret));
-    assert.ok(next.remaining.every(i => matches(puzzle.candidates[i], puzzle.candidates[wrong]) === next.guesses[0].hits));
-    assert.equal(passwordFailures(next), 1);
-    assert.equal(passwordLeft(next), 3);
-    assert.equal(applyGuess(puzzle, next, wrong).last, "ignored", "não chuta de novo o que já saiu");
-  }
-  const won = applyGuess(puzzle, start, puzzle.secret);
+  assert.equal(next.status, "playing");
+  assert.equal(next.last, "wrong");
+  assert.deepEqual(next.removed, [], "nada é riscado sozinho");
+  assert.equal(next.guesses[0].hits, likeness(puzzle.words[wrong], puzzle.words[puzzle.secret]));
+  assert.equal(passwordFailures(next), 1);
+  assert.equal(passwordLeft(next), 2);
+  assert.equal(applyGuess(puzzle, next, wrong).last, "ignored", "não chuta de novo a mesma");
+  assert.equal(applyGuess(puzzle, start, 99).last, "ignored");
+  assert.equal(applyGuess(puzzle, start, -1).last, "ignored");
+  const won = applyGuess(puzzle, next, puzzle.secret);
   assert.equal(won.status, "won");
   assert.equal(won.last, "won");
-  assert.equal(passwordFailures(won), 0);
+  assert.equal(passwordFailures(won), 1, "só o erro conta; o acerto não");
 });
 
-test("Senha: acabaram os chutes é derrota (com chutes curtos de propósito)", () => {
-  const puzzle = generatePassword({ length: 4, candidates: 9, chutes: 9, seed: 21 });
-  let state = { ...newPasswordGame(puzzle), max: 1 };
-  const wrong = puzzle.candidates.findIndex((_, i) => i !== puzzle.secret);
-  state = applyGuess(puzzle, state, wrong);
+test("Senha: acabaram os chutes é derrota e depois disso nada mais joga", () => {
+  const puzzle = generatePassword({ words: 12, length: 6, chutes: 2, seed: 21 });
+  let state = newPasswordGame(puzzle);
+  const wrongs = puzzle.words.map((_, i) => i).filter(i => i !== puzzle.secret);
+  state = applyGuess(puzzle, state, wrongs[0]);
+  assert.equal(state.status, "playing");
+  state = applyGuess(puzzle, state, wrongs[1]);
   assert.equal(state.status, "lost");
   assert.equal(state.last, "out");
   assert.equal(applyGuess(puzzle, state, puzzle.secret).last, "ignored");
+  assert.equal(applyBracket(puzzle, state, 0).last, "ignored");
 });
+
+test("Senha: o par tira uma palavra errada (nunca a senha, nem uma chutada), uma vez só", () => {
+  for (let seed = 1; seed <= 30; seed++) {
+    const base = generatePassword({ words: 14, length: 7, chutes: 3, seed });
+    const puzzle = { ...base, pairs: base.pairs.map(p => ({ ...p, effect: "remove" })) };
+    let state = newPasswordGame(puzzle);
+    state = applyGuess(puzzle, state, puzzle.words.findIndex((_, i) => i !== puzzle.secret));
+    for (const pair of puzzle.pairs) {
+      const before = state;
+      state = applyBracket(puzzle, state, pair.id);
+      assert.equal(state.last, "removed");
+      assert.equal(state.removed.length, before.removed.length + 1);
+      assert.notEqual(state.word, puzzle.secret, "a senha nunca sai");
+      assert.ok(!state.guesses.some(g => g.index === state.word), "uma palavra já chutada não sai");
+      assert.ok(!before.removed.includes(state.word));
+      assert.equal(state.status, "playing");
+      assert.equal(applyBracket(puzzle, state, pair.id).last, "ignored", "cada par uma vez");
+      assert.equal(passwordLeft(state), passwordLeft(before), "o par não gasta chute");
+    }
+    assert.equal(applyBracket(puzzle, state, 999).last, "ignored");
+    assert.deepEqual(applyBracket(puzzle, newPasswordGame(puzzle), puzzle.pairs[0].id), applyBracket(puzzle, newPasswordGame(puzzle), puzzle.pairs[0].id), "determinístico");
+    // palavra tirada não pode ser chutada
+    assert.equal(applyGuess(puzzle, state, state.removed[0]).last, "ignored");
+  }
+});
+
+test("Senha: o par raro devolve um chute gasto; sem chute para devolver, tira uma palavra no lugar", () => {
+  const base = generatePassword({ words: 12, length: 6, chutes: 3, seed: 8 });
+  const puzzle = { ...base, pairs: base.pairs.map(p => ({ ...p, effect: "restore" })) };
+  let state = newPasswordGame(puzzle);
+  const noRefund = applyBracket(puzzle, state, 0);
+  assert.equal(noRefund.last, "removed");
+  assert.equal(noRefund.refunds, 0);
+  const wrongs = puzzle.words.map((_, i) => i).filter(i => i !== puzzle.secret);
+  state = applyGuess(puzzle, newPasswordGame(puzzle), wrongs[0]);
+  assert.equal(passwordLeft(state), 2);
+  const restored = applyBracket(puzzle, state, 1);
+  assert.equal(restored.last, "restored");
+  assert.equal(passwordLeft(restored), 3);
+  assert.equal(passwordFailures(restored), 0);
+  assert.equal(restored.guesses.length, 1, "o histórico continua à vista");
+  assert.deepEqual(restored.removed, []);
+  // devolver não deixa o chute passar do máximo
+  assert.equal(passwordLeft(restored) <= restored.max, true);
+  // o que acertou: o par devolvido não vira vitória de graça
+  assert.equal(restored.status, "playing");
+  // sem nada errado para tirar
+  const everyoneGone = { ...newPasswordGame(puzzle), removed: removableWords(puzzle, newPasswordGame(puzzle)) };
+  assert.equal(applyBracket(puzzle, everyoneGone, 0).last, "empty");
+});
+
+test("Senha: as pistas existem (palavras parecidas com a senha) e 'solitária' deixa só pistas fracas", () => {
+  let withClues = 0;
+  for (let seed = 1; seed <= 60; seed++) {
+    const p = generatePassword({ words: 12, length: 6, seed });
+    if (p.words.some((w, i) => i !== p.secret && likeness(w, p.words[p.secret]) >= 1)) withClues++;
+  }
+  assert.ok(withClues >= 50, `pistas em ${withClues}/60`);
+  const total = (words, i) => words.reduce((sum, w, k) => (k === i ? sum : sum + likeness(w, words[i])), 0);
+  for (let seed = 1; seed <= 30; seed++) {
+    const p = generatePassword({ words: 16, length: 8, seed, loner: true, spread: 1, similarShare: 0 });
+    p.words.forEach((_, i) => assert.ok(total(p.words, p.secret) <= total(p.words, i), "a senha é a mais solitária"));
+  }
+});
+
 
 /* ------------------------------------------------------------------ Rastreio */
 
@@ -275,7 +394,8 @@ test("Mapeamento: cada degrau da tabela vira parâmetros válidos nos quatro jog
     const c = minigameParams("circuit", d);
     assert.ok(c.cols >= 4 && c.cols <= 7 && c.rows >= 3 && c.rows <= 6 && c.bends >= 1 && c.bends <= c.cols - 1);
     const w = minigameParams("password", d);
-    assert.ok(w.length >= 3 && w.length <= 6 && w.candidates >= 4 && w.candidates <= 9 && w.chutes === d.attempts + 1);
+    assert.ok(w.length >= 5 && w.length <= 8 && w.words >= 10 && w.words <= 16 && w.chutes >= 2 && w.chutes <= 4);
+    assert.ok(WORDS[w.length].length >= w.words);
     const t = minigameParams("trace", d);
     assert.ok(t.hits >= 1 && t.hits <= 5 && t.zoneWidth >= 0.08 && t.zoneWidth <= 0.26);
     // acertos seguidos cabem no tempo, no pior caso de espera
@@ -287,7 +407,7 @@ test("Mapeamento: o 'médio' pesa parecido (valores fixados) e subir a defesa s�
   const medium = invasionDifficulty({ defense: 3, level: 3 });
   assert.deepEqual(minigameParams("sequence", medium), { size: 5, length: 4, attempts: 3 });
   assert.deepEqual(minigameParams("circuit", medium), { cols: 5, rows: 4, bends: 3, slack: 6 });
-  assert.deepEqual(minigameParams("password", medium), { length: 4, candidates: 6, chutes: 4 });
+  assert.deepEqual(minigameParams("password", medium), { words: 12, length: 6, chutes: 2, spread: 0, similarShare: 0.4, loner: 0 });
   assert.deepEqual(minigameParams("trace", medium), { hits: 3, zoneWidth: 0.15, speed: 0.6, attempts: 3 });
   let prev = null;
   for (const delta of [-3, -2, -1, 0, 1, 2, 3]) {
@@ -295,7 +415,8 @@ test("Mapeamento: o 'médio' pesa parecido (valores fixados) e subir a defesa s�
     const now = { c: minigameParams("circuit", d), p: minigameParams("password", d), t: minigameParams("trace", d) };
     if (prev) {
       assert.ok(now.c.cols >= prev.c.cols && now.c.bends >= prev.c.bends);
-      assert.ok(now.p.length >= prev.p.length && now.p.candidates >= prev.p.candidates);
+      assert.ok(now.p.length >= prev.p.length && now.p.words >= prev.p.words && now.p.chutes <= prev.p.chutes);
+      assert.ok(now.p.spread >= prev.p.spread && now.p.loner >= prev.p.loner);
       assert.ok(now.t.speed >= prev.t.speed && now.t.zoneWidth <= prev.t.zoneWidth);
     }
     prev = now;
@@ -317,7 +438,8 @@ test("Todos os jogos, todos os degraus da tabela e as duas peles geram partida j
         const circuit = createGame("circuit", { difficulty: d, seed, skin });
         assert.ok(solveCircuit(circuit.puzzle));
         const password = createGame("password", { difficulty: d, seed, skin });
-        assert.ok(worstCaseGuesses(password.puzzle.candidates, password.puzzle.secret) <= password.puzzle.chutes);
+        assert.equal(password.puzzle.words.length, minigameParams("password", d).words);
+        assert.ok(password.puzzle.words.includes(password.puzzle.words[password.puzzle.secret]));
       }
     }
   }
@@ -347,7 +469,9 @@ test("Casca: uma partida de cada jogo, jogada até vencer pela interface única 
   assert.equal(gameProgress(game).status, "won");
   // Senha
   game = createGame("password", { difficulty: d, seed: 2, skin: "magic" });
-  while (gameProgress(game).status === "playing") game = playMove(game, { type: "guess", index: game.state.remaining[0] });
+  game = playMove(game, { type: "bracket", id: 0 });
+  assert.equal(game.state.used.length, 1);
+  game = playMove(game, { type: "guess", index: game.puzzle.secret });
   assert.equal(gameProgress(game).status, "won");
   // Rastreio
   game = createGame("trace", { difficulty: d, seed: 2 });
@@ -398,7 +522,7 @@ test("Casca: perder por tentativas em cada jogo e o que o card mostra (tentativa
   // Senha: chutes zerados à mão
   game = createGame("password", { difficulty: d, seed: 6 });
   game = { ...game, state: { ...game.state, max: 1 } };
-  game = playMove(game, { type: "guess", index: game.puzzle.candidates.findIndex((_, i) => i !== game.puzzle.secret) });
+  game = playMove(game, { type: "guess", index: game.puzzle.words.findIndex((_, i) => i !== game.puzzle.secret) });
   assert.equal(gameProgress(game).status, "lost");
   assert.equal(resultAttempts(game, d.attempts), d.attempts);
   // vencer sem errar usa 1 tentativa

@@ -514,6 +514,38 @@ export const FEATURES = {
     hint: "A versão mágica da Invasão: o foco arcano (uma placa sem Reserva) guarda feitiços de quebra que pagam o Custo da Habilidade em Mana normal e invadem quem tem magia, contra a Proteção arcana do alvo; o minigame usa a pele de runas e a Manipulação de Mana dá tempo extra. A Antimagia barra. Liga e desliga separado da tecnológica (fantasia: só esta; sci-fi: só a outra; misto: as duas). Usa o motor das placas mesmo com \"Placas e programas\" desligado. Desligar só esconde a aba e bloqueia novos usos; nada salvo é apagado.",
     default: false
   },
+  circuits: {
+    setting: "circuitsEnabled",
+    name: "Circuitos (runas e círculos)",
+    hint: "EM DESENVOLVIMENTO (Magia, Lote 0): a fundação dos circuitos, que montam uma Skill a partir de runas. Por enquanto não aparece nada no jogo; a chave geral e as duas de baixo (Magia e Tecnologia) existem para a campanha escolher o que usa quando o editor chegar. Desligar só esconde; nada salvo é apagado.",
+    default: false
+  },
+  magicCircuits: {
+    setting: "magicCircuitsEnabled",
+    parent: "circuits",
+    name: "Circuitos mágicos (círculos e grimório)",
+    hint: "EM DESENVOLVIMENTO (Magia, Lote 0): a pele mágica dos circuitos: círculo mágico, grimório e runas conhecidas. Por enquanto não aparece nada no jogo. Desligar só esconde; nada salvo é apagado.",
+    default: false
+  },
+  techCircuits: {
+    setting: "techCircuitsEnabled",
+    parent: "circuits",
+    name: "Circuitos tecnológicos (placas de circuito)",
+    hint: "EM DESENVOLVIMENTO (Magia, Lote 0): a pele tecnológica dos mesmos circuitos: placa de circuito e programas com nomes técnicos. Por enquanto não aparece nada no jogo. Desligar só esconde; nada salvo é apagado.",
+    default: false
+  },
+  affinity: {
+    setting: "affinityEnabled",
+    name: "Afinidade elemental",
+    hint: "EM DESENVOLVIMENTO (Magia, Lote 10): cada pessoa nasce com uma afinidade por elemento, que desconta a Mana do que ela paga. Por enquanto não aparece nada no jogo. Desligar só esconde; nada salvo é apagado.",
+    default: false
+  },
+  workTime: {
+    setting: "workTimeEnabled",
+    name: "Trabalho e tempo",
+    hint: "EM DESENVOLVIMENTO (Magia, Lote 3): o Trabalho, tarefas que levam turnos em combate e tempo do mundo fora dele. Por enquanto não aparece nada no jogo. Desligar só esconde; nada salvo é apagado.",
+    default: false
+  },
   scale: {
     setting: "scaleEnabled",
     name: "Escala (Personagem × Nave)",
@@ -624,6 +656,11 @@ const FEATURE_LAYOUT = {
   invasionMagic: ["combat", "Feitiços de quebra no foco arcano invadem quem tem magia, pagos em Mana."],
   movement: ["combat", "Limita quantos metros o Token anda no turno.", true],
   incapacitation: ["combat", "PJ em 0 cai e tem rodadas até a morte; NPC morre direto."],
+  circuits: ["character", "Em desenvolvimento: circuitos de runas que montam Skills. Ainda não aparece nada."],
+  magicCircuits: ["character", "Em desenvolvimento: círculos mágicos e grimório. Ainda não aparece nada."],
+  techCircuits: ["character", "Em desenvolvimento: placas de circuito e programas. Ainda não aparece nada."],
+  affinity: ["character", "Em desenvolvimento: afinidade por elemento que desconta Mana. Ainda não aparece nada."],
+  workTime: ["world", "Em desenvolvimento: Trabalho em turnos e tempo do mundo. Ainda não aparece nada."],
   scale: ["combat", "Pessoa contra Nave: o dano cresce ou diminui pela Escala.", true],
   naturalRegen: ["combat", "Mana (e Vida, se configurado) volta um pouco a cada turno.", true],
   skillRange: ["combat", "Alcance em metros para Skills, armas e granadas; Marcas lançam de longe."],

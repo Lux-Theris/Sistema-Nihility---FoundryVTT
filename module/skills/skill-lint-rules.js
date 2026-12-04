@@ -165,6 +165,14 @@ export function lintSkill(mech, ctx = {}) {
     }
   }
 
+  // Dano que também aplica Efeitos (1.132.0): os Efeitos caem no Aplicar do dano, no alvo atingido. Os que mexem no mapa
+  // (empurrar, Espaço, superfície) ou pedem escolha na hora do uso não saem desse jeito.
+  if (effectType === "damage") {
+    effects.forEach((e, i) => {
+      if (["push", "space", "createSurface"].includes(e?.target)) push("damageEffectNoMap", "soft", "mechanic", "Empurrar/Puxar, Espaço e Cria superfície não saem junto do dano (só os outros Efeitos caem no Aplicar). Ponha este numa Skill Temporária, numa Combinada ou numa Emissão à parte.", i);
+    });
+  }
+
   if (structure) {
     if (!m.structureId) push("noStructure", "hard", "mechanic", "Mecânica Estrutura sem Estrutura escolhida: usar não ergue nada.");
     else if (ctx.structures && !has(ctx.structures, m.structureId)) push("unknownStructure", "hard", "mechanic", `Estrutura "${m.structureId}" não existe mais no catálogo.`);

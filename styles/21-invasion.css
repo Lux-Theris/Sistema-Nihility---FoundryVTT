@@ -46,11 +46,29 @@
 .nihility-invasion-app .inv-guess div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid var(--nihility-border-soft); padding: 3px 0; color: var(--nihility-text); }
 .nihility-invasion-app .inv-guess div span { color: var(--nihility-text-dim); }
 .nihility-invasion-app .inv-guess .inv-blank { color: var(--nihility-text-dim); }
-.nihility-invasion-app .inv-cands { display: flex; flex-wrap: wrap; gap: 6px; }
-.nihility-invasion-app .inv-cand { height: auto; min-height: 0; line-height: normal; padding: 8px 14px; font-family: var(--nihility-font-data); font-size: 16px; letter-spacing: 0.08em; border-radius: 6px; border: 1px solid var(--nihility-border); background: var(--nihility-bg-dark); color: var(--nihility-text); cursor: pointer; }
-.nihility-invasion-app .inv-cand:hover { border-color: var(--nihility-accent); color: var(--nihility-accent); }
-.nihility-invasion-app .inv-skin-magic .inv-cand { font-size: 20px; }
-.nihility-invasion-app .inv-skin-magic .inv-cand:hover { border-color: var(--nihility-gold); color: var(--nihility-gold); }
+.nihility-invasion-app .inv-guess .inv-guess-head { border-bottom: 1px solid var(--nihility-border); color: var(--nihility-text-dim); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; }
+/* Senha: o terminal (monospace, uma linha de lixo por <div>, palavras e pares clicáveis no meio do lixo) */
+.nihility-invasion-app .inv-term { font-family: var(--nihility-font-data); font-size: 15px; line-height: 1.55; letter-spacing: 0.04em; background: #0a1110; border: 1px solid #23404a; border-radius: 6px; padding: 8px 10px; color: var(--nihility-text-dim); overflow-x: auto; }
+.nihility-invasion-app .inv-term-line { white-space: pre; color: var(--nihility-text-dim); }
+.nihility-invasion-app .inv-junk { color: #4f6b64; }
+.nihility-invasion-app .inv-word, .nihility-invasion-app .inv-pair { display: inline; height: auto; min-height: 0; line-height: inherit; padding: 0; margin: 0; border: 0; border-radius: 3px; background: transparent; font: inherit; letter-spacing: inherit; }
+.nihility-invasion-app .inv-word { color: var(--nihility-ok); font-weight: bold; }
+.nihility-invasion-app button.inv-word { cursor: pointer; }
+.nihility-invasion-app button.inv-word:hover { background: var(--nihility-ok); color: #0a1110; }
+.nihility-invasion-app .inv-word.guessed { color: var(--nihility-text-dim); text-decoration: line-through; }
+.nihility-invasion-app .inv-word.removed { color: #4f6b64; font-weight: normal; }
+.nihility-invasion-app .inv-pair { color: var(--nihility-accent); }
+.nihility-invasion-app button.inv-pair { cursor: pointer; }
+.nihility-invasion-app button.inv-pair:hover { background: var(--nihility-accent); color: #0a1110; }
+.nihility-invasion-app .inv-pair.used { color: #4f6b64; }
+.nihility-invasion-app .inv-skin-magic .inv-term { background: #120f08; border-color: #5a4b2a; font-size: 17px; }
+.nihility-invasion-app .inv-skin-magic .inv-junk { color: #6b5a33; }
+.nihility-invasion-app .inv-skin-magic .inv-word { color: var(--nihility-gold); }
+.nihility-invasion-app .inv-skin-magic button.inv-word:hover { background: var(--nihility-gold); color: #120f08; }
+.nihility-invasion-app .inv-skin-magic .inv-word.removed { color: #6b5a33; }
+.nihility-invasion-app .inv-skin-magic .inv-pair { color: var(--nihility-text); }
+.nihility-invasion-app .inv-skin-magic button.inv-pair:hover { background: var(--nihility-gold); color: #120f08; }
+.nihility-invasion-app .inv-skin-magic .inv-pair.used { color: #6b5a33; }
 .nihility-invasion-app .inv-trace-row { display: flex; align-items: center; gap: 8px; color: var(--nihility-text-dim); }
 .nihility-invasion-app .inv-streak { font-family: var(--nihility-font-data); color: var(--nihility-ok); }
 .nihility-invasion-app .inv-track { position: relative; height: 40px; border-radius: 6px; background: #141722; border: 1px solid var(--nihility-border); }

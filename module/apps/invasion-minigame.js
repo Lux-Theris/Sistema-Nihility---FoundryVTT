@@ -56,6 +56,7 @@ export class InvasionMinigameApp extends HandlebarsApplicationMixin(ApplicationV
       restart: InvasionMinigameApp.#onRestart,
       rotate: InvasionMinigameApp.#onRotate,
       guess: InvasionMinigameApp.#onGuess,
+      bracket: InvasionMinigameApp.#onBracket,
       lock: InvasionMinigameApp.#onLock,
       giveUp: InvasionMinigameApp.#onGiveUp
     }
@@ -98,14 +99,19 @@ export class InvasionMinigameApp extends HandlebarsApplicationMixin(ApplicationV
     context.attemptsTitle = {
       sequence: "Cada erro, beco sem saída ou recomeço gasta uma tentativa",
       circuit: "Cada giro de peça gasta um giro",
-      password: "Cada chute errado gasta um chute",
+      password: "Cada chute errado gasta um chute (o que acerta não gasta)",
       trace: "Cada trava fora da faixa gasta uma tentativa"
     }[game.id];
     context.canRestart = false;
     context.lastNote = "";
     const notes = {
       sequence: { wrong: "Código errado: tentativa perdida.", deadend: "Beco sem saída: tentativa perdida.", restart: "Recomeçou: tentativa perdida." },
-      password: { wrong: "Chute errado: as candidatas que não combinam saíram da lista." },
+      password: {
+        wrong: "Chute errado: veja a semelhança no histórico. Nada some sozinho.",
+        removed: "O par apagou uma palavra errada.",
+        restored: "O par devolveu um chute.",
+        empty: "O par não tinha mais nenhuma palavra errada para apagar."
+      },
       trace: { miss: "Fora da faixa: a sequência zerou e uma tentativa foi perdida.", hit: "Dentro da faixa!" }
     };
     context.lastNote = notes[game.id]?.[state.last] ?? "";
@@ -143,9 +149,32 @@ export class InvasionMinigameApp extends HandlebarsApplicationMixin(ApplicationV
       context.sourceLabel = puzzle.skin === "magic" ? "Fonte" : "Entrada";
       context.sinkLabel = puzzle.skin === "magic" ? "selo" : "saída";
     } else if (game.id === "password") {
-      context.guessed = state.guesses.map(g => ({ code: puzzle.candidates[g.index].join(""), hits: g.hits, text: `${g.hits} no lugar certo` }));
-      context.blank = "·".repeat(puzzle.length);
-      context.candidates = state.status === "playing" ? state.remaining.map(i => ({ index: i, code: puzzle.candidates[i].join("") })) : [];
+      const playing = state.status === "playing";
+      const guessedAt = new Map(state.guesses.map(g => [g.index, g.hits]));
+      const len = puzzle.length;
+      context.guessed = state.guesses.map(g => ({ code: puzzle.shown[g.index], hits: g.hits, text: `${g.hits} de ${len} letras certas` }));
+      context.blank = "·".repeat(len);
+      context.termLines = puzzle.lines.map(parts => parts.map(part => {
+        if (part.k === "word") {
+          const removed = state.removed.includes(part.w);
+          const hits = guessedAt.get(part.w);
+          return {
+            word: true,
+            index: part.w,
+            text: removed ? ".".repeat(len) : puzzle.shown[part.w],
+            removed,
+            guessed: hits !== undefined,
+            title: hits !== undefined ? `Chutada: ${hits} de ${len} letras certas` : removed ? "Apagada por um par de colchetes" : "Chutar esta palavra",
+            live: playing && !removed && hits === undefined
+          };
+        }
+        if (part.k === "pair") {
+          const used = state.used.includes(part.id);
+          return { pair: true, id: part.id, text: `${part.open}${part.text}${part.close}`, used, live: playing && !used, title: used ? "Par já usado" : "Par de colchetes: um bônus (uma vez)" };
+        }
+        return { junk: true, text: part.text };
+      }));
+      context.pairsLeft = puzzle.pairs.filter(p => !state.used.includes(p.id)).length;
     } else if (game.id === "trace") {
       const zone = currentZone(puzzle, state);
       context.zoneLeft = (zone.lo * 100).toFixed(1);
@@ -289,6 +318,11 @@ export class InvasionMinigameApp extends HandlebarsApplicationMixin(ApplicationV
   static #onGuess(event, target) {
     event.preventDefault();
     this.#move({ type: "guess", index: Number(target.dataset.index) });
+  }
+
+  static #onBracket(event, target) {
+    event.preventDefault();
+    this.#move({ type: "bracket", id: Number(target.dataset.id) });
   }
 
   static #onLock(event) {

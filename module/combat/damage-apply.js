@@ -67,7 +67,7 @@ function hpPath(actor) {
  * @param {{absolute?: boolean, shieldExtra?: number, triggeredConditions?: object[], label?: string}} [options]
  *   - Dano Absoluto não passa pelo Escudo pessoal
  */
-export function damageApplyFlags(targetActor, finalDamage, { absolute = false, shieldExtra = 0, shieldMultiplier = 1, shieldPenetration = 0, triggeredConditions = [], label = "", shieldBase = null, elementIds = [], sever = false, bodyPart = null, noBodyPart = false, reactions = [], surface = null, lifeSteal = null, attackerUuid = "", reflected = false } = {}) {
+export function damageApplyFlags(targetActor, finalDamage, { absolute = false, shieldExtra = 0, shieldMultiplier = 1, shieldPenetration = 0, triggeredConditions = [], label = "", shieldBase = null, elementIds = [], sever = false, bodyPart = null, noBodyPart = false, reactions = [], surface = null, lifeSteal = null, attackerUuid = "", reflected = false, skillEffects = null } = {}) {
   if (!targetActor || !hpPath(targetActor)) return {};
   // Corpo imune ao elemento (vantagem ×0) ainda pode gastar um Escudo de outro elemento: o card vale
   // se sobrar dano pro Escudo.
@@ -99,6 +99,9 @@ export function damageApplyFlags(targetActor, finalDamage, { absolute = false, s
         // (um reflexo nunca reflete de novo).
         ...(attackerUuid ? { attackerUuid: String(attackerUuid) } : {}),
         ...(reflected ? { reflected: true } : {}),
+        // Dano que também aplica Efeitos (1.132.0): o plano (de onde refazer a mecânica); os Efeitos caem no Aplicar
+        // e o Desfazer os tira junto (ver skills/hit-effects.js).
+        ...(skillEffects?.sourceUuid ? { skillEffects } : {}),
         // Ferimentos por parte: a parte mirada (senão o Aplicar sorteia) e se o golpe decepa.
         bodyPartId: bodyPart?.id ?? "",
         sever: Boolean(sever),
@@ -429,6 +432,14 @@ async function applyHit(state, factor, { where = null, release = false } = {}) {
   // Refletir (1.123.0): quem reflete devolve a parte do dano a quem atacou, num card novo com Aplicar/Desfazer.
   const reflect = !state.reflected && state.attackerUuid ? await applyReflect(actor, state, { toShield, toHp }) : null;
 
+  // Dano que também aplica Efeitos (1.132.0): caem agora, com o acerto confirmado, pelo mesmo caminho dos Efeitos de uma
+  // Skill Temporária. O registro (o que mudou no alvo) fica no `applied` para o Desfazer.
+  let skillEffects = null;
+  if (state.skillEffects?.sourceUuid) {
+    const { applyHitSkillEffects } = await import("../skills/hit-effects.js");
+    skillEffects = await applyHitSkillEffects(state.skillEffects, actor, { hitDamage: amount });
+  }
+
   // Guarda os valores ANTERIORES, não o aplicado: desfazer restaura o estado exato, sem depender
   // de nada mais ter mexido no HP/Escudo nesse meio-tempo.
   return {
@@ -442,6 +453,7 @@ async function applyHit(state, factor, { where = null, release = false } = {}) {
     bodyPart,
     ...(lifeSteal ? { lifeSteal } : {}),
     ...(reflect ? { reflect } : {}),
+    ...(skillEffects?.record ? { skillEffects: skillEffects.record } : {}),
     ...(surfaces && (surfaces.created.length || surfaces.removed.length) ? { surfacesCreated: surfaces.created, surfacesRemoved: surfaces.removed } : {}),
     ...(reaction ? { reactionNames: reaction.names, reactionConsumed: reaction.consumed, reactionRemoved: reaction.removed, at: Date.now() } : {})
   };
@@ -545,6 +557,11 @@ async function undoHit(state, where = null) {
     update[SHIELD_PATH] = state.applied.previousShield;
     // Os pools voltam como estavam (cards de antes dos pools não têm isso e não precisam).
     if (Array.isArray(state.applied.previousPools)) update[POOLS_PATH] = state.applied.previousPools;
+  }
+  // Os Efeitos que o Aplicar pôs (dano + Efeitos) saem ANTES de a Vida voltar: eles guardam só a diferença deles.
+  if (state.applied.skillEffects) {
+    const { undoHitSkillEffects } = await import("../skills/hit-effects.js");
+    await undoHitSkillEffects(actor, state.applied.skillEffects);
   }
   // `nihilityUndo`: se este golpe derrubou o alvo, a queda é desfeita inteira (sem Inconsciente).
   await actor.update(update, { nihilityUndo: true });

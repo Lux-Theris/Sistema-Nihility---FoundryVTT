@@ -9,6 +9,7 @@ import { areaAffectsTarget } from "../combat/area-geometry.js";
 import { rollSkillDamage } from "../combat/damage-roll.js";
 import { applySkillEffects, damageXpMeasures } from "./skill-effects.js";
 import { grantSkillUseXp } from "./skill-xp.js";
+import { hitEffectsPlan } from "./hit-effects-rules.js";
 
 /* -------------------------------------------- */
 /*  Zonas (área persistente na cena)             */
@@ -86,7 +87,10 @@ export async function tickZonesForCombatant(combatant) {
     if (mech.effectType === "damage") {
       // XP por uso: o que a Zona fez neste turno vai pra Skill que a criou (efeitos já creditam
       // dentro de applySkillEffects).
-      const result = await rollSkillDamage(sourceActor, tickMech, label, targetActor);
+      // Dano que também aplica Efeitos (1.132.0): a Zona entrega os Efeitos no Aplicar de cada turno, com 1 rodada de duração.
+      const plan = hitEffectsPlan(tickMech, { sourceUuid: skill.uuid, subSkillIndex: zone.subSkillIndex ?? null, casterUuid: sourceActor.uuid, zoneTick: true });
+      const zoneMech = plan ? { ...(typeof tickMech.toObject === "function" ? tickMech.toObject() : tickMech), hitEffects: plan } : tickMech;
+      const result = await rollSkillDamage(sourceActor, zoneMech, label, targetActor);
       await grantSkillUseXp(skill, damageXpMeasures(result, targetActor));
     } else if (mech.effectType === "temporary") {
       const zoned = {

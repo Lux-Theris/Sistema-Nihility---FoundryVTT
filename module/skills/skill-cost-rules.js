@@ -148,7 +148,9 @@ export function suggestSkillCost(mech, ctx = {}) {
       points *= w.absolute;
       rows.push({ label: "Dano Absoluto (não se resiste)", value: `× ${fmt(w.absolute)}` });
     }
-  } else if (effectType === "temporary") {
+  }
+  // Os Efeitos pesam igual numa Skill Temporária e numa de dano que também aplica Efeitos (1.132.0): somam ao dano.
+  if (effectType === "damage" || effectType === "temporary") {
     for (const e of m.effects ?? []) {
       const pointsBefore = points;
       const target = e?.target ?? "";
@@ -268,7 +270,7 @@ export function suggestSkillCost(mech, ctx = {}) {
         rows.push({ label: `"Só se…" em ${name}: pesa menos`, value: `× ${fmt(ONLY_IF_COST_FACTOR)}` });
       }
     }
-    if (!(m.effects ?? []).length) rows.push({ label: "Nenhum Efeito", value: "—" });
+    if (effectType === "temporary" && !(m.effects ?? []).length) rows.push({ label: "Nenhum Efeito", value: "—" });
   } else if (effectType === "form") {
     points = w.formFlat;
     rows.push({ label: "Transformação em outra forma", value: fmt(points) });

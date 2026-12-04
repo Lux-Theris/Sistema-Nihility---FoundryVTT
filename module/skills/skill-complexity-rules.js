@@ -47,7 +47,8 @@ export function skillComplexity(mech) {
     if (points > 0) parts.push({ label, points });
   };
   const effectType = m.effectType ?? "none";
-  const effects = effectType === "temporary" && Array.isArray(m.effects) ? m.effects : [];
+  // Dano que também aplica Efeitos (1.132.0) conta os Efeitos como uma Skill Temporária.
+  const effects = (effectType === "temporary" || effectType === "damage") && Array.isArray(m.effects) ? m.effects : [];
   add("efeitos", effects.length * W.effect);
   add("Condições", effects.filter(e => e?.conditionId).length * W.condition);
   add("“Só se…” nos efeitos", effects.filter(e => e?.target !== "push" && hasOnlyIf(e?.onlyIf)).length * W.onlyIf);

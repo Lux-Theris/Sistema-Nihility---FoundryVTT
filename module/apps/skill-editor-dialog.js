@@ -183,7 +183,8 @@ export function mechanicSummaryFor(mech) {
     const elLabels = (mech.damageElements ?? [])
       .map(id => getActiveDamageElements().find(el => el.id === id)?.label)
       .filter(Boolean);
-    return `Dano: ${mech.damageFormula || "(sem fórmula)"}${mech.isMagicDamage ? " · Mágico" : ""}${elLabels.length ? ` · ${elLabels.join("+")}` : ""}`;
+    const extra = (mech.effects ?? []).length;
+    return `Dano: ${mech.damageFormula || "(sem fórmula)"}${mech.isMagicDamage ? " · Mágico" : ""}${elLabels.length ? ` · ${elLabels.join("+")}` : ""}${extra ? ` · + ${extra} efeito${extra === 1 ? "" : "s"}` : ""}`;
   }
   if (mech.effectType === "temporary") {
     const count = (mech.effects ?? []).length;
@@ -679,6 +680,9 @@ function buildEffectsPanelHtml(data, ctx) {
   const { energyLabel } = ctx;
   return `<div class="mechanic-panel se-temp-panel">
         <div class="field-hint-label">Efeitos <span class="hint-inline" style="display:inline;">(pode combinar quantos alvos quiser)</span></div>
+        <p class="hint-inline se-damage-effects-note" style="display:${data.effectType === "damage" ? "block" : "none"};">
+          Junto do dano: estes Efeitos caem no alvo quando o Mestre clica Aplicar no card de dano (sem Aplicar, nada cai; o Desfazer do card tira os dois). Empurrar/Puxar, Espaço e Cria superfície não saem por aqui.
+        </p>
         <p class="hint-inline se-temp-upkeep-note" style="display:${data.hasUpkeep ? "block" : "none"};">
           Habilidade Ativa marcada acima: todo Efeito abaixo (buff/debuff comum OU Periódico/
           Veneno/cura) dura até desativar em vez da "Duração (rounds)" configurada — Periódico
@@ -687,7 +691,7 @@ function buildEffectsPanelHtml(data, ctx) {
         <div class="effect-list-header"><span>Alvo</span><span>Quantidade</span><span>Duração (rounds)</span><span></span></div>
         <ol class="sub-list effect-list se-effect-list"></ol>
         <a class="config-add-row se-add-effect">+ Efeito</a>
-        ${strikesHtml(data, "T")}
+        <div class="se-temp-strikes">${strikesHtml(data, "T")}</div>
         <p class="hint-inline">
           Quantidade negativa = debuff/drawback. Escudo ignora Duração (some só ao absorver dano).
           Condição dá ícone reconhecível no token (opcional). "Periódico" (só HP/${energyLabel}) aplica a
@@ -932,7 +936,12 @@ function setupMechanic(root) {
     if (predationPanel) predationPanel.style.display = value === "predation" ? "flex" : "none";
     if (rerollPanel) rerollPanel.style.display = value === "reroll" ? "flex" : "none";
     damagePanel.style.display = value === "damage" ? "flex" : "none";
-    tempPanel.style.display = value === "temporary" ? "flex" : "none";
+    // Dano que também aplica Efeitos (1.132.0): o painel de Efeitos aparece nos dois; os Golpes são os do painel de Dano.
+    tempPanel.style.display = value === "temporary" || value === "damage" ? "flex" : "none";
+    const tempStrikes = tempPanel.querySelector(".se-temp-strikes");
+    if (tempStrikes) tempStrikes.style.display = value === "damage" ? "none" : "";
+    const damageNote = tempPanel.querySelector(".se-damage-effects-note");
+    if (damageNote) damageNote.style.display = value === "damage" ? "block" : "none";
   }
   mechanicSelect.addEventListener("change", applyMechanic);
   applyMechanic();
@@ -1428,7 +1437,7 @@ function readSkillEditorForm(root, lockTier) {
     damageElements:
       effectType === "damage" ? readPickerField(root.querySelector(".se-damage-elements")) : [],
     effects:
-      effectType === "temporary"
+      effectType === "temporary" || effectType === "damage"
         ? Array.from(root.querySelectorAll(".se-effect-list .effect-row")).map(row => ({
             target: row.querySelector(".se-effect-target").value,
             elementId: row.querySelector(".se-effect-element-id")?.value ?? "",

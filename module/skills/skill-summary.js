@@ -96,6 +96,14 @@ function describeEffectCore(entry, ctx) {
   return condition ? `${condition} (${text})` : text;
 }
 
+/** Os Efeitos da mecânica numa frase: os `limit` primeiros ligados por " e ", e "+N" para o resto. "" sem Efeitos. */
+export function effectsText(mech, ctx, limit = 2) {
+  const effects = (mech.effects ?? []).map(e => describeEffect(e, { ...ctx, range: Number(mech.range) || 0, level: Number(mech.level) || 0, chanceBonus: mech.chanceBonus ?? ctx.chanceBonus })).filter(Boolean);
+  if (!effects.length) return "";
+  const shown = effects.slice(0, limit).join(" e ");
+  return effects.length > limit ? `${shown} +${effects.length - limit}` : shown;
+}
+
 /** O que a mecânica faz, sem alvo nem custo. Null = Descritiva. */
 function describeMechanic(mech, ctx) {
   if (mech.effectType === "damage") {
@@ -103,14 +111,11 @@ function describeMechanic(mech, ctx) {
     const elements = (mech.damageElements ?? []).map(id => ctx.elements?.[id] ?? id);
     const kind = mech.isAbsoluteDamage ? " absoluto" : mech.isMagicDamage ? " mágico" : "";
     const drain = Number(mech.lifeSteal) > 0 ? `, drena ${Math.round(Number(mech.lifeSteal))}% como Vida` : "";
-    return `${formula}${elements.length ? ` de ${elements.join(" + ")}` : ""}${kind}${drain}`;
+    // Dano que também aplica Efeitos (1.132.0): "… e aplica Lentidão, Veneno" (os Efeitos caem no Aplicar do dano).
+    const applies = effectsText(mech, ctx, 2);
+    return `${formula}${elements.length ? ` de ${elements.join(" + ")}` : ""}${kind}${drain}${applies ? ` e aplica ${applies}` : ""}`;
   }
-  if (mech.effectType === "temporary") {
-    const effects = (mech.effects ?? []).map(e => describeEffect(e, { ...ctx, range: Number(mech.range) || 0, level: Number(mech.level) || 0, chanceBonus: mech.chanceBonus ?? ctx.chanceBonus })).filter(Boolean);
-    if (!effects.length) return "efeito";
-    const shown = effects.slice(0, 2).join(" e ");
-    return effects.length > 2 ? `${shown} +${effects.length - 2}` : shown;
-  }
+  if (mech.effectType === "temporary") return effectsText(mech, ctx, 2) || "efeito";
   if (mech.effectType === "analysis") return "analisa um alvo";
   if (mech.effectType === "predation") return "preda um alvo derrotado";
   if (mech.effectType === "reroll") return rerollSentence(mech);

@@ -117,20 +117,20 @@ Os botões compartilhados são os da tabela do lote 1 (`size`, `length`, `second
 |---|---|---|
 | Sequência | grade = size, sequência = length, tentativas = attempts | 5×5, 4, 3 |
 | Circuito | colunas = size (4 a 7), linhas = size-1 (3 a 6), curvas do caminho = length-1 (1 a cols-1), folga de giros = 2 × attempts | 5×4, 3 curvas, giros = necessários + 6 |
-| Senha | símbolos por código = size-1 (3 a 6), candidatas = length+2 (4 a 9), chutes = attempts+1 | 4 símbolos, 6 candidatas, 4 chutes |
+| Senha | **tabela própria por delta** (`PASSWORD_ROWS` em `minigames.js`, ver "Senha refeita"): palavras, letras, chutes errados permitidos e as alavancas de pista | 12 palavras de 6 letras; o 2º erro perde |
 | Rastreio | acertos seguidos = length-1 (2 a 5, no máximo o que cabe em 80% do tempo no pior caso de espera), faixa = 0,30 - 0,03 × size (0,08 a 0,26), sinal = 0,35 + 0,05 × size trilhas/s, tentativas = attempts | 3 acertos, faixa 15%, 0,6 trilha/s, 3 tentativas |
 
 `resultAttempts`: o card continua dizendo "usou N de M tentativa(s)" com M = `difficulty.attempts`; nos jogos com outro orçamento (giros, chutes) as falhas entram na proporção do orçamento do jogo, mais 1 se venceu (na Sequência é exatamente o de antes).
 
 ### Regras de cada jogo
 - **Circuito** (prancha: "Fluxo"). Peças reta, curva e T (T só de enfeite). Entrada à esquerda de uma linha, saída à direita de outra. **Jogada:** clicar numa peça a gira 90° à direita e **gasta um giro** (qualquer peça, inclusive fora do caminho). Ligar a entrada à saída (busca em largura a partir da entrada; as peças que já recebem corrente ficam verdes) vence, mesmo na última jogada. Zerar os giros sem ligar = falha "tentativas". Solúvel por construção: o gerador planta um caminho (colunas com subida/descida sorteadas, sem repetir casa), põe retas/curvas e embaralha só o caminho; giros = soma do que o caminho pede + folga; nunca começa ligado. Mágica: "Canais de mana", fonte e selo, peças douradas.
-- **Senha** (prancha: "Palavra de comando"). **Jogada:** escolher uma candidata. Ela diz **quantos símbolos estão no lugar certo**, sai da lista, e saem com ela as candidatas que não combinam com esse número (a lista só mostra as que ainda podem ser a resposta). Chute errado **gasta um chute**; acertar vence; chutes zerados = falha. Solúvel por construção: o gerador sorteia (resposta + variações dela com 1 a todos os símbolos trocados) até o **pior caso** de chutes coerentes (`worstCaseGuesses`, minimax) caber nos chutes; se não achar, encolhe a lista (com K ≤ chutes o pior caso é K). Como a lista só tem coerentes, qualquer ordem de chutes vence. Tecnológica: dígitos hexadecimais; mágica: glifos ("O nome verdadeiro").
+- **Senha** (prancha: "Palavra de comando"; refeita na 1.130.0, ver "Senha refeita (1.130.0)" no fim): terminal estilo Fallout com palavras escondidas no lixo.
 - **Rastreio** (prancha: "Sintonia"). O sinal é uma onda triangular (vai e volta) a `speed` trilhas por segundo, contada desde que a janela abriu (`performance.now`). **Jogada:** travar (Espaço ou o botão) no instante; dentro da faixa é um acerto, e os acertos precisam ser **seguidos**; fora da faixa a sequência zera e **gasta uma tentativa**. A faixa muda de lugar a cada trava (lista de centros sorteada pela semente). Vencer = `hits` acertos seguidos; tentativas zeradas = falha. Solúvel por construção: toda faixa fica inteira dentro da trilha e o sinal passa por todo ponto a cada meio ciclo (`perfectLockTime`). Mágica: "Fio de mana", dourado.
 - **Sorteado:** `drawMinigame("random", seed)` com a semente do uso (`plan.seed`), um dos quatro.
 
 ### Decisões que a prancha não cobria
 - A prancha mostra "giros 9" no Circuito, "chutes 2/4" na Senha e "acertos 1/3" no Rastreio; o contador do topo mostra o que resta (`giros 9/12`, `chutes 3/4`, `tentativas 2/3`) e o Rastreio mostra os acertos numa linha própria acima da trilha.
-- A prancha usa palavras (FALCAO, FAROIS) na Senha; seguimos o pedido do dono de **dígitos/hexadecimais e glifos**, pelo mesmo mecanismo (posição certa).
+- A prancha usa palavras (FALCAO) na Senha; na 1.128.0 fizemos dígitos/hexadecimais e glifos, e na 1.130.0 voltamos às palavras (terminal), com glifos na pele mágica.
 - Rastreio: a prancha não diz o que custa errar; escolhemos zerar a sequência e gastar uma tentativa (o contador de tentativas é o do quadro comum).
 - O Circuito não tem "recomeçar" (não existe estado limpo a que voltar sem gastar giros); só a Sequência tem o botão.
 - O jogador pode ter a tecla Espaço capturada enquanto a janela do Rastreio está aberta (captura no documento, removida ao fechar).
@@ -143,7 +143,7 @@ Nada disto foi testado num Foundry real (só as regras puras têm teste); a sens
 
 - Circuito mágico (Canais de mana) com fios dourados (`tileSvg` recebe a pele); a dica diz "Entrada à esquerda, saída à direita" sem repetir o rótulo.
 - Card do Circuito: "usou N de M" conta só os giros **além** dos que o caminho precisa (`resultAttempts`); a vitória perfeita mostra 1.
-- Observado e em aberto (dono decide): a **Senha nunca se perde por chutes** — o gerador garante que o pior caso cabe nos chutes e a lista só mostra candidatas coerentes, então só o tempo e o Desistir derrubam.
+- (Resolvido na 1.130.0) A Senha antiga nunca se perdia por chutes; a nova perde (ver a simulação em "Senha refeita").
 
 ## Lote 3 (1.129.0): Região Terminal · Selo e o Hackear de nave
 
@@ -191,3 +191,30 @@ Um Terminal com Preparo (upload) executa o sucesso no começo do upload, não no
 - Abordagem: o card recusado dizia "Recusado. Recusado."; o Mestre que aperta Hackear/Desligar não recebe mais "Pedido enviado ao Mestre".
 - Em aberto (pequenos): card virado mostra "sobrou 0:00 … usou 0 de 3"; o Alarme pela Voz do Mundo traz o rodapé "Mensagem privada"; um uso contra Terminal ainda posta "usou X" com Desfazer uso; a lista "o que invadir?" usa o nome da Região, não o do comportamento. Mesmo modelo de confiança do lote 1: o resultado do minigame (`result`, `hackResult`) vem do cliente de quem invade.
 - **Nível de quem hackeia uma nave (dono, 28/11):** o da melhor Habilidade de Invasão tecnológica instalada na ficha (`hackerLevel`, `hackerLevelFrom` pura), ou 1 sem nenhuma; vale no cliente (minigame) e no Mestre (`shipHackGate` recalcula com a ficha).
+
+## Senha refeita (1.130.0, decisão do dono 28/11: terminal estilo Fallout com o bônus dos colchetes)
+
+A Senha de 1.128.0 era fácil demais (a lista riscava sozinha o impossível e o gerador garantia vitória: 0% de derrota até "difícil"). Agora (`invasion/password-rules.js`, puro, `test/invasion-minigames.test.mjs`):
+- **A tela.** Linhas de 28 caracteres de "lixo" (tecnológica: pontuação; mágica: sinais soltos) com 10 a 16 **palavras-código** no meio (no máximo 2 por linha). Uma é a senha, sempre entre elas; as palavras são todas distintas. Clicar numa palavra é um **chute**. O único retorno é a **semelhança** ("3 de 6 letras certas": a mesma letra na mesma posição, `likeness`). **Nada é riscado sozinho**; o histórico de chutes (palavra + semelhança) fica à vista abaixo do terminal; uma palavra chutada fica riscada e não se chuta de novo.
+- **Palavras.** `WORDS` por tamanho 5 a 8 (de 41 a 51 por tamanho, pt-BR sem acento em maiúsculas), a senha é uma sorteada e entre 0 e 40% das outras são "pistas" (parecidas com ela, ao menos 1 letra no lugar). Pele mágica: cada letra vira um glifo rúnico (`GLYPH_ALPHABET`, A-Z 1 para 1), "nomes verdadeiros"; a semelhança é idêntica. Sem garantia de vitória por construção: só que a senha está na lista e que a semelhança a distingue (só ela tem semelhança = tamanho).
+- **Bônus dos colchetes.** Pares `[ ]`, `( )`, `{ }`, `< >` num trecho de lixo da **mesma linha**, em volta de lixo puro (2 ou mais símbolos entre as pontas; o par nunca atravessa uma palavra). 2 a 5 pares por tela (`round(palavras/3)`). Cada par vale uma vez. Efeito sorteado na geração (semente): 75% **tira uma palavra errada** (nunca a senha, nem uma já chutada; vira pontos), 25% **devolve um chute gasto**. Sem chute para devolver, tira uma palavra no lugar; sem palavra errada para tirar, o par se perde ("empty"). O par não gasta chute. Jogada `{type:"bracket", id}`; tira-palavra sorteia por semente + estado (determinístico).
+- **Chutes.** `chutes` = quantos chutes **errados** a partida aguenta; o que acerta não gasta (o número do dono conta o chute que acerta, então fácil 5 = 4 errados). Estourou = derrota; o contador do topo mostra "chutes 3/3", e o card diz "usou N de M" como nos outros jogos. `refunds` (chutes devolvidos) abate dos erros.
+- **Dificuldade** (`PASSWORD_ROWS`, índice = delta da defesa contra o nível, -3 a 3; fora disso fica na ponta). `spread` (0 a 1) escolhe palavras que não dividem letras entre si e `loner` faz da senha a palavra mais solitária: pistas fracas = mais difícil. Perda simulada de quem joga bem (escolhe ao acaso uma palavra coerente com todas as semelhanças e **ignora os colchetes**; 20 mil partidas por linha):
+
+| delta | palavras x letras | erros que derrubam (o N-ésimo erro perde) | spread / pistas / solitária | perde (acaso) |
+|---|---|---|---|---|
+| -3 (muito fácil) | 10 x 5 | 4 | 0 / 40% / não | 3,0% |
+| -2 (fácil) | 10 x 5 | 3 | 0 / 40% / não | 21,2% |
+| -1 (fácil) | 11 x 5 | 3 | 0 / 40% / não | 24,3% |
+| 0 (médio) | 12 x 6 | 2 | 0 / 40% / não | 64,9% |
+| 1 (difícil) | 13 x 6 | 2 | 0,3 / 40% / não | 67,6% |
+| 2 (difícil) | 14 x 7 | 2 | 0,7 / 20% / sim | 76,2% |
+| 3 (muito difícil) | 16 x 8 | 2 | 1 / 0% / sim | 78,9% |
+
+**Dono (03/12): mais difícil.** A coluna "perde" é de um jogador simulado que escolhe ao acaso entre as palavras ainda possíveis e ignora os colchetes; uma pessoa pensando e usando os colchetes perde bem menos. Por isso cada linha perdeu um erro permitido.
+
+  Decisão tomada: a sugestão do dono para o muito difícil (3 chutes) vira **3 errados** (4 chutes no sentido dele), porque com 2 errados quem joga bem perde ~70% mesmo com as pistas mais fracas; e as pistas fracas (`spread`/`loner`) é que levam o muito difícil à faixa de 40 a 60%. O jogador que usa os colchetes se sai melhor que a simulação.
+- A janela (`apps/invasion-minigame.js`, `.hbs`, `styles/21-invasion.css`): o terminal é um bloco monoespaçado (`.inv-term`, uma `div` por linha com `white-space: pre`), palavras e pares são `<button>` em linha com altura livre e cor explícita; a ajuda e o contador vêm de `gameCopy`. Casco, relógio, Desistir/Esc, broadcast e o card não mudaram.
+- Ao mexer: o `minigameParams("password", d)` lê `d.delta` (não mais `size/length/attempts`); uma palavra nova vai em `WORDS` no tamanho certo (o teste confere tamanho, maiúsculas e unicidade) e a tabela muda em `PASSWORD_ROWS` (rode a simulação: um script que joga "palavra coerente ao acaso" por linha).
+
+**Sessão 19 (03/12):** no jogo, `chutes` = o número do erro que derruba (médio 2 = o **segundo** erro perde; o contador mostra "chutes 2/2" e cai a cada erro). A simulação e a tabela acima já mediam isso. Um "jogador que raciocina" (colchetes primeiro, só palavras coerentes) venceu **6 de 12** partidas médias com cliques reais. Pequeno, em aberto: vitória com 1 erro aparece como "usou 3 de 3" (escala do card); o uso contra Terminal posta "usou X" no chat.

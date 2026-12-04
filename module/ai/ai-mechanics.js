@@ -48,7 +48,7 @@ export function mechanicsGuide(catalogs = {}) {
     .join(", ");
   return [
     'Mecânica de Skill, no campo "mechanics": {',
-    '  "effectType": "none" (só descritiva) | "damage" | "temporary" (buffs/debuffs/Condições/cura/veneno),',
+    '  "effectType": "none" (só descritiva) | "damage" (pode levar também "effects": caem no alvo quando o dano é aplicado, ex.: golpe que dá Lentidão) | "temporary" (buffs/debuffs/Condições/cura/veneno),',
     '  "cost": número (Mana gasta ao usar), "hasUpkeep": boolean (liga/desliga), "upkeepCost": número por rodada,',
     '  "cooldown": rodadas de recarga depois de usar (0 = nenhuma), "prepTurns": rodadas de preparo antes de disparar (0 = na hora),',
     '  "range": alcance em metros (0 = sem limite; projéteis 10–30, toque 1.5), "areaOrigin": "caster" (a forma sai de quem lança) | "free" (posta onde quiser), "areaFreeLevel": nível a partir do qual vira livre (0 = nunca), "areaAffects": quem a área/Zona atinge — "all" | "notCaster" | "allies" (quem lança e aliados; curas/buffs) | "enemies" (só inimigos) | "othersExceptTarget" (todos menos quem lança e o alvo escolhido),',
@@ -190,10 +190,13 @@ export function sanitizeSkillMechanics(raw = {}, catalogs = {}, { isValidFormula
     }
   }
 
-  if (effectType === "temporary") {
+  // Dano que também aplica Efeitos (1.132.0): os Efeitos caem no Aplicar do dano. Os que mexem no mapa não saem por aí.
+  if (effectType === "temporary" || effectType === "damage") {
     const effects = [];
+    const damageEffects = effectType === "damage";
     for (const e of Array.isArray(m.effects) ? m.effects.slice(0, 4) : []) {
       if (!e || !NIHILITY.EFFECT_TARGETS.includes(e.target) || String(e.target).startsWith("ship")) continue;
+      if (damageEffects && ["push", "space", "createSurface"].includes(e.target)) continue;
       const conditionId = conditions.has(e.conditionId) ? e.conditionId : "";
       const movementOnly = ["flight", "burrow", "unarmedType", "dispelMagic", "timeRate", "space", "purify"].includes(e.target);
       const surfaceEntry = e.target === "createSurface";
@@ -277,7 +280,7 @@ export function sanitizeSkillMechanics(raw = {}, catalogs = {}, { isValidFormula
       effects.push(entry);
     }
     out.effects = effects;
-    if (!effects.length) effectType = "none";
+    if (!effects.length && !damageEffects) effectType = "none";
   }
 
   if (effectType === "damage" || effectType === "temporary") {

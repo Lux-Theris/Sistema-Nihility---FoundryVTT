@@ -1,4 +1,22 @@
 <div class="effects-list-body">
+  {{#if mind}}
+  <section class="effects-sec nihility-mind-panel">
+    <div class="effects-sec-head">
+      <h3>A mente de {{actorName}}</h3>
+      <span class="nmp-gm-note">só o Mestre vê</span>
+    </div>
+    <div class="nmp-cap">Capacidade <b>{{mind.capacity}}</b></div>
+    <div class="nmp-bar" role="img" aria-label="Desgaste {{mind.strain}} de {{mind.capacity}}">
+      <span class="nmp-strain" style="width: {{mind.strainPercent}}%"></span><span class="nmp-held" style="width: {{mind.heldPercent}}%"></span><span class="nmp-free" style="width: {{mind.freePercent}}%"></span>
+    </div>
+    <div class="nmp-caption">listrado = Desgaste ({{mind.strain}}) · verde = o que sobra para lançar ({{mind.available}}){{#if mind.held}} · azul = seguro pelas Ativas ({{mind.held}}){{/if}}</div>
+    <div class="nmp-tiles">
+      <div class="nmp-tile"><b>Desgaste {{mind.strain}}</b><small>−{{mind.decay}} por rodada · descanso zera</small></div>
+      <div class="nmp-tile"><b>{{mind.magicLabel}} {{#if mind.hasDebuff}}<s>{{mind.magicBase}}</s> <em>{{mind.magicNow}}</em>{{else}}{{mind.magicBase}}{{/if}}</b><small>Desgaste mental (temporário; não mexe na Mana máx)</small></div>
+      <div class="nmp-tile"><b>Seguro pelas Ativas {{mind.held}}</b><small>{{#each mind.heldRows}}{{label}} ({{weight}}){{#unless @last}}, {{/unless}}{{else}}nenhuma Habilidade Ativa que conte{{/each}}</small></div>
+    </div>
+  </section>
+  {{/if}}
   {{#each sections as |section|}}
   <section class="effects-sec">
     <div class="effects-sec-head">

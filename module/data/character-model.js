@@ -137,6 +137,14 @@ function baseActorSchema() {
     }),
 
     /**
+     * Mente (Desgaste mental, 1.133.0): estado, nunca configuração. Só o bloco `mentalStrain` o lê e grava;
+     * desligado, o valor fica guardado como está (magia.md, "Mente mínima").
+     */
+    mind: new fields.SchemaField({
+      strain: new fields.NumberField({ required: true, initial: 0, min: 0 })
+    }),
+
+    /**
      * Pontos de Habilidade disponíveis para criar novas skills (com aprovação do Mestre).
      * Racial e Ultimate ficam de fora dessa economia de propósito (ver SKILL_POINT_TIERS).
      */

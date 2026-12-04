@@ -67,6 +67,7 @@ export const TURN_STEP_IDS = [
   "regeneration",
   "upkeepRemoval",
   "upkeepDrain",
+  "mentalStrain",
   "curses",
   "announce",
   "starshipPower"

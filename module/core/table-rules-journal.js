@@ -83,6 +83,7 @@ export function gatherTableRules() {
         }
       : null,
     features,
+    magicLabel: getAttributeLabel("magic"),
     // Sensores e Abordagem de naves (F1/F2): os números desta mesa.
     sensors: features.shipSensors ? getSensorTuning() : null,
     boardingMargin: features.boarding ? getBoardingDragMargin() : null,

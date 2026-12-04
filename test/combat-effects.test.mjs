@@ -485,7 +485,7 @@ test("Início de turno: a ordem dos passos está congelada", async () => {
   assert.deepEqual(TURN_STEP_IDS, [
     "timeRhythm", "incapacitation", "skillTimers", "deadSnapshot", "contagion", "environment", "radiation",
     "radiationAccrued", "structureContact", "antimagic", "zonesStructures", "zoneCombatant", "surfaces",
-    "surfaceCombatant", "periodicEffects", "regeneration", "upkeepRemoval", "upkeepDrain", "curses", "announce", "starshipPower"
+    "surfaceCombatant", "periodicEffects", "regeneration", "upkeepRemoval", "upkeepDrain", "mentalStrain", "curses", "announce", "starshipPower"
   ]);
   assert.deepEqual(STOPPED_STEP_IDS, ["stoppedTimeEnd", "stoppedZones", "stoppedSurfaces", "stoppedNotice"]);
 });

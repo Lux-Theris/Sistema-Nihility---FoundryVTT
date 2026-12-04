@@ -7,7 +7,7 @@
  *    HP/Mana Máximo mesmo quando o alvo é um atributo); "shield" é somado
  *    direto, sem duração, gasto na mão pelo jogador conforme absorve dano.
  */
-import { SYSTEM_ID, actorToken, sameActor, getActiveStatusConditions, getEnergyLabelForActor, isEnergyPoolEnabled, effectiveSkillCost, isStructureMechanic, manaInvestmentPower, getManaInvestConfig, isMagicUse, isTechUse, technomagicFactor, getTechnomagicPower, isInterferenceEnabled } from "../core/config.js";
+import { SYSTEM_ID, actorToken, sameActor, getActiveStatusConditions, getEnergyLabelForActor, isEnergyPoolEnabled, isMentalStrainEnabled, effectiveSkillCost, isStructureMechanic, manaInvestmentPower, getManaInvestConfig, isMagicUse, isTechUse, technomagicFactor, getTechnomagicPower, isInterferenceEnabled } from "../core/config.js";
 import { manaDensityFor } from "../environment/environment.js";
 import { castPowerFromDensity, densitySustainsMagic } from "../environment/environment-rules.js";
 import { chargeAntimagic, placementTargets, fieldGate, creditManipulation } from "../combat/antimagic.js";
@@ -133,7 +133,7 @@ async function runSkillEffect(sourceActor, skillId, options = {}, timers = { rat
   if (!resolved) return null;
   const ctx = { sourceActor, skillId, options, timers, ...resolved };
 
-  for (const step of [toggleOffIfActive, checkUseBlocks, checkPlaceAndField, checkSpacePlan, checkScryMark, checkReviveTarget, checkInvasionTarget]) {
+  for (const step of [toggleOffIfActive, checkUseBlocks, checkPlaceAndField, checkSpacePlan, checkScryMark, checkReviveTarget, checkInvasionTarget, checkMindLimitStep]) {
     const stop = await step(ctx);
     if (stop) return stop.value;
   }
@@ -349,6 +349,23 @@ async function checkInvasionTarget(ctx) {
 }
 
 /**
+ * Mente mínima (1.133.0), ANTES de pagar: com o Desgaste na capacidade, uma Habilidade que conta (mágica, ou tecnologia de
+ * implante) não se usa; avisa, manda ao Mestre o card do limite (uma vez) e não gasta nada. Bloco desligado: passa direto.
+ */
+async function checkMindLimitStep(ctx) {
+  if (!isMentalStrainEnabled()) return null;
+  const { checkMindLimit } = await import("../magic/mind.js");
+  return (await checkMindLimit(ctx)) ? stopUse(null) : null;
+}
+
+/** Mente mínima: depois de pagar, soma o Desgaste do uso (e a frase de dor de cabeça). Desligado: nada. */
+async function commitMindIfCounted(ctx) {
+  if (!isMentalStrainEnabled()) return;
+  const { commitMindStrain } = await import("../magic/mind.js");
+  await commitMindStrain(ctx);
+}
+
+/**
  * A Invasão acontece DEPOIS de pagar (a falha gasta o custo do mesmo jeito): abre o minigame no cliente de quem usa e
  * espera. Falhou, o uso acaba aqui (devolve `true`: o custo foi gasto e a Recarga conta, e o Desfazer uso continua
  * valendo); deu certo, os efeitos caem pelo caminho de sempre, com XP por uso. Um uso que só começa o Preparo (upload)
@@ -520,6 +537,7 @@ async function startPreparationIfNeeded(ctx) {
   }
   if (firstDue > 0) await sourceActor.update({ [energyValuePath(sourceActor)]: current - firstDue });
   await commitDeviceIfPlanned(ctx);
+  await commitMindIfCounted(ctx);
   if (prepGate.resisted) await creditManipulation(prepGate.skill);
   // Invasão com Preparo (upload, sessão 16): o minigame é jogado AGORA, no cliente de quem usa. O disparo do Preparo roda
   // no Mestre designado no começo do turno e não pode abrir a janela na tela dele. Falhou: o upload nem começa (a 1ª parte
@@ -568,6 +586,7 @@ async function payUseCost(ctx) {
     timers.overdraw = overdraw;
   }
   await commitDeviceIfPlanned(ctx);
+  await commitMindIfCounted(ctx);
   if (hold.resisted) {
     await creditManipulation(hold.skill);
     if (hold.extra > 0) await postAntimagicPaid(sourceActor, label, ` — Manipulação no campo: +${hold.extra} ${getEnergyLabelForActor(sourceActor)}`);

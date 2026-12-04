@@ -11,7 +11,7 @@
 
 /** Campos do Ator fotografados, por tipo (os de Nave são os gravados — Casco/Integridade são Módulos). */
 export const UNDO_VITAL_PATHS = {
-  character: ["system.attributes.hp.value", "system.attributes.energy.value", "system.attributes.shield.value"],
+  character: ["system.attributes.hp.value", "system.attributes.energy.value", "system.attributes.shield.value", "system.mind.strain"],
   ship: ["system.shields.value", "system.shields.rechargeRemaining", "system.powerGrid.capacitor.value"]
 };
 
@@ -155,7 +155,8 @@ const VITAL_LABELS = {
   "system.attributes.hp.value": "Vida",
   "system.attributes.shield.value": "Escudo",
   "system.shields.value": "Escudo",
-  "system.shields.rechargeRemaining": "Recarga do Escudo"
+  "system.shields.rechargeRemaining": "Recarga do Escudo",
+  "system.mind.strain": "Desgaste mental"
 };
 
 /**

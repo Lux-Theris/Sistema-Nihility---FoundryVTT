@@ -81,6 +81,7 @@ import { registerTimeRewind, renderTimeRewind } from "./combat/time-rewind.js";
 import { registerTimeStop } from "./combat/time-stop.js";
 import { registerTraps } from "./environment/traps.js";
 import { registerDevices, removeDeviceGrants } from "./economy/devices.js";
+import { registerMentalStrain } from "./magic/mind.js";
 import { registerInvasion } from "./invasion/invasion.js";
 import { registerTimeChamber } from "./core/time-chamber.js";
 import { registerSpace } from "./combat/space.js";
@@ -280,6 +281,7 @@ Hooks.once("init", () => {
   registerTraps();
   // Placas e programas (Lote 9): card do curto-circuito, fim do "off" com o combate ou o relógio.
   registerDevices();
+  registerMentalStrain();
   // Invasão (1.127.0): o texto "Invasão 0:23" sobre o Token para todos e os botões do card do Mestre.
   registerInvasion();
   registerTimeChamber();

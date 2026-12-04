@@ -16,6 +16,7 @@ import { collectActiveUpkeepSources } from "../skills/upkeep.js";
 import { scryLinesFor } from "../combat/scry.js";
 import { endShipSystemEffect } from "../starship/starship-power.js";
 import { runAsGm } from "../helpers/gm-relay.js";
+import { mindPanelFor } from "../magic/mind.js";
 import { effectAnchors, finiteRemaining, anchorLifetime, PERMANENT } from "../combat/effect-anchors.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -291,6 +292,8 @@ export class EffectsListApp extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     }
 
+    // Mente mínima (1.133.0): só o Mestre vê a capacidade e o Desgaste; a mesa vê só o efeito na Magia.
+    context.mind = isGM ? mindPanelFor(actor) : null;
     context.sections = sections;
     context.isGM = isGM;
     context.actorName = actor.name;

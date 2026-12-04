@@ -546,6 +546,21 @@ export const FEATURES = {
     hint: "EM DESENVOLVIMENTO (Magia, Lote 3): o Trabalho, tarefas que levam turnos em combate e tempo do mundo fora dele. Por enquanto não aparece nada no jogo. Desligar só esconde; nada salvo é apagado.",
     default: false
   },
+  mentalStrain: {
+    setting: "mentalStrainEnabled",
+    name: "Desgaste mental",
+    hint: "Usar magia cansa a mente. Cada Habilidade mágica (e a tecnologia de implantes, a metade) deixa um Desgaste que cresce com o QUADRADO do peso do uso sobre a capacidade de processamento (Magia × 2 + nível da Manipulação de Mana × 10): muitos usos pequenos cansam pouco, poucos usos enormes cansam muito. O Desgaste tira da capacidade que sobra e enfraquece a Magia (efeito temporário, nunca a Mana máxima), cai uma parte por rodada e some no Descanso. Habilidades Ativas seguram uma fatia da capacidade e seguem cansando a cada rodada. Com o Desgaste na capacidade nada que conta se usa mais, e o Mestre decide se a pessoa desmaia. A mesa vê só uma frase de dor de cabeça; os números são do Mestre (janela Efeitos). Desligar só esconde e para de contar; nada salvo é apagado.",
+    default: false,
+    options: {
+      mindMagicFactor: { label: "Capacidade: por ponto de Magia", hint: "Capacidade de processamento = Magia base × isto + nível da Manipulação × o campo seguinte. Padrão 2.", type: "number", default: 2, min: 0 },
+      mindManipulationFactor: { label: "Capacidade: por nível de Manipulação", hint: "Padrão 10.", type: "number", default: 10, min: 0 },
+      mindCapacityFloor: { label: "Capacidade mínima", hint: "Piso da capacidade, para quem tem Magia 0 (um ciborgue) não ficar travado. Padrão 10.", type: "number", default: 10, min: 0 },
+      mindWeightPercent: { label: "Peso de uma Habilidade pronta (% do custo sugerido)", hint: "Quanto uma Habilidade pesa na mente, sobre o tamanho dela (o custo sugerido). Padrão 30.", type: "number", default: 30, min: 0 },
+      mindStrainFactor: { label: "Desgaste por uso (F)", hint: "Desgaste ganho = F × capacidade × (peso ÷ capacidade)². Padrão 0,5.", type: "number", default: 0.5, min: 0 },
+      mindDecayPercent: { label: "Desgaste que passa por rodada (% da capacidade)", hint: "Em combate, por rodada; fora dele, o mesmo por rodada de tempo do mundo (6 s). O Descanso zera. Padrão 10.", type: "number", default: 10, min: 0 },
+      mindTechPercent: { label: "Tecnologia de implante conta (%)", hint: "Programas numa placa dentro do corpo e Habilidades concedidas por implante ou prótese contam este % do peso. Placa fora do corpo e o corpo nativo da Espécie não contam. Padrão 50.", type: "number", default: 50, min: 0 }
+    }
+  },
   scale: {
     setting: "scaleEnabled",
     name: "Escala (Personagem × Nave)",
@@ -661,6 +676,7 @@ const FEATURE_LAYOUT = {
   techCircuits: ["character", "Em desenvolvimento: placas de circuito e programas. Ainda não aparece nada."],
   affinity: ["character", "Em desenvolvimento: afinidade por elemento que desconta Mana. Ainda não aparece nada."],
   workTime: ["world", "Em desenvolvimento: Trabalho em turnos e tempo do mundo. Ainda não aparece nada."],
+  mentalStrain: ["character", "Usar magia cansa a mente: Desgaste, dor de cabeça e um limite."],
   scale: ["combat", "Pessoa contra Nave: o dano cresce ou diminui pela Escala.", true],
   naturalRegen: ["combat", "Mana (e Vida, se configurado) volta um pouco a cada turno.", true],
   skillRange: ["combat", "Alcance em metros para Skills, armas e granadas; Marcas lançam de longe."],

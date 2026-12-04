@@ -1,0 +1,25 @@
+/* Mente mínima (1.133.0): o bloco "A mente de …" da janela Efeitos (só o Mestre) e o card do limite. */
+.nihility-effects-list .nihility-mind-panel { background: rgba(255, 255, 255, 0.03); border: 1px solid var(--nihility-border); border-radius: 6px; padding: 8px 10px; }
+.nihility-mind-panel .nmp-gm-note { font-size: 0.7rem; padding: 1px 8px; border-radius: 10px; background: rgba(232, 193, 112, 0.15); color: #e8c170; border: 1px solid rgba(232, 193, 112, 0.4); }
+.nihility-mind-panel .nmp-cap { color: var(--nihility-text); font-size: 0.85rem; margin: 2px 0 6px; }
+.nihility-mind-panel .nmp-bar { display: flex; height: 16px; border-radius: 8px; overflow: hidden; background: rgba(0, 0, 0, 0.35); border: 1px solid var(--nihility-border); }
+.nihility-mind-panel .nmp-strain { background: repeating-linear-gradient(135deg, #ff8a5c 0 6px, #b5552f 6px 12px); }
+.nihility-mind-panel .nmp-held { background: #5aa9e6; }
+.nihility-mind-panel .nmp-free { background: #6ee7a0; }
+.nihility-mind-panel .nmp-caption { color: var(--nihility-text); opacity: 0.8; font-size: 0.72rem; margin: 4px 0 8px; }
+.nihility-mind-panel .nmp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px; }
+.nihility-mind-panel .nmp-tile { display: flex; flex-direction: column; gap: 2px; padding: 6px 8px; border-radius: 6px; background: rgba(0, 0, 0, 0.25); border: 1px solid var(--nihility-border); color: var(--nihility-text); }
+.nihility-mind-panel .nmp-tile b { font-size: 0.9rem; color: var(--nihility-text); }
+.nihility-mind-panel .nmp-tile s { opacity: 0.6; }
+.nihility-mind-panel .nmp-tile em { font-style: normal; color: #e8c170; }
+.nihility-mind-panel .nmp-tile small { font-size: 0.7rem; opacity: 0.75; color: var(--nihility-text); }
+
+.nihility-mind-card { display: flex; flex-direction: column; gap: 6px; padding: 8px 10px; border-radius: 6px; background: #f1ece0; color: #222; font-size: 13px; border-left: 4px solid #c0392b; }
+.nihility-mind-card h5 { margin: 0; font-size: 14px; color: #222; }
+.nihility-mind-card p { margin: 0; color: #222; }
+.nihility-mind-card small { color: #6d6556; }
+.nihility-mind-card .nmc-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.nihility-mind-card .nmc-actions button { width: auto; height: auto; min-height: 0; line-height: normal; padding: 4px 10px; border-radius: 4px; color: #fff; border: none; cursor: pointer; }
+.nihility-mind-card .nmc-actions .nmc-faint { background: #8e2a22; }
+.nihility-mind-card .nmc-actions .nmc-awake { background: #5b5545; }
+.nihility-mind-card .nmc-actions .damage-applied { color: #2f6b45; }

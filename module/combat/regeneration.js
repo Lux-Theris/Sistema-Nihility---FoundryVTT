@@ -144,6 +144,9 @@ async function applyRest(actor, kind, outcome) {
   // Placas com "Descanso" (Lote 9): a Reserva volta ao máximo, no curto e no completo.
   const { rechargeOnRest } = await import("../economy/devices.js");
   await rechargeOnRest(actor);
+  // Mente mínima (1.133.0): o Descanso zera o Desgaste mental (curto e completo).
+  const { resetMind } = await import("../magic/mind.js");
+  await resetMind(actor);
   if (outcome.healedParts.length) {
     await actor.updateEmbeddedDocuments("Item", outcome.healedParts.map(h => partWrite(actor.items.get(h.id), h.value)).filter(u => u._id));
   }

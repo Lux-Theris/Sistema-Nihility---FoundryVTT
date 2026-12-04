@@ -333,6 +333,25 @@ export function isDeviceNatureEnabled(nature) {
   return nature === "magic" ? isFeatureEnabled("invasionMagic") : isFeatureEnabled("devices");
 }
 
+/** Desgaste mental (Mente mínima). Desligado: sem Desgaste, sem recusa, sem dor de cabeça; nada salvo é apagado. */
+export function isMentalStrainEnabled() {
+  return isFeatureEnabled("mentalStrain");
+}
+
+/** Os números do Desgaste mental (opções do bloco), no formato de `mindTuning` (magic/mind-rules.js). */
+export function getMindTuning() {
+  const read = key => getFeatureOption("mentalStrain", key);
+  return {
+    magicFactor: read("mindMagicFactor"),
+    manipulationFactor: read("mindManipulationFactor"),
+    capacityFloor: read("mindCapacityFloor"),
+    weightPercent: read("mindWeightPercent"),
+    strainFactor: read("mindStrainFactor"),
+    decayPercent: read("mindDecayPercent"),
+    techPercent: read("mindTechPercent")
+  };
+}
+
 /** Invasão tecnológica (cyberdeck e software). Filha de "Placas e programas". */
 export function isInvasionTechEnabled() {
   return isFeatureEnabled("invasionTech");

@@ -195,6 +195,15 @@ const NORMAL_STEPS = {
     when: notDead,
     run: ctx => tickActorUpkeepSkills(ctx.actor, { steps: ctx.steps, notes: ctx.timeNotes })
   },
+  // Mente mínima (1.133.0): depois da manutenção das Ativas. O Desgaste cai uma rodada e cada Ativa que conta soma o dela.
+  mentalStrain: {
+    label: "Falha ao processar o Desgaste mental no início do turno.",
+    when: ctx => !ctx.dead && ctx.actor.type === "character",
+    run: async ctx => {
+      const { tickMindStrain } = await import("../magic/mind.js");
+      await tickMindStrain(ctx.actor, { steps: ctx.steps });
+    }
+  },
   // Maldições (prancha 6): cobram da Mana da vítima depois da regeneração e da manutenção.
   curses: {
     label: "Falha ao processar Maldições no início do turno.",

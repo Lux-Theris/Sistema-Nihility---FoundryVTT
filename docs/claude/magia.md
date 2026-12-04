@@ -61,10 +61,52 @@ Alvos de Efeito que compilam: os 8 atributos de combate, `hp`, `energy`, `heal`,
 
 ## O que vem depois (ordem enxuta de `temp/magia-preparacao.md`, seção 7)
 
-1. **Lote 4 enxuto** (editor com modo lista, círculo no mapa, aba Magia, grimório, aprovação), antes dele **Mente mínima** (Manipulação e Detecção, capacidade simples) e o setting da semente.
+1. **Lote 4 enxuto** (editor com modo lista, círculo no mapa, aba Magia, grimório, aprovação), antes dele **Mente mínima (feita na 1.133.0, ver abaixo)** e o setting da semente.
 2. Marco: **primeira magia jogável** (sessão de teste com um mago).
 3. NPCs magos, depois afinidade (Lote 10), Encantamento, pergaminho, ritual/Colaboração, ilusões (3 tipos), Trabalho (Lote 3) quando precisar.
 4. O **tradutor de volta** (mecânica -> grafo) só entra se o dono pedir (é ele que sustenta os Circuitos-modelo e a repetição -> Skill ao contrário).
+
+## Mente mínima (1.133.0): o Desgaste mental
+
+Bloco `mentalStrain` ("Desgaste mental", grupo Personagem, **desligado por padrão**). Desligado: sem Desgaste, sem recusa, sem frase, sem painel; **nada salvo é apagado** (o `system.mind.strain` e o efeito "Desgaste mental" ficam como estão; o Mestre encerra o efeito pela janela Efeitos). Os números são **opções do bloco** (`FEATURES.mentalStrain.options`, lidas por `getMindTuning()`): `mindMagicFactor` 2, `mindManipulationFactor` 10, `mindCapacityFloor` 10, `mindWeightPercent` 30, `mindStrainFactor` 0,5, `mindDecayPercent` 10, `mindTechPercent` 50.
+
+### Decisões do dono (final)
+
+- **Capacidade** = Magia **base** (`attributes.combat.magic.total`, sem o Desgaste) × 2 + nível da Manipulação de Mana (`manipulationLevelOf`) × 10.
+- **Peso** de uma Habilidade pronta = 30% do tamanho, o tamanho sendo o **custo sugerido** (`suggestSkillCost`, mesmo contexto do editor; sem sugestão, o Custo escrito). `useWeight({kind: "circuit"})` já existe e devolve a complexidade inteira (circuito desenhado na hora; ainda não se lança).
+- **p = peso ÷ capacidade; Desgaste por uso = F × capacidade × p²** (F = 0,5). O quadrado é o ponto: 1% cem vezes cansa muito menos que 70% dez vezes (teste).
+- O Desgaste **tira da capacidade que sobra** (disponível = capacidade − Desgaste − o que as Ativas seguram) e **enfraquece a Magia**: um só Active Effect "Desgaste mental" em `system.attributes.combat.magic.buffDelta` (ADD negativo, proporcional a Desgaste ÷ capacidade; no limite a Magia vai a 0). `buffDelta` nunca entra na Vida/Mana máximas. Criado por `buildEffectChanges`/`createActiveEffects`, reescrito (nunca empilha; cópias a mais são apagadas), sem duração, flag `mentalStrain`.
+- **Recuperação:** cai 10% da capacidade por rodada (no passo `mentalStrain` do início do turno de quem tem Desgaste, depois de `upkeepDrain`); **fora de combate** cai com o tempo do mundo (hook `updateWorldTime`, o mesmo % por rodada, uma rodada a cada `CONFIG.time.roundTime`, 6 s; quem está em combate começado é pulado, o Foundry já conta as rodadas dele); **o Descanso zera** (`applyRest`, curto e completo).
+- **Ativas** (`collectActiveUpkeepSources`) **seguram** o peso delas enquanto ligadas (reduz o disponível) e **somam Desgaste a cada rodada** com a mesma fórmula, no passo de turno.
+- **Quem conta** (`strainSourceFactor`, pura): mágico (`isMagicUse`) 100%; **tecnologia só de implante**, a 50%: programa numa placa que mora num implante instalado (ref `<parte>~<uid>`) ou num Item implante, e qualquer Habilidade concedida por implante/prótese (`grantedBySource` = `<parte>:<n>` de Parte do Corpo, ou Item com `implant.enabled`; `grantSourceIsImplant`). Placa fora do corpo, Skill física não mágica e o corpo nativo da Espécie não contam. O 50% multiplica o **peso** (então o Desgaste cai a um quarto, pelo quadrado).
+- **Limite:** Desgaste ≥ capacidade e nada que conta se usa (passo `checkMindLimitStep`, ANTES de pagar, como `checkReviveTarget`; aviso e nada gasto). O **card sussurrado ao Mestre** "X chegou ao limite da mente" (Desmaiar (Inconsciente) por `knockUnconscious`, ou Deixar acordado) sai **uma vez por cruzamento** (flag `mindLimitCard` no Ator, cai quando o Desgaste volta abaixo da capacidade). Abaixo do limite não há trava: um uso com peso maior que o disponível sai, com muito Desgaste pelo p².
+- **Dor de cabeça:** depois de um uso que conta, o usuário vê o cartão dourado da tela (`showVoiceBanner`, label "Mente", só no cliente de quem usou) com a frase pela carga = peso ÷ disponível **antes** do uso: até 70% nada; 70-90% "uma pressão nas têmporas"; 90-100% "uma dor de cabeça forte"; acima, "a cabeça parece rachar". Sem número nenhum. As Ativas por rodada não dão frase.
+- **Painel do Mestre** (só ele): bloco "A mente de X" no topo da janela Efeitos (`mindPanelFor`, `templates/apps/effects-list.hbs`, `styles/22-mind.css`): capacidade, barra (listrado = Desgaste, verde = sobra, azul = seguro pelas Ativas), Desgaste, Magia de → para, o que as Ativas seguram. O jogador só enxerga o efeito na Magia e a frase.
+- **Desfazer uso:** `system.mind.strain` está em `UNDO_VITAL_PATHS.character` (volta pela diferença) e o efeito volta pelo diff de efeitos.
+
+### Onde fica
+
+| Arquivo | O quê |
+|---|---|
+| `magic/mind-rules.js` | puro: `mindCapacity`, `useWeight`, `strainRatio`, `strainGain`, `clampStrain`, `availableCapacity`, `strainDecay`, `mindDebuff`, `atMindLimit`, `headacheLoad`/`headachePhrase`, `strainSourceFactor`, `grantSourceIsImplant`, `heldWeight`, `mindView`; testes em `test/mind.test.mjs` |
+| `magic/mind.js` | Foundry: `mindStateOf`, `mindPanelFor`, `checkMindLimit`, `commitMindStrain`, `tickMindStrain`, `resetMind`, o efeito (`syncEffect`), o card do limite, `registerMentalStrain()` (no `init`: o card no `renderChatMessageHTML` e o `updateWorldTime`) |
+| `skills/skill-effects.js` | `checkMindLimitStep` (antes de pagar) e `commitMindIfCounted` (no fim de `payUseCost` e no começo do Preparo; o disparo de um Preparo, `prepaid`, não conta de novo) |
+| `combat/turn-start.js` / `turn-start-rules.js` | passo `mentalStrain` em `TURN_STEP_IDS` (depois de `upkeepDrain`) |
+| `combat/regeneration.js` | `applyRest` chama `resetMind` |
+| `core/config/defaults/features.js`, `features.js` | o bloco, as opções, `isMentalStrainEnabled`, `getMindTuning` |
+| `data/character-model.js` | `system.mind.strain` (só Personagem) |
+
+Estado nunca entra nas listas de cópia da Skill. A janela da mesa (Regras desta mesa) e o Glossário falam em termos, sem número ("Desgaste mental").
+
+### Limites conhecidos
+
+- Uma escrita de mente por Ator de cada vez só dentro de um cliente (fila em memória); dois clientes escrevendo juntos (uso do jogador e passo do Mestre) podem se sobrepor, raro.
+- O Desgaste guardado acima da capacidade (a Magia caiu) é lido já cortado na capacidade.
+- Capacidade mínima (`mindCapacityFloor`, 10) é decisão nossa: sem ela quem tem Magia 0 (um ciborgue) ficaria travado para sempre.
+- A frase de dor de cabeça só aparece para quem usou e é dono do Ator (o Mestre vê a de qualquer uso que ele fez).
+- O Desfazer uso de uma Skill já passada de um turno do Mestre não devolve o que o decaimento tirou depois (pela diferença, devolve só o que o uso somou).
+- Não vale ainda: focos paralelos, pergaminho/Trabalho, análise de cristal, peso de Circuito (a função existe; nenhum circuito se lança).
+- Sem checagem no Validar Mundo: o único dado é um número que é cortado ao ler, e nada referencia catálogo.
 
 ## Respostas do dono sobre o Lote 0 (03/12)
 

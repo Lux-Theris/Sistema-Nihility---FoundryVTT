@@ -13,6 +13,8 @@
  * a tradução num sussurro só ao Mestre), o círculo no mapa e, com erro em execução, a retenção dos efeitos num card do
  * Mestre (Falha, Sai torto, Explode).
  */
+import { isWeaponEnchantment } from "./weapon-enchantment-rules.js";
+import { promptWeaponEnchantment } from "./weapon-enchantment.js";
 import { SYSTEM_ID, NIHILITY, isMagicCircuitsEnabled, getManaInvestConfig, getEnergyLabelForActor, actorDisplayName, actorToken } from "../core/config.js";
 import { escapeHtml } from "../helpers/html.js";
 import { reportError } from "../helpers/report.js";
@@ -126,6 +128,7 @@ export async function castCircuit(actor, { circuit, name = "", description = "",
       return false;
     }
 
+    if (isWeaponEnchantment(clean)) return await promptWeaponEnchantment(actor, clean, name, infuse);
     const catalog = getRuneCatalog();
     const validation = validateCircuit(clean, catalog, circuitContext(actor, { forGm: true }));
     const fingerprint = circuitFingerprint(clean);

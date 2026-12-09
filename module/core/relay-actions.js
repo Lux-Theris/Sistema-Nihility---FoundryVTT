@@ -42,8 +42,10 @@ import { RELAY_HANDLERS as invasionTerminal } from "../invasion/terminal.js";
 import { RELAY_HANDLERS as circuitApproval } from "../magic/circuit-approval.js";
 import { RELAY_HANDLERS as circuitCast } from "../magic/cast.js";
 
+import { RELAY_HANDLERS as weaponEnchantment } from "../magic/weapon-enchantment.js";
+
 /** Um objeto por subsistema; a ordem não importa. */
-const ALL_HANDLERS = [worldTime, padLibrary, resistance, skillXp, incapacitation, compendium, skillEffects, creation, playerUploads, forms, borrowedSkills, naming, reroll, structures, forcedMovement, sustainedShields, starshipPower, lights, upkeep, areaEffects, surfaces, shops, shopOnline, loot, playerTrade, space, boarding, devices, invasion, invasionTerminal, circuitApproval, circuitCast];
+const ALL_HANDLERS = [worldTime, padLibrary, resistance, skillXp, incapacitation, compendium, skillEffects, creation, playerUploads, forms, borrowedSkills, naming, reroll, structures, forcedMovement, sustainedShields, starshipPower, lights, upkeep, areaEffects, surfaces, shops, shopOnline, loot, playerTrade, space, boarding, devices, invasion, invasionTerminal, circuitApproval, circuitCast, weaponEnchantment];
 
 /** Registra todas as ações e avisa o Mestre, na tela, se faltar ou sobrar alguma. */
 export function registerAllRelayActions() {

@@ -57,7 +57,8 @@ export const RELAY_ACTION_NAMES = Object.freeze([
   "spaceRegion",
   "timePassedFor",
   "timeSyncRequest",
-  "transformActor"
+  "transformActor",
+  "weaponEnchantment"
 ]);
 
 /** Nomes da lista que não estão em `registered` (Set ou array). */

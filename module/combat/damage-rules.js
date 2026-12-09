@@ -68,7 +68,8 @@ export function resolveDamageParts({ parts, magicDefense = 0, general = 0, resis
     }
 
     const soften = value => Math.min(1, Math.max(0, value)) * (1 - penetration);
-    let remaining = raw * (1 - soften(magicDefense));
+    const magic = soften(part.magicDefense ?? magicDefense);
+    let remaining = raw * (1 - magic);
     const beforeGeneral = remaining;
     remaining *= 1 - soften(generalResist);
     const blockedGeneral = beforeGeneral - remaining;
@@ -82,7 +83,7 @@ export function resolveDamageParts({ parts, magicDefense = 0, general = 0, resis
 
     // `applied`: o quanto cada defesa valeu de fato (já suavizada pela Penetração) — insumo do
     // rastro de dano que só o Mestre vê (describeDamageParts).
-    const applied = { bonus, penetration, magicDefense: soften(magicDefense), general: soften(generalResist), element: soften(elementResist), affinity };
+    const applied = { bonus, penetration, magicDefense: magic, general: soften(generalResist), element: soften(elementResist), affinity };
     if (generalWeak > 0) applied.generalWeak = generalWeak;
     if (elementWeak > 0) applied.elementWeak = elementWeak;
     if (part.reaction && reactionFactor !== 1) applied.reaction = { factor: reactionFactor, label: String(part.reaction.label ?? "Reação") };

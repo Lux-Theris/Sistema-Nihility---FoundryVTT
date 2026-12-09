@@ -80,6 +80,13 @@ Decisão do dono (04/12): o desenho de uma runa é um **símbolo de verdade**, n
 3. Depois (a afinidade, Lote 10, já saiu na 1.137.0): Encantamento, pergaminho, ritual/Colaboração, ilusões (3 tipos), Trabalho (Lote 3) quando precisar.
 4. O **tradutor de volta** (mecânica -> grafo) só entra se o dono pedir (é ele que sustenta os Circuitos-modelo e a repetição -> Skill ao contrário).
 
+## Encantamento de arma (1.138.0)
+
+- Com **Circuitos mágicos** ligados, a Skill de fábrica **Encantamento** permite gravar um encanto permanente numa arma individual do inventário. No editor, **Fixação** troca a runa inicial sem desfazer as ligações. Ligue **Ferir** (com fórmula ou Número) e um único elemento, como Fogo. A runa Mana pode definir o custo. Envie o desenho para aprovação e use **Encantar** no editor, na aba Magia ou no grimório.
+- Fora de combate, escolha uma arma livre, infunda ao menos o custo do circuito e registre o tempo de trabalho combinado com o Mestre. O relay `weaponEnchantment` confere a aprovação, a arma e a reserva do personagem antes de gravar. O valor investido dividido pelo custo multiplica o dano extra.
+- A arma mostra o encanto na própria ficha. Contra Personagem, o dano extra tem dados, elemento e Defesa Mágica próprios, usa as resistências e afinidade do alvo e entra no mesmo card de Aplicar/Desfazer. A Antimagia suprime a parcela extra. A arma encantada fica fora de pilhas.
+- Este lote cobre um encantamento permanente de dano elemental por arma. Temporários, tolerância/desencantar, Desgaste mental da gravação, escopo de armaduras e dano extra contra naves ou em disparos absolutos ficam para outros lotes.
+
 ## Mente mínima (1.133.0): o Desgaste mental
 
 Bloco `mentalStrain` ("Desgaste mental", grupo Personagem, **desligado por padrão**). Desligado: sem Desgaste, sem recusa, sem frase, sem painel; **nada salvo é apagado** (o `system.mind.strain` e o efeito "Desgaste mental" ficam como estão; o Mestre encerra o efeito pela janela Efeitos). Os números são **opções do bloco** (`FEATURES.mentalStrain.options`, lidas por `getMindTuning()`): `mindMagicFactor` 2, `mindManipulationFactor` 10, `mindCapacityFloor` 10, `mindWeightPercent` 30, `mindStrainFactor` 0,5, `mindRecoveryHours` 3, `mindTechPercent` 50.

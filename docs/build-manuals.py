@@ -29,7 +29,7 @@ styles.add(ParagraphStyle(name='CellN',parent=styles['Text'],fontName='UI',fontS
 styles.add(ParagraphStyle(name='QuoteN',parent=styles['Text'],fontSize=9.5,leading=14,leftIndent=12,rightIndent=8,borderColor=GOLD,borderWidth=0,borderPadding=7,backColor=colors.HexColor('#f2eee6')))
 styles.add(ParagraphStyle(name='SmallN',parent=styles['Text'],fontName='UI',fontSize=7.4,leading=10,textColor=PURPLE))
 styles.add(ParagraphStyle(name='CodeN',parent=styles['Text'],fontName='Body',fontSize=7.2,leading=10,backColor=colors.HexColor('#f4f1eb'),borderPadding=6,wordWrap='CJK'))
-styles.add(ParagraphStyle(name='TOCN',parent=styles['Text'],fontSize=9,leading=12,leftIndent=0,firstLineIndent=0,spaceBefore=1,spaceAfter=2))
+styles.add(ParagraphStyle(name='TOCN',parent=styles['Text'],fontSize=8.6,leading=10.5,leftIndent=0,firstLineIndent=0,spaceBefore=0,spaceAfter=1))
 ANCHORS=set()
 
 def slug(s):
@@ -52,6 +52,8 @@ def fmt(s):
     for a,b in {'🎲':'d20','⚡':'','☢':'Radiação','✦':'','✕':'x','✎':'Editar','↩':'Desfazer','⟳':'Recarregar','ⓘ':'(i)','⌊':'[','⌋':']','✔':'Sim','∞':'sem prazo','▸':'>','▾':'v','▲':'+','▼':'-','½':'1/2','↳':'>','−':'-','—':' - ','–':'-','‑':'-'}.items(): s=s.replace(a,b)
     for a,b in {'↺':'Voltar','⏫':'Subir','⏬':'Descer','⏳':'Recarga','⑂':'Dividir','★':'Destaque','⚙':'Concedida','⚠':'Atenção','⛓':'Soltar','✓':'Sim'}.items(): s=s.replace(a,b)
     s=''.join(c for c in s if ord(c)<0x10000)
+    for symbol in ('→','←','↑','↓','⅓'):
+        s=s.replace(symbol,f'<font name="UI">{symbol}</font>')
     return s
 
 class Book(SimpleDocTemplate):
@@ -79,6 +81,9 @@ class Book(SimpleDocTemplate):
 def spot_group(d):
     title=(d.chapter+' '+d.section).casefold()
     for terms,group in [
+        (('placa','programa','invasão','terminal','firewall'),'tecnologia'),
+        (('circuito','grimório','runa','afinidade'),'circuitos'),
+        (('poderes, espaço','poderes espaciais','ritmos do tempo'),'poderes'),
         (('nave','veículo','tripulação','pad','comunicação'),'espaco'),
         (('equipamento','inventário','moeda','recurso','recuperação','vida,'),'recursos'),
         (('skill','habilidade','magia','título','divindade','antimagia'),'magia'),
@@ -140,7 +145,7 @@ class Cover(Image):
         c.setFont('Body',20);c.drawString(M,H-122,self.label)
         c.setStrokeColor(title_ink);c.setLineWidth(1);c.line(M,H-140,M+42,H-140)
         c.setFillColor(INK if bottom>130 else colors.HexColor('#fff8e9'))
-        c.setFont('Body',10);c.drawString(M,48,'EDIÇÃO REVISTA  •  NOVEMBRO 2026')
+        c.setFont('Body',10);c.drawString(M,48,'EDIÇÃO REVISTA  •  DEZEMBRO 2026')
         c.setFont('UI',8);c.drawString(M,30,'Um sistema de RPG de Lux');c.restoreState()
 
 def content(src):
@@ -246,7 +251,7 @@ def build(kind,label):
     story=[Cover(cover,label),PageBreak(),
         Paragraph('Créditos e consulta',styles['H1N']),
         Paragraph('Nihility — '+label,styles['H2N']),
-        Paragraph('Criação do sistema: Lux.<br/>Edição editorial revista em 16 de novembro de 2026.<br/>Regras de referência: 1.84. Foundry VTT 13 e 14.',styles['Text']),
+        Paragraph('Criação do sistema: Lux.<br/>Edição editorial revista em 7 de dezembro de 2026.<br/>Regras de referência: 1.137.0. Foundry VTT 13 e 14.',styles['Text']),
         Paragraph(audience,styles['Text']),
         Paragraph('Como consultar',styles['H2N']),
         Paragraph(consultation,styles['Text']),
@@ -260,7 +265,10 @@ def build(kind,label):
     ANCHORS.clear();ANCHORS.update(slug(plain(x)) for x in re.findall(r'^#{1,6}\s+(.+)$',source,re.M))
     story.append(Paragraph('Primeira sessão',styles['H2N']))
     story.extend(Paragraph(fmt(f'{i}. {step}'),styles['Text']) for i,step in enumerate(starting_steps,1))
-    source=source.split('<!-- LIVRO -->',1)[1] if '<!-- LIVRO -->' in source else source[source.index('## Guia'):]
+    if '<!-- LIVRO -->' in source:
+        source=source.split('<!-- LIVRO -->',1)[1]
+    else:
+        source=source[re.search(r'^## 1\. ',source,re.M).start():]
     story+=content(source)
     doc.multiBuild(story)
     (CACHE/f'layout-{kind}.json').write_text(json.dumps(doc.page_art,ensure_ascii=False,indent=2),encoding='utf-8')

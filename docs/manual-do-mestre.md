@@ -19,6 +19,9 @@ Nihility é um sistema modular de RPG. Este livro apresenta suas regras, exemplo
 - [9. Naves, veículos e tripulação](#9-naves-veículos-e-tripulação)
 - [10. Espaço, perigos e magia](#10-espaço-perigos-e-magia)
 - [11. Aventura — O farol entre mundos](#11-aventura--o-farol-entre-mundos)
+- [12. Circuitos mágicos, Mente e Afinidade](#12-circuitos-mágicos-mente-e-afinidade)
+- [13. Placas, programas e Invasão](#13-placas-programas-e-invasão)
+- [14. Conduzir poderes espaciais e temporais](#14-conduzir-poderes-espaciais-e-temporais)
 - [Apêndice A. Preparar o mundo no Foundry](#apêndice-a-preparar-o-mundo-no-foundry)
 - [Apêndice B. Ferramentas e administração](#apêndice-b-ferramentas-e-administração)
 - [Apêndice C. Solução de problemas](#apêndice-c-solução-de-problemas)
@@ -163,6 +166,20 @@ Deslocamento, Escala e Movimento de naves vêm desligados porque mudam o comport
 
 **Deixar leve.** O botão ao lado dos presets desliga exatamente os blocos marcados **pesado** e não mexe em mais nada. Não é um quarto gênero: vale por cima de qualquer preset, e cada bloco volta pelo interruptor dele.
 
+#### Módulos acrescentados à campanha
+
+Ao atualizar um mundo, confira também as opções abaixo e gere novamente **Regras desta mesa**. Os valores efetivos da campanha aparecem no painel do sistema.
+
+| Tema | Blocos e preparação |
+|---|---|
+| Equipamento | Maestria de arma, Conjuntos, Lojas, Placas e programas. Prepare tipos, peças, estoque e recarga. |
+| Campo de batalha | Reações, Superfícies, movimento em altura, Sentidos e Interferência. Confira elementos e efeitos das Condições. |
+| Capacidades especiais | Formas, Nomeação, Predação, Sorte, Rerrolar, Espaço e Tempo. Confira custos, moldes e destinos. |
+| Mundo | Armadilhas, Relógio, calendário e configuração herdada de pastas de cenas. |
+| Naves | Sensores, camuflagem, teletransporte, acoplagem e grupo de abordagem. Prepare os módulos com as funções corretas. |
+| Invasão | Versões tecnológica e mágica, placas/focos, programas e Terminais/Selos. |
+| Magia | Circuitos mágicos, Desgaste mental e Afinidade elemental. Começam como escolhas próprias para a mesa. |
+
 #### Presets de campanha
 
 No topo de Módulos do Sistema há três botões. Um preset liga/desliga blocos de uma vez e **substitui** alguns catálogos pelo conteúdo pronto dele:
@@ -175,7 +192,6 @@ No topo de Módulos do Sistema há três botões. Um preset liga/desliga blocos 
 | **Catálogo de Tipos de Dano** | fantasia | energia (Star Trek) + fantasia | fantasia + energia |
 | **Catálogo de Categorias de Módulo** | (não mexe) | estilo Star Trek | estilo Star Trek |
 
-> Aplicar Sci-Fi ou Misto **troca** a lista de Tipos de Dano e de Categorias de Módulo do mundo. Se você personalizou essas listas, use **Exportar Configurações** antes.
 
 ## 3. Personagens, NPCs e criaturas
 
@@ -737,7 +753,9 @@ Recompensas mostram o que a campanha valoriza. Separe XP do personagem, XP das S
 
 ![Ciclo de níveis de Habilidade](img/ciclo-nivel-skill-livro.svg)
 
-Configurável em Regras da Mesa. O ciclo é fixo para que qualquer jogador saiba o que o próximo nível dá. Tudo é multiplicativo — um desconto subtrativo chegaria ao piso em 5 níveis e deixaria o resto da curva inútil. Com os padrões, o Custo chega ao piso por volta do nível 24; a partir daí, níveis de Desconto viram Poder.
+Configure Poder, Desconto e Chance nas Regras da Mesa. O padrão usa dois avanços de Poder, dois de Desconto e um de Chance. O passo de Chance só participa se a Skill possui probabilidades elegíveis. Cada nível de Chance distribui dez pontos entre as que ainda estão abaixo de 100%.
+
+Desconto com custo no piso pode virar Chance. Chance completa pode virar Desconto. Quando ambos chegam ao limite, a Skill alcança o máximo e o aplicativo indica a Evolução. Uma Skill sem custo nem probabilidades permanece sem limite, com Poder a cada avanço. A marca **Sem limite**, reservada ao Mestre, permite outro tratamento. Evolução e Fusão preservam a melhor chance correspondente das Skills de origem.
 
 ### Resistência que aprende
 
@@ -931,6 +949,22 @@ Bônus de atributo de item **nunca** entram no pool de d20 nem na Vida/Mana: som
 
 ---
 
+### Maestria, Conjuntos e Lojas
+
+Configure o catálogo de **Tipos de arma** e decida entre a leitura simples e a detalhada. Maestria é uma Skill passiva mundana. O padrão acrescenta 5% de dano por nível até o 10, com fator 1,5 para subtipo na leitura detalhada. A melhor cobertura vale para o ataque. Maestrias evoluídas usam o bônus fixo configurado. Granadas e armas de Nave ficam fora desse bônus na implementação atual.
+
+O botão de rolagem de ataque da arma acrescenta a Maestria pertinente ao Atributo. O botão **Atacar** resolve o dano. Uma Skill de **Golpe de arma** pode exigir o tipo equipado. Confira os dois componentes ao preparar uma arte marcial ou uma técnica de espada.
+
+O catálogo de **Conjuntos** associa peças a faixas de bônus. Em Personagens, contam equipamento equipado e implantes instalados. Em Naves, contam módulos instalados. Cópias da mesma peça contam uma vez, peças suprimidas deixam de contar e as faixas alcançadas somam. Bônus de Atributo do conjunto seguem o tratamento de Item e entram por fora na rolagem.
+
+![Uma compra fornece recursos para a próxima operação.](img/loja-expedicao.png)
+
+Prepare a aba **Loja** de um Personagem para definir sua operação, estoque, preços e acesso. Use **Mostrar aos jogadores** quando for apresentar a vitrine comum. Uma máquina automática abre a interface de venda pertinente. Confira a distância de interação e o estoque pelo jogador antes da sessão.
+
+Trocas entre jogadores exigem o aceite dos dois lados da oferta atual. O Mestre recebe o histórico e as opções de resolução. Pilhas e corpos saqueáveis oferecem outra origem de itens. **Depósitos** guardam entregas por destinatário. Um personagem de jogador Caído e vivo conserva a proteção contra saque do corpo.
+
+Para compras pelo PAD, configure rede, loja online e destino de entrega. Produtos físicos podem exigir depósito e prazo pelo relógio do mundo. Produtos digitais podem ser recebidos imediatamente. Configure **Entregas vão para** na cena ou na pasta para estabelecer o depósito pertinente.
+
 ## 9. Naves, veículos e tripulação
 
 Prepare a nave como uma combinação de capacidades e limitações que a tripulação entende. A distribuição de energia, o dano em camadas e as condições dos Módulos devem criar escolhas visíveis, não apenas contas que o grupo precisa aceitar sem compreender.
@@ -1081,6 +1115,20 @@ O PAD pode apoiar a comunicação e a consulta durante a campanha. Combine sua p
 
 ---
 
+### Sensores, assinatura e abordagem
+
+![A tripulação acompanha o contato antes de se aproximar.](img/ponte-sensores.png)
+
+Instale um módulo com função **Sensor** e configure alcance, Resolução e consumo. Uma nave sem Sensor conserva a visibilidade comum. Uma nave com Sensor instalado e indisponível pode ficar sem leitura. O modo passivo reduz alcance e Resolução conforme as opções da campanha.
+
+A detecção padrão compara a distância com **alcance atual × assinatura do alvo ÷ 100**. A assinatura reúne Porte, energia, disparos e capacidades pertinentes. A Interferência da cena reduz a leitura. A aba Sensores oferece contatos, **Escanear** e os dados revelados pela Resolução contra a proteção do alvo.
+
+Últimos contatos envelhecem em rodadas de combate. Fora de combate, revise a situação narrativamente e atualize os contatos antes de uma decisão que dependa deles. Camuflagem e bloqueio de escaneamento são funções de módulos que precisam ser preparadas.
+
+Para **Acoplar**, confira proximidade e a via disponível, como Trator ou Escudo em zero. Mover uma nave acoplada pode provocar o teste de arrasto. No **Grupo de abordagem**, confira personagens, salas e o módulo que será afetado.
+
+**Sabotar** rola a arma ou o desarmado do abordador e atinge a Vida do módulo pelo fluxo de abordagem. **Hackear** pode usar Invasão tecnológica. Uma Região **A bordo** associa uma área do mapa a uma nave e sala de módulo, com ações permitidas. O teletransportador pode inserir a equipe no grupo de abordagem, enquanto a movimentação para um mapa interno exige preparar os Tokens e a cena.
+
 ## 10. Espaço, perigos e magia
 
 ![Avaliar o terreno antes de atravessar.](img/perigo-expedicao.png)
@@ -1153,6 +1201,16 @@ Quem está exposto ganha **Irradiado (N)** (um efeito, nível no ícone). Abaixo
 Em combate, conta no início do turno de cada Personagem. **Fora de combate**, o botão **Passar tempo…** da janela Ambiente da Cena aplica N rodadas (ou minutos/horas) de uma vez a todos na cena e sussurra o resumo para você.
 
 ---
+
+### Reações, armadilhas e o tempo da cena
+
+Reações elementais são configuradas no elemento do golpe contra o que o alvo carrega. Cada parte do dano escolhe a reação pertinente. O multiplicador entra antes das defesas. A reação pode consumir a marca, aplicar uma Condição, propagar ou deixar uma superfície. Confira quais tipos de alvo ela aceita.
+
+Um efeito com **Só se…** consulta a situação do alvo no momento da aplicação. Prepare uma Condição fácil de reconhecer para ensinar a regra. Superfícies são áreas persistentes que podem mudar a circulação e as interações elementais. Faça uma travessia de teste quando combinar várias delas.
+
+Para uma armadilha, desenhe uma Região e escolha **Armadilha (Nihility)**. Defina disparo, altura, natureza, dano e Condição. Entrada na Região pode dispará-la. Antimagia ou Interferência elegíveis podem desarmar conforme natureza e nível. A detecção narrativa da armadilha depende de sua condução da cena.
+
+Use o **Relógio do mundo** para avançar o tempo de jogo, recuperar recursos e processar entregas e durações pertinentes. Calendário e linhas do tempo ampliam esse acompanhamento. Configurações de Ambiente, rede e entregas podem ser herdadas da **pasta de cenas**. Confira a origem de cada valor e use o controle de voltar a herdar quando quiser remover uma substituição local.
 
 ## 11. Aventura — O farol entre mundos
 
@@ -1227,6 +1285,170 @@ Pergunte quais escolhas foram interessantes e qual parte da ficha gerou dúvida.
 
 ---
 
+## 12. Circuitos mágicos, Mente e Afinidade
+
+![Neris e Cora conferem as relações entre runas.](img/magia-grimorio.png)
+
+Um jogador descreve um efeito, constrói um circuito e o envia para avaliação. Sua tarefa é conferir se as relações que ele desenhou expressam a intenção e se a execução cabe nas regras da campanha. O editor oferece uma tradução mecânica e aponta problemas para ajudar nessa decisão.
+
+### Skills e circuitos construídos
+
+As Skills inscritas pelo Sistema mantêm a natureza descrita no capítulo de Habilidades. O feitiço que um personagem constrói com runas é um circuito executável de outra complexidade. O editor permite combinar instruções conhecidas. Essa prática convive com o fato de apenas o Sistema criar as Skills na natureza completa que elas possuem.
+
+O aplicativo representa o lançamento do circuito pelo mesmo fluxo de efeitos usado para Habilidades. Isso faz alcance, custo, campos, alvo e efeitos seguirem as regras existentes da campanha.
+
+### Habilitar e ensinar
+
+Ative **Circuitos** e **Circuitos mágicos** nos Módulos do Sistema. O editor mágico e o lançamento por Mana pura estão disponíveis nesta versão. Circuitos tecnológicos e trabalho por tempo ainda têm partes preparatórias no sistema. Use as placas e os programas já funcionais para as operações tecnológicas descritas no capítulo seguinte.
+
+No **Catálogo de runas**, examine o alfabeto e os significados. A semente do mundo determina os glifos. Re-sortear o alfabeto muda os desenhos usados na campanha. Faça essa escolha antes de ensinar símbolos aos jogadores. O alfabeto acompanha a exportação das configurações.
+
+Na aba **Magia** do personagem, conceda as runas que ele conhece. Um Item Geral marcado como **Grimório** guarda seus circuitos. Você pode preparar um exercício com poucas runas e pedir ao jogador que explique cada ligação.
+
+### Aprovar um desenho
+
+O pedido chega num card reservado ao Mestre. Ele reúne intenção, círculo, tradução mecânica, complexidade e avisos. Compare cada ponto da intenção com o efeito traduzido. Um desenho com uma parte livre exige sua interpretação. Os detalhes do validador ajudam a localizar nós soltos, repetições sem limite e instruções incompletas.
+
+| Resposta | Quando usar |
+|---|---|
+| Aprovar | Você conferiu aquela versão e aceita seu funcionamento. |
+| Pedir mudança | O desenho pode funcionar depois de uma revisão. Escreva uma nota concreta. |
+| Recusar | O efeito ou a construção exige outra proposta. |
+
+A aprovação pertence à estrutura lógica do circuito. Runas, ligações e parâmetros diferentes precisam de nova avaliação. Alterações de nome e posição preservam a versão lógica. O jogador pode lançar uma versão aprovada quando as condições de uso permitirem.
+
+### Executar e resolver um erro
+
+O lançamento produz o círculo público e uma tradução reservada ao Mestre. **Infundir** usa o investimento de Mana. Você também tem uma opção de teste sem custo para experimentar o circuito.
+
+Um erro de sintaxe ou uma execução que excede a carga disponível pode reter os efeitos depois do pagamento. Resolva o card reservado de erro.
+
+- **Falha** encerra a tentativa sem aplicar os efeitos retidos.
+- **Sai torto** aplica o que o circuito compilou. Narre como essa execução divergiu da intenção.
+- **Explode** gera o dano configurado para esse desfecho, com o card de aplicação. Nesta versão, a base é o investimento de Mana e o dano é Absoluto.
+
+O botão opcional de d100 sugere a gravidade. Você continua responsável por escolher o desfecho. Confira o estado dos efeitos sustentados depois da resolução.
+
+### Desgaste mental
+
+O bloco **Desgaste mental** começa desligado. A capacidade padrão usa **Magia base × 2 + nível de Manipulação de Mana × 10**. O desgaste reduz a capacidade livre e enfraquece a Magia efetiva. A redução temporária de Magia preserva as reservas máximas calculadas pelos Atributos permanentes.
+
+Uma Habilidade pronta pesa 30% de seu tamanho sugerido. Um circuito pesa sua complexidade inteira. Capacidades tecnológicas de implantes elegíveis usam metade do peso. Uma placa externa e uma técnica física mundana têm outro tratamento e ficam fora desse esforço.
+
+O desgaste por uso segue **0,5 × capacidade × (peso ÷ capacidade)²**, com os fatores configuráveis. Com capacidade 100 e peso 20, um uso acrescenta 2 de desgaste. Com peso 80, acrescenta 32. Efeitos ativos reservam capacidade e acrescentam desgaste nas rodadas.
+
+Na janela **Efeitos**, o painel da Mente mostra capacidade, desgaste, reserva das Ativas e Magia. O jogador recebe sensações e vê os efeitos na própria ficha. Ao atingir o limite, o sistema bloqueia novos usos que exigem a mente e oferece o card para você decidir sobre inconsciência.
+
+A recuperação padrão de um desgaste completo leva três horas de jogo. O tempo do mundo e as rodadas processam essa recuperação. O descanso curto ou completo zera o desgaste na implementação atual. Ajuste as opções do bloco antes da campanha se quiser outros fatores.
+
+### Afinidade elemental e o que revelar
+
+![O cristal registra uma medida que Cora pode conhecer.](img/afinidade-cristal.png)
+
+**Afinidade elemental** também começa desligada. Cada Personagem possui valores por elemento. O total reúne valor rolado, origem e crescimento por uso, limitado a 100%. A rolagem padrão costuma ficar entre 1% e 10%, com uma chance em seis de usar a faixa de 10% a 25%.
+
+O custo em Mana recebe o fator **1 − A²**, sendo A a média das afinidades pertinentes em fração. O desconto entra depois do desconto de nível, com piso final 1 para um custo positivo. Afinidade média 50% aplica fator 0,75. Um custo 20 passa a 15. A força do investimento, o peso da Mente e a Reserva da placa continuam referidos ao valor integral.
+
+Um uso pago em Mana desenvolve a relação com os elementos pertinentes. O crescimento padrão é **0,2 × (1 − A)²** pontos percentuais por uso. Em 50%, ele é 0,05 ponto. O crescimento é processado uma vez no uso pago e o Desfazer uso preserva esse crescimento.
+
+Mantenha os totais atuais e os detalhes do desconto no acompanhamento reservado. A aba do jogador mostra a **última medida conhecida**. Um Cristal de análise mede quem o utiliza, com divulgação configurável. O efeito **Analisar afinidade** compartilha a medida por sussurro com usuário, alvo e Mestre. Uma medida nova substitui a anterior conhecida.
+
+Você ajusta a contribuição da origem nos passivos de Espécie, Linhagem e Herança. Títulos também podem contribuir. A Predação confirmada pode transferir parte da diferença de afinidade conforme as opções do bloco. O anúncio dessa transferência fica reservado.
+
+## 13. Placas, programas e Invasão
+
+![Uma operação de Invasão começa com acesso ao terminal.](img/invasao-terminal.png)
+
+Defina o objetivo da operação, como abrir uma porta ou interromper um módulo. Prepare acesso, defesa e consequência da falha.
+
+### Montar a ferramenta
+
+Com **Placas e programas**, configure um Item Geral como placa ou programa. As Habilidades concedidas seguem as regras de Habilidades.
+
+| Preparação | O que conferir |
+|---|---|
+| Placa tecnológica | Encaixes, Reserva máxima e atual, programas aceitos e modos de recarga. |
+| Placa tecnomágica | As mesmas opções, com Mana completando a Reserva insuficiente. |
+| Foco arcano | Natureza mágica e custo em Mana. A Invasão mágica habilita seu uso. |
+| Programa | Encaixes ocupados, compatibilidade, custo por uso e Habilidade concedida. |
+| Software de Invasão | Versão de alvo, minigame e rodadas de Preparo. |
+
+Equipe a placa no personagem e instale o programa. Para uma placa num implante, instale a modificação na parte do corpo apropriada. Teste a etiqueta da Habilidade concedida e o uso de um programa antes de montar a cena inteira.
+
+Confira o recurso pago e a manutenção das Ativas. Supressão, desligamento ou dano na placa podem interromper seus programas.
+
+Configure recarga por descanso, célula ou ação. **Curto** resolve uma pane tecnológica. **Consertar…** oferece o reparo ou o pedido de um personagem com Engenharia.
+
+### Preparar a defesa
+
+Ative **Invasão tecnológica** e/ou **Invasão mágica** conforme a campanha. Em Personagens, a aba Invasão permite ao Mestre editar **Firewall** e **Proteção arcana**. Equipamentos e outros bônus pertinentes participam da defesa derivada.
+
+A dificuldade compara **defesa do alvo − nível da Habilidade**. Na faixa zero, Sequência usa como referência grade 5 × 5, quatro códigos, trinta segundos e três tentativas. Os outros jogos traduzem a mesma dificuldade para seus parâmetros. Valores acima de +3 continuam apertando o tempo até o piso. A Manipulação de Mana acrescenta tempo à tentativa mágica. O bloco permite ajustar o tempo geral.
+
+**Senha** usa palavras candidatas e pistas de letras na posição correta. Pares de colchetes podem remover uma palavra errada ou devolver tentativas. A dificuldade e os limites são os da janela atual do jogo. Evite ensinar os demais jogos por um número fixo de tentativas emprestado da Sequência.
+
+### Definir o alvo e o sucesso
+
+Contra um personagem, uma tentativa bem-sucedida libera os efeitos da Habilidade pelo fluxo normal. Uma tentativa falha consome o que foi pago e encerra o uso. Contra um Terminal ou Selo, o sucesso executa a operação preparada naquele comportamento de Região.
+
+No mapa, desenhe uma Região e adicione **Terminal** ou **Selo** do Nihility. Defina defesa, alcance de interação, visibilidade e minigame. Configure o resultado desejado, como abrir uma porta, desarmar uma armadilha, mudar luzes ou revelar a informação prevista. Confira os vínculos com as portas e Regiões da própria cena.
+
+Um ponto escondido depende da percepção e das formas de detecção pertinentes. A lista do usuário considera versão e alcance. Se a Habilidade trouxer alcance, ele é usado. Caso contrário, vale o alcance do ponto, com padrão de dois metros.
+
+### Resolver a falha
+
+O card reservado reúne resultado, defesa, nível e opções de consequência. **Alarme**, **Choque/Retorno**, **Deck/Foco travado**, **Curto** e **Eu narro** permitem escolher o que ocorreu. A sugestão de duração extra quando sobra bastante tempo também exige sua decisão.
+
+**Virar resultado** permite corrigir a interpretação do desafio. Depois de usar essa opção, confira o que já foi aplicado na cena. Terminais e operações especiais têm seu fluxo próprio de resolução.
+
+### Exemplo de operação
+
+Cora usa Invasão nível 3 contra um Terminal de Firewall 3 que abre uma porta. A dificuldade parte da faixa zero. Confira o custo e a Reserva, depois teste pela ficha de jogador.
+
+Se Cora concluir o desafio, a porta abre. Se falhar, escolha **Alarme** e descreva uma luz acesa no posto de vigia. Dê ao grupo a posição do vigia e tempo para reagir antes de avançar a cena. A consequência deve fornecer uma situação com a qual os jogadores possam interagir.
+
+## 14. Conduzir poderes espaciais e temporais
+
+![Um portal muda a rota de uma expedição.](img/portal-travessia.png)
+
+Prepare destinos, durações e participantes antes de apresentar uma capacidade que muda a posição ou o ritmo de toda a cena. O relógio do mundo, as cenas e as proteções locais podem participar da mesma resolução.
+
+### Espaço, Âncora e Domínio
+
+Saltar e Trocar conferem o destino e as restrições pertinentes. Um Portal cria duas pontas ligadas. Para uma ponta em outra cena, os destinos oferecidos dependem dos pontos e Marcas válidos. Coloque ambas dentro dos limites dos mapas. Ao encerrar uma ponta, o sistema encerra o par.
+
+Uma Âncora impede a operação quando seu nível alcança o nível da Habilidade espacial. Confira tanto o usuário quanto os destinos. Interdição acrescenta a proteção própria das naves. Portais têm prazo em rodadas ou tempo do mundo, ou seguem uma Habilidade Ativa que os mantém.
+
+O Bolso dimensional oferece espaços para Itens Gerais. O padrão de cinco espaços mais cinco por nível adicional dá vinte espaços no nível 4. Uma Âncora pode impedir o personagem de acessar o Bolso. Se ele morrer, você decide o destino do conteúdo.
+
+Um Domínio é uma Região fixa centrada no ponto onde foi criado. O efeito **Preso** restringe a saída voluntária dos alvos elegíveis. Uma Habilidade de teleporte de nível superior pode permitir escapar. Remova a Condição se decidir liberar alguém. O ritmo interno opcional depende das ferramentas de tempo.
+
+### Ritmos e tempo parado
+
+![A suspensão do movimento torna visível uma alteração temporal.](img/tempo-suspenso.png)
+
+Ritmo normal processa um passo. Aceleração e desaceleração alteram o processamento do personagem conforme o fator do efeito. Em combate, manutenção e durações acompanham os passos pessoais pertinentes. Use o painel do combate e a janela Efeitos para conferir quem permanece sob alteração temporal.
+
+Parar suspende as capacidades que dependem de manutenção daquele personagem. Dano destinado a quem está Parado pode ser acumulado para a volta do tempo. Reações, efeitos implantados e fontes externas precisam ser lidos segundo suas próprias regras. Confira a fila e a aplicação quando o tempo retornar.
+
+Uma câmara temporal e as linhas do tempo podem associar ritmos diferentes a cenas. O tempo pessoal acompanha os recursos configurados no mundo. Prepare uma situação simples e avance o relógio para conferir os participantes antes de usar esse recurso numa cena com muitos efeitos.
+
+### Reverter e pontos de restauração
+
+**Reverter** usa os registros temporais do personagem e os vínculos previstos pela Habilidade. Leia o estado anterior, os custos e o alcance da restauração oferecida antes de confirmar. O ponto de restauração administrativo do mundo é outra operação, destinada à gestão da mesa.
+
+Ao preparar uma mudança extensa de fichas ou configurações, use os recursos de exportação e restauração do Mestre. Depois de uma reversão narrativa, confira recursos, efeitos, posição e vínculos antes de retomar a rodada.
+
+### Formas, Nomeação e Predação
+
+Uma Forma é uma Habilidade Ativa associada a um molde de Personagem. Aprove o pedido e confira o corpo, os Atributos e a finalidade da transformação. O corpo retorna ao encerrar a Forma ou chegar a Vida 0. O excesso de dano pode passar ao personagem original, e a Mana gasta permanece gasta.
+
+Nomeação exige sua aprovação e possui custos duradouros. O custo padrão depende da soma dos Atributos permanentes de quem recebe o nome. Se a Mana máxima de quem nomeia for insuficiente, a tentativa esgota sua Mana e pode deixá-lo inconsciente. No sucesso, a perda de Mana máxima, a XP de Nomeação e o Corredor de alma exigem acompanhamento das duas fichas.
+
+O Pacto libera capacidades elegíveis do patrono. Uma Habilidade emprestada usa recursos do usuário, mecânica e nível do dono, e compartilha a Recarga pertinente. Confira o vínculo e as capacidades liberadas quando houver mudança de ficha.
+
+Análise enfrenta Ocultação e mostra as informações que conseguiu obter. Predação depende do alvo derrotado e do card de confirmação. Examine aquisições propostas, incluindo Formas e afinidade quando os módulos respectivos estiverem habilitados. Mantenha os dados reservados nos cards do Mestre.
+
 ## Apêndice A. Preparar o mundo no Foundry
 
 Este apêndice reúne a implementação do acordo da campanha no Foundry. Leia primeiro **Escolher os módulos da campanha**; depois use estas instruções para instalar, configurar e revisar o mundo.
@@ -1300,6 +1522,8 @@ As abas de Mestre aparecem com cadeado para os jogadores. Cada linha de Configur
 | Nível de Skill — Desconto de Custo por nível (%) | 20 | Quanto cada nível de Desconto corta do Custo. |
 | Nível de Skill — Níveis de Poder no ciclo | 2 | |
 | Nível de Skill — Níveis de Desconto no ciclo | 2 | |
+| Nível de Skill — Níveis de Chance no ciclo | 1 | Só para Skills com probabilidades. |
+| Nível de Skill — Pontos por nível de Chance | 10 | Distribuídos entre probabilidades que podem melhorar. |
 | Nível de Skill — Piso do Custo (%) | 10 | O Custo nunca cai abaixo disso. |
 | XP de Resistência — Fator | 100 | XP = (dano bloqueado ÷ Vida máxima) × fator. |
 | Resistência — Golpes para aprender | 25 | Golpes de um tipo até sugerir a Resistência. 0 desliga. |
@@ -1695,7 +1919,7 @@ game.nihility.ai.announceVoiceOfTheWorld(actor, { kind: "info", title: "...", bo
 | Pontos de Habilidade Normais | 3 iniciais + 2 por nível acima do 1, antes dos gastos |
 | Conversão de Pontos de Habilidade | 3 : 1 |
 | XP por nível | 100 × nível |
-| Ciclo de nível de Skill | 2 × Poder (+10%) · 2 × Desconto (−20%), piso 10% |
+| Ciclo de nível de Skill | 2 × Poder (+10%) · 2 × Desconto (−20%) · 1 × Chance (10 pontos), quando aplicável. Piso de custo 10%. |
 | Escala de dano por Atributo | × Total² ÷ 10 |
 | Defesa Mágica | 2% por ponto, até 60% |
 | Resistência de Skill | 10% por nível; Geral até 50%, elemento até 100% |
@@ -1716,3 +1940,10 @@ game.nihility.ai.announceVoiceOfTheWorld(actor, { kind: "info", title: "...", bo
 | Pontos de um NPC gerado | os de um PJ do mesmo nível × % do arquétipo |
 | Custo sugerido | pontos de poder × 0,9 Mana; verde até 30% de diferença; por rodada = 25% do custo |
 | Simulador: área | atinge 3 alvos |
+| Mente — capacidade padrão | Magia base × 2 + nível de Manipulação de Mana × 10. |
+| Mente — desgaste por uso | 0,5 × capacidade × (peso ÷ capacidade)². |
+| Mente — recuperação | 3 horas de jogo para desgaste completo. Descanso zera. |
+| Afinidade — total | Rolado + origem + uso, até 100%. |
+| Afinidade — fator de custo | 1 − A², pela média dos elementos pertinentes. |
+| Invasão — faixa de dificuldade | Defesa − nível da Habilidade. Cada jogo usa parâmetros próprios. |
+| Bolso — capacidade padrão | 5 + 5 × (nível − 1) espaços. |

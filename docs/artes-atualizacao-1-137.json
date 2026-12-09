@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-07",
+  "version": "1.137.0",
+  "tool": "ImageGen integrada",
+  "assets": [
+    {
+      "name": "magia-grimorio",
+      "refs": [
+        "neris",
+        "cora"
+      ],
+      "prompt": "Original horizontal 3:2 interior illustration for the Nihility tabletop RPG book. Reference portraits specify recurring character identity, clothing, age and proportions, preserve these. Restrained realistic editorial fantasy/science fiction painting, varied material textures, matte gouache and oil brushwork with selective detail, calm deliberate composition, natural asymmetry, readable physical actions, believable anatomy and tools. No text, logos, panels, giant glowing effects, particles, ornate filler, plastic CGI, extreme orange teal lighting. Pale paper edges subtly dissolve, scene has real depth. Neris the brown-skinned elf woman in deep teal coat and Cora the gray-haired scientist in olive jacket work at a stone workshop table. Neris precisely joins thin blue and old-gold magical circuit lines between several distinct angular rune nodes floating a handspan above an open grimoire, forming a small functional circle with branching connections and a central ignition node. Cora compares the pattern to a charcoal sketch. Morning window light, clear tools, no fire, no dense illegible pseudo-writing. Focus on deliberate study and circuit construction, not a Skill inside a soul."
+    },
+    {
+      "name": "invasao-terminal",
+      "refs": [
+        "cora",
+        "icaro"
+      ],
+      "prompt": "Original horizontal 3:2 interior illustration for the Nihility tabletop RPG book. Reference portraits specify recurring character identity, clothing, age and proportions, preserve these. Restrained realistic editorial fantasy/science fiction painting, varied material textures, matte gouache and oil brushwork with selective detail, calm deliberate composition, natural asymmetry, readable physical actions, believable anatomy and tools. No text, logos, panels, giant glowing effects, particles, ornate filler, plastic CGI, extreme orange teal lighting. Pale paper edges subtly dissolve, scene has real depth. Cora and Icaro the dark-skinned male explorer in gray and rust-orange suit kneel beside a sealed industrial bulkhead in a quiet derelict station. Cora plugs a short physical cable from a palm-sized rugged cyberdeck into a wall socket and studies a small recessed screen with simple abstract linked squares. Icaro watches the corridor. One open circuit-board panel, useful worn objects, sober cool fluorescent light, no holograms, no electric lightning, no legible screen writing."
+    },
+    {
+      "name": "portal-travessia",
+      "refs": [
+        "neris",
+        "icaro"
+      ],
+      "prompt": "Original horizontal 3:2 interior illustration for the Nihility tabletop RPG book. Reference portraits specify recurring character identity, clothing, age and proportions, preserve these. Restrained realistic editorial fantasy/science fiction painting, varied material textures, matte gouache and oil brushwork with selective detail, calm deliberate composition, natural asymmetry, readable physical actions, believable anatomy and tools. No text, logos, panels, giant glowing effects, particles, ornate filler, plastic CGI, extreme orange teal lighting. Pale paper edges subtly dissolve, scene has real depth. Neris stands beside a person-sized freestanding portal at a rocky survey camp and signals to Icaro carrying one specimen case as he steps across its flat threshold. Through the thin blue-gold elliptical rim is a distant greenhouse walkway visibly different from the dry campsite. The same boot crosses the plane, coherent body and perspective. Portal is transparent open passage, not swirling energy tunnel, no stairs, no sparkles. Broad quiet afternoon light. Focus transport, clear spatial relationship."
+    },
+    {
+      "name": "afinidade-cristal",
+      "refs": [
+        "neris",
+        "cora"
+      ],
+      "prompt": "Original horizontal 3:2 interior illustration for the Nihility tabletop RPG book. Reference portraits specify recurring character identity, clothing, age and proportions, preserve these. Restrained realistic editorial fantasy/science fiction painting, varied material textures, matte gouache and oil brushwork with selective detail, calm deliberate composition, natural asymmetry, readable physical actions, believable anatomy and tools. No text, logos, panels, giant glowing effects, particles, ornate filler, plastic CGI, extreme orange teal lighting. Pale paper edges subtly dissolve, scene has real depth. Intimate tabletop scene, Cora gray-haired olive-jacket scientist sits holding a single clear faceted analysis crystal in both palms while Neris in teal coat observes calmly from the side. A few restrained differently colored light planes inside the crystal suggest elemental response, golden daylight catches edges. Small notebook and pencil on simple wood table. Crystal not a glowing orb, no numerical display, no floating symbols, focus on measuring and learning."
+    },
+    {
+      "name": "loja-expedicao",
+      "refs": [
+        "cora",
+        "icaro"
+      ],
+      "prompt": "Original horizontal 3:2 interior illustration for the Nihility tabletop RPG book. Reference portraits specify recurring character identity, clothing, age and proportions, preserve these. Restrained realistic editorial fantasy/science fiction painting, varied material textures, matte gouache and oil brushwork with selective detail, calm deliberate composition, natural asymmetry, readable physical actions, believable anatomy and tools. No text, logos, panels, giant glowing effects, particles, ornate filler, plastic CGI, extreme orange teal lighting. Pale paper edges subtly dissolve, scene has real depth. Modest port supply shop where Cora examines a small replacement energy cell and Icaro compares a repaired pressure glove with a merchant off frame. Shelves have a few legible silhouettes of field kits, cable spools and waterproof cases, wooden counter with a closed coin purse and an unmarked receipt. Functional science fiction props beside ordinary travel equipment. Calm daylight, clear hands, no lettering, no holograms."
+    },
+    {
+      "name": "ponte-sensores",
+      "refs": [
+        "icaro",
+        "cora"
+      ],
+      "prompt": "Original horizontal 3:2 interior illustration for the Nihility tabletop RPG book. Reference portraits specify recurring character identity, clothing, age and proportions, preserve these. Restrained realistic editorial fantasy/science fiction painting, varied material textures, matte gouache and oil brushwork with selective detail, calm deliberate composition, natural asymmetry, readable physical actions, believable anatomy and tools. No text, logos, panels, giant glowing effects, particles, ornate filler, plastic CGI, extreme orange teal lighting. Pale paper edges subtly dissolve, scene has real depth. Icaro and Cora aboard their utilitarian exploration ship, at separate physical sensor and navigation consoles. Icaro points to one dim solid blip on a radar-like screen while Cora looks out a broad window at a distant unlit cargo ship partly obscured by an asteroid. Real switches, simple instruments, readable relation between sensor contact and vessel. Understated gray-rust cabin, no hologram, no decorative neon. Three-quarter side view."
+    },
+    {
+      "name": "tempo-suspenso",
+      "prompt": "Original horizontal 3:2 illustration for a modular tabletop RPG rulebook. Neris the brown-skinned elf woman in practical teal travel coat from the portrait stands quietly inside an abandoned clock workshop. She holds one palm raised toward three small suspended falling brass washers at different heights above a table, a loose cloth partly fallen but frozen in midair. A window curtain and her own braid move normally. Restrained reality-bending depiction of stopped time, physically understandable arrangement, no clocks floating in space, no portal, no cosmic vortex, no particles, no text. Crisp ink and transparent watercolor with quiet muted cool gray washes and selective antique-gold accents, stronger linework than the portrait, natural anatomy and distinctive face preserved. Thoughtful interior book illustration with pale paper edges."
+    },
+    {
+      "name": "cyberdeck",
+      "prompt": "Single compact portable cyberdeck for a tabletop RPG rulebook spot illustration. A hand-sized battered graphite case with two removable program cartridges half inserted into two distinct slots, small recessed blank screen, short coiled connector cable, dull brass contacts, tiny amber status light. Functional plausible field tool, complete silhouette three-quarter view. Matte industrial design rendering with restrained brush edges, transparent background, no hand, no labels or lettering, no holograms, no neon, no shadow rectangle. Generous clear margin."
+    },
+    {
+      "name": "grimorio-circuito",
+      "prompt": "Single open travel grimoire for a tabletop RPG spot illustration, dark teal cloth binding, fabric bookmarks, one cream page bearing a carefully constructed blue and antique-gold magic circuit made of clean connected lines between distinct angular rune nodes arranged in rings around a small central dot. The other page has only a few spare geometric sketches. All circuit lines physically inked on paper, no floating aura. Three-quarter view, quiet ink and watercolor illustration, transparent background, complete object generous margin, no letters, no words, no neon or particles."
+    }
+  ]
+}

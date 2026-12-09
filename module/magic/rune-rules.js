@@ -32,6 +32,7 @@ export const SUPPORTED_EFFECT_TARGETS = Object.freeze([...ATTRIBUTE_EFFECT_TARGE
  * Ignição, Número, o alvo, Ferir e o Físico bastam para o primeiro circuito).
  */
 const FIXED = [
+  { key: "fixation", group: "control", kind: "ignition", name: "Fixação", techName: "Fixação", meaning: "Começa um encantamento de arma no lugar da Ignição. Ligue Ferir e um elemento.", known: true },
   { key: "ignition", group: "control", kind: "ignition", name: "Ignição", techName: "Fonte", meaning: "Onde o circuito começa. Só uma por circuito; o compilador segue as linhas a partir dela.", known: true },
   { key: "number", group: "control", kind: "number", name: "Número", techName: "Constante", meaning: "Dá o valor da runa a que está ligada: dados, metros, rodadas, Mana.", known: true },
   { key: "cost", group: "control", kind: "cost", name: "Mana", techName: "Carga", meaning: "O custo da magia, em energia (o Número ligado).", known: false },

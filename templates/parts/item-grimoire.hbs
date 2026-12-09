@@ -9,7 +9,7 @@
     <div class="sec-head">Circuitos guardados · {{grimoireRows.length}}</div>
     <div class="sec-body">
       {{#each grimoireRows}}
-      <div class="fld span-all"><span class="fld-label">{{name}} <span class="help" title="{{hint}}">{{label}}</span>{{#if canCast}} <button type="button" class="mg-btn cast" data-action="castGrimoireCircuit" data-uid="{{uid}}">Lançar</button>{{/if}}</span>{{#if description}}<small>{{description}}</small>{{/if}}</div>
+      <div class="fld span-all"><span class="fld-label">{{name}} <span class="help" title="{{hint}}">{{label}}</span>{{#if canCast}} <button type="button" class="mg-btn cast" data-action="castGrimoireCircuit" data-uid="{{uid}}">{{castLabel}}</button>{{/if}}</span>{{#if description}}<small>{{description}}</small>{{/if}}</div>
       {{else}}
       <div class="strip info">Nenhum circuito gravado. Quem carrega este Item abre a aba Magia da ficha e usa “Novo circuito”.</div>
       {{/each}}

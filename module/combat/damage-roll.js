@@ -4,6 +4,7 @@
  */
 import { effectRoundsUpdate } from "../helpers/foundry-compat.js";
 import { SYSTEM_ID, isMagicUse, isTechUse, damageElementChain, getActiveDamageElements, getActiveStatusConditions, getEnergyLabelForActor, getAttributeLabel, damageScalingMultiplier, skillLevelBonuses, getDamageElement, actorTraits, isScaleEnabled, getFeatureOption, actorScaleIndex, scaleIndexOf, actorElements, getElementAffinityMatrix, getAffinityConfig, isSurfacesEnabled } from "../core/config.js";
+import { activeWeaponEnchantment } from "../magic/weapon-enchantment.js";
 import { playSkillAnimation } from "../core/vfx.js";
 import { damageApplyFlags, withDamageTrace } from "./damage-apply.js";
 import { magazineState } from "../economy/consumable-rules.js";
@@ -103,7 +104,15 @@ export function applyDamageReductions(rawTotal, mech, targetActor, options = {})
   // e Simulador (triggerConditions: false) não reagem.
   const reacting = !mech.isAbsoluteDamage && !options.noReactions && options.triggerConditions !== false;
   const reactionCtx = reacting && targetActor ? reactionState(targetActor) : null;
-  const parts = splitDamageParts(rawTotal, mech.damageElements).map(part => {
+  const inputParts = splitDamageParts(rawTotal, mech.damageElements);
+  const extra = options.weaponEnchantment;
+  if (extra?.raw > 0) inputParts.push({
+    elementId: extra.elementId,
+    raw: extra.raw,
+    magical: true,
+    magicDefense: targetActor ? magicDefenseReduction(targetActor) : 0
+  });
+  const parts = inputParts.map(part => {
     const ctx = elementContext(part.elementId, targetActor);
     const picked = reactionCtx ? reactionForPart(part.elementId, reactionCtx) : null;
     // A vantagem da Tabela que viria da PRÓPRIA marca que reagiu não conta (senão Fogo em Gelo valia
@@ -181,7 +190,7 @@ export function applyDamageReductions(rawTotal, mech, targetActor, options = {})
     if (options.triggerConditions === false) return;
     // Progressão por chance (1.124.0): as chances do elemento NAQUELA Skill sobem (`element:<id>:<n>`); o catálogo não muda.
     for (const [n, effect] of ctx.conditions.entries()) {
-      if (rollChance(effectiveChance(effect.chance, chanceBonusOf(mech.chanceBonus, `element:${part.elementId}:${n}`)), Math.random, chancesLuck)) triggeredConditions.push({ conditionId: effect.conditionId, elementId: part.elementId, hitDamage: part.final, level: hitLevel, magic: hitMagic, rounds: effect.rounds, appliedBy: options.attacker?.uuid ?? "" });
+      if (rollChance(effectiveChance(effect.chance, chanceBonusOf(mech.chanceBonus, `element:${part.elementId}:${n}`)), Math.random, chancesLuck)) triggeredConditions.push({ conditionId: effect.conditionId, elementId: part.elementId, hitDamage: part.final, level: hitLevel, magic: hitMagic || parts[index].magical === true, rounds: effect.rounds, appliedBy: options.attacker?.uuid ?? "" });
     }
     for (const chance of ctx.sever) if (rollChance(chance, Math.random, chancesLuck)) sever = true;
     for (const effect of ctx.blockRegen) {
@@ -216,7 +225,7 @@ export function applyDamageReductions(rawTotal, mech, targetActor, options = {})
     finalDamage: result.final,
     // O que chega num Escudo pessoal (sem a vantagem contra o corpo; o Escudo tem a dele).
     shieldBase: result.shieldBase,
-    elementIds: [...new Set((mech.damageElements ?? []).filter(Boolean))],
+    elementIds: [...new Set(inputParts.map(part => part.elementId).filter(Boolean))],
     appliedReductions,
     traceRows,
     defenders,
@@ -555,8 +564,19 @@ export async function rollSkillDamage(actor, mech, label, targetActor = null, ro
     await roll.toMessage({ speaker: ChatMessage.getSpeaker({ actor }), flavor: `${flavor} — ${escapeHtml(targetActor.name)}: sem efeito (Suprimido)` });
     return { roll, finalDamage: 0 };
   }
-  const blocked = targetActor ? await throughStructures(actor, targetActor, rawDamage, { origin: viaOrigin, elementIds: mech.damageElements, absolute: Boolean(mech.isAbsoluteDamage) }) : { damage: rawDamage, note: "", impact: null };
-  const scaledDamage = blocked.damage;
+  const enchantment = mech.weaponEnchantment;
+  let enchantmentRoll;
+  let extraDamage = 0;
+  if (enchantment) {
+    enchantmentRoll = await new Roll(enchantment.formula).evaluate();
+    extraDamage = Math.max(0, enchantmentRoll.total * enchantment.power * scale);
+    flavor += ` — ${escapeHtml(enchantment.name)}: +${Math.round(extraDamage)} (${escapeHtml(getDamageElement(enchantment.elementId)?.label ?? enchantment.elementId)})`;
+  }
+  const totalDamage = rawDamage + extraDamage;
+  const impactElements = extraDamage > 0 ? [...(mech.damageElements ?? []), enchantment.elementId] : mech.damageElements;
+  const blocked = targetActor ? await throughStructures(actor, targetActor, totalDamage, { origin: viaOrigin, elementIds: impactElements, absolute: Boolean(mech.isAbsoluteDamage) }) : { damage: totalDamage, note: "", impact: null };
+  const pass = totalDamage > 0 ? blocked.damage / totalDamage : 0;
+  const scaledDamage = extraDamage > 0 ? rawDamage * pass : blocked.damage;
   const traceRows = attackTraceRows({ rolled: roll.total, boosted: boostedTotal, scale, situational, beforeStructure: rawDamage, arriving: scaledDamage, mastery });
   flavor += blocked.note;
   // A animação da Skill para no ponto de impacto se uma parede segurou, e só segue até o alvo se
@@ -589,12 +609,16 @@ export async function rollSkillDamage(actor, mech, label, targetActor = null, ro
     // Nunca revela NO CHAT que/quanto de Resistência ou Defesa Mágica foi aplicada — só o
     // número final. A redução em si continua acontecendo (applyDamageReductions), só não
     // aparece na mensagem (nem a existência dela, mesmo quando reduz a 0).
-    reduction = applyDamageReductions(scaledDamage, mech, targetActor, { attacker: actor, onHit: true });
+    reduction = applyDamageReductions(scaledDamage, mech, targetActor, {
+      attacker: actor,
+      onHit: true,
+      weaponEnchantment: enchantment ? { elementId: enchantment.elementId, raw: extraDamage * pass } : null
+    });
     finalDamage = reduction.finalDamage;
     // Defender é o que faz uma Skill de Resistência evoluir — ela aprende apanhando. E levar
     // golpes de um tipo que ainda não se resiste é o que faz a Skill poder nascer.
     await grantResistanceXp(reduction.defenders, targetActor);
-    await registerResistanceExposure(targetActor, mech.damageElements, finalDamage);
+    await registerResistanceExposure(targetActor, impactElements, finalDamage);
     // O `roll.toMessage()` abaixo mostra o total BRUTO da rolagem — sem esta linha o número
     // final (já reduzido) nunca chegava ao chat, e o Mestre acabava aplicando o bruto: na
     // prática, Resistência e Defesa Mágica não valiam nada contra alvo único. Mesmo formato
@@ -645,13 +669,21 @@ export async function rollSkillDamage(actor, mech, label, targetActor = null, ro
     const main = baseFlags[SYSTEM_ID]?.damageApply;
     applyFlags = { [SYSTEM_ID]: { damageApplyMany: { entries: [...(main ? [{ ...main, name: targetActor.name }] : []), ...conducted.entries] } } };
   }
-  await roll.toMessage({
+  const messageData = {
     speaker: ChatMessage.getSpeaker({ actor }),
     flavor,
     // Dados dos botões de Aplicar/Desfazer (ver module/damage-apply.js). Ficam em `flags` e não
     // no conteúdo: quem abrir o chat depois vê o mesmo estado de quem estava online.
     flags: withDamageTrace(applyFlags, targetActor ? [{ name: targetActor.name, rows: traceRows }, ...conducted.trace] : [])
-  });
+  };
+  if (enchantmentRoll) {
+    messageData.flags[SYSTEM_ID] ??= {};
+    messageData.flags[SYSTEM_ID].weaponEnchantment = true;
+    const prepared = await roll.toMessage(messageData, { create: false });
+    await ChatMessage.create({ ...prepared, rolls: [roll, enchantmentRoll] });
+  } else {
+    await roll.toMessage(messageData);
+  }
   return { roll, finalDamage };
 }
 
@@ -718,9 +750,12 @@ export async function useWeaponAttack(sourceActor, weaponItem, targetActor = nul
   if (gate.resisted) await creditManipulation(gate.skill);
   // Alcance da arma (H4): sem Marca; o Mestre pode usar mesmo assim. Confere antes de gastar o disparo.
   if (!(await checkFlatRange(sourceActor, targetActor, weapon.range, { label: weaponItem.name }))) return null;
+  const enchantment = !shotMech.isAbsoluteDamage && !isShipLike(targetActor)
+    ? activeWeaponEnchantment(sourceActor, weaponItem, targetActor)
+    : null;
   const result = await rollSkillDamage(
     sourceActor,
-    { ...shotMech, fieldGated: true },
+    { ...shotMech, fieldGated: true, weaponEnchantment: enchantment },
     ammo?.label ? `${weaponItem.name} (${ammo.label})` : weaponItem.name,
     targetActor,
     rollOptions,

@@ -16,7 +16,7 @@ const { DialogV2 } = foundry.applications.api;
 
 /** Mesmo Item pra empilhar: Item Geral de mesmo nome e imagem, nenhum dos dois contêiner, no mesmo lugar. */
 export function findStack(actor, data, containerId) {
-  if (data.system?.container?.enabled) return null;
+  if (data.system?.container?.enabled || data.system?.weaponEnchantment?.elementId) return null;
   // Munição aberta (com disparos sobrando) não empilha com a cheia, nem com outra aberta diferente.
   const rounds = Number(data.system?.ammo?.rounds) || 0;
   return actor.items.find(
@@ -25,6 +25,7 @@ export function findStack(actor, data, containerId) {
       i.name === data.name &&
       i.img === data.img &&
       !i.system.container?.enabled &&
+      !i.system.weaponEnchantment?.elementId &&
       (Number(i.system.ammo?.rounds) || 0) === rounds &&
       (i.system.containerId ?? "") === containerId
   ) ?? null;

@@ -15,7 +15,7 @@
 import { SYSTEM_ID, getActiveStatusConditions } from "../core/config.js";
 import { escapeHtml } from "../helpers/html.js";
 import { reportError } from "../helpers/report.js";
-import { NUMBER_RUNE, IGNITION_RUNE, newCircuit, addNode, connect, disconnect, moveNode, setParam, findNode, attachedNumbers } from "../magic/circuit-rules.js";
+import { NUMBER_RUNE, isCircuitRoot, newCircuit, addNode, connect, disconnect, moveNode, setParam, findNode, attachedNumbers } from "../magic/circuit-rules.js";
 import { buildOutline, addBelow, setNodeNumber, removeKeepChildren, moveUnder, autoLayout, paramFieldsFor, NUMBER_SLOTS } from "../magic/circuit-outline.js";
 import { paletteRunes, PALETTE_CATEGORIES, runeCategoryOf, runeCategoryLabel } from "../magic/known-runes.js";
 import { glyphSvg, circleSvg } from "../magic/magic-svg.js";
@@ -27,6 +27,7 @@ import { onlyIfNeeds, ONLY_IF_KINDS, ONLY_IF_LABELS } from "../skills/only-if-ru
 import { getRuneCatalog, knownRunesOf, grimoireItemsOf, saveToGrimoire, approvalOf, translateCircuit } from "../magic/magic-world.js";
 import { sendCircuitToGm } from "../magic/circuit-approval.js";
 import { castCircuit, circuitInfuseInfo } from "../magic/cast.js";
+import { isWeaponEnchantment } from "../magic/weapon-enchantment-rules.js";
 import { castDecision, infuseValue } from "../magic/cast-rules.js";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -97,7 +98,7 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
     this.#isGm = Boolean(game.user?.isGM);
     this.circuit = circuit ?? newCircuit({ name: "", nature: "magic", makeUid: uid });
     this.description = description;
-    this.#selected = this.circuit.nodes.find(n => n.rune === IGNITION_RUNE)?.uid ?? null;
+    this.#selected = this.circuit.nodes.find(n => isCircuitRoot(n.rune))?.uid ?? null;
   }
 
   static DEFAULT_OPTIONS = {
@@ -167,7 +168,7 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
     this.#history = [];
     this.dirty = false;
     this.#scroll = null;
-    this.#selected = this.circuit.nodes.find(n => n.rune === IGNITION_RUNE)?.uid ?? null;
+    this.#selected = this.circuit.nodes.find(n => isCircuitRoot(n.rune))?.uid ?? null;
   }
 
   get title() {
@@ -220,7 +221,7 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
       if (laid !== this.circuit) this.circuit = laid;
     }
     const selectedNode = findNode(this.circuit, this.#selected);
-    if (this.#selected && !selectedNode) this.#selected = this.circuit.nodes.find(n => n.rune === IGNITION_RUNE)?.uid ?? null;
+    if (this.#selected && !selectedNode) this.#selected = this.circuit.nodes.find(n => isCircuitRoot(n.rune))?.uid ?? null;
 
     const known = knownRunesOf(this.actor);
     const palette = paletteRunes(catalog, { known, all: this.#isGm }).map(rune => ({
@@ -288,7 +289,7 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
       loose,
       elementChoices,
       targetName: target?.rune ? runeName(target.rune, nature) : "Ignição",
-      ignitionUid: this.circuit.nodes.find(n => n.rune === IGNITION_RUNE)?.uid ?? ""
+      ignitionUid: this.circuit.nodes.find(n => isCircuitRoot(n.rune))?.uid ?? ""
     });
   }
 
@@ -304,9 +305,9 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
         left: p.x,
         top: p.y,
         name: rune ? runeName(rune, nature) : n.rune,
-        svg: rune && !isNumber ? glyphSvg(rune.glyph, { size: n.rune === IGNITION_RUNE ? 34 : 28 }) : "",
+        svg: rune && !isNumber ? glyphSvg(rune.glyph, { size: isCircuitRoot(n.rune) ? 34 : 28 }) : "",
         isNumber,
-        isIgnition: n.rune === IGNITION_RUNE,
+        isIgnition: isCircuitRoot(n.rune),
         isFree: rune?.kind === "free",
         freeText: n.params?.text ?? "",
         numberValue: n.params?.value ?? "",
@@ -329,7 +330,7 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
       ? {
           uid: sel.uid,
           name: runeName(selRune, nature),
-          isIgnition: sel.rune === IGNITION_RUNE,
+          isIgnition: isCircuitRoot(sel.rune),
           numberLabel: NUMBER_SLOTS[selRune.kind] ?? null,
           number: { value: attachedNumbers(circuit, sel.uid)[0]?.params?.value ?? "" },
           fields: fieldViews(selRune, sel.params)
@@ -346,15 +347,18 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
     context.status = { label: approval.label, tone: approval.tone, note: approval.note, text: approval.status === "approved" ? "Aprovado pelo Mestre" : approval.status === "pending" ? "Com o Mestre, esperando a resposta" : approval.status === "changes" ? "O Mestre pediu uma mudança" : approval.status === "refused" ? "O Mestre recusou" : "Novo: ainda não foi ao Mestre" };
     context.preview = circleSvg(circleSpec(circuit, catalog), catalog, { size: 170 });
     context.dirty = this.dirty;
-    const decision = castDecision({ status: approval.status, isGm: this.#isGm });
+    const enchanting = isWeaponEnchantment(circuit);
+    const decision = castDecision({ status: approval.status, isGm: this.#isGm && !enchanting });
     const info = circuitInfuseInfo(this.actor, circuit);
     context.cast = {
       can: decision.ok,
-      title: decision.ok ? "Lança o circuito agora" : decision.reason,
-      sub: decision.ok ? (this.#isGm && approval.status !== "approved" ? "teste do Mestre" : "lança agora") : "precisa de aprovação",
+      label: enchanting ? "Encantar" : "Lançar",
+      title: decision.ok ? (enchanting ? "Escolhe a arma" : "Lança o circuito agora") : decision.reason,
+      sub: decision.ok ? (enchanting ? "escolher arma" : this.#isGm && approval.status !== "approved" ? "teste do Mestre" : "lança agora") : "precisa de aprovação",
       info,
       infuse: this.#infuse ?? "",
-      free: this.#isGm && this.#free
+      showFree: this.#isGm && !enchanting,
+      free: this.#isGm && !enchanting && this.#free
     };
     if (this.#isGm) {
       const view = translateCircuit(circuit, this.actor, catalog);
@@ -758,7 +762,7 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
   }
 
   static #onAddRune(event, target) {
-    const parent = this.#selected ?? this.circuit.nodes.find(n => n.rune === IGNITION_RUNE)?.uid;
+    const parent = this.#selected ?? this.circuit.nodes.find(n => isCircuitRoot(n.rune))?.uid;
     this.#addRuneBelow(target.dataset.rune, parent);
   }
 
@@ -770,7 +774,7 @@ export class CircuitEditorApp extends HandlebarsApplicationMixin(ApplicationV2) 
   static #onRemoveNode(event, target) {
     const result = removeKeepChildren(this.circuit, target.dataset.uid);
     if (this.#apply(result)) {
-      if (this.#selected === target.dataset.uid) this.#selected = this.circuit.nodes.find(n => n.rune === IGNITION_RUNE)?.uid ?? null;
+      if (this.#selected === target.dataset.uid) this.#selected = this.circuit.nodes.find(n => isCircuitRoot(n.rune))?.uid ?? null;
       return this.#structureChanged();
     }
   }

@@ -1,5 +1,5 @@
 {
-  "date": "2026-11-05",
+  "date": "2026-12-07",
   "assets": {
     "neris": {
       "path": "img/vinhetas/neris-retrato.png",
@@ -180,6 +180,14 @@
       "path": "img/vinhetas/doran-acao.png",
       "caption": "Doran cuida de um reparo.",
       "character": "Doran"
+    },
+    "cyberdeck": {
+      "path": "img/vinhetas/cyberdeck.png",
+      "caption": "Uma placa com programas encaixados."
+    },
+    "grimorio-circuito": {
+      "path": "img/vinhetas/grimorio-circuito.png",
+      "caption": "Runas ligadas expressam um feitiço."
     }
   },
   "groups": {
@@ -254,6 +262,30 @@
       "scanner",
       "caderno",
       "escrita"
+    ],
+    "tecnologia": [
+      "cyberdeck",
+      "cora",
+      "scanner",
+      "ferramentas",
+      "icaro-acao",
+      "drone"
+    ],
+    "circuitos": [
+      "grimorio-circuito",
+      "neris",
+      "escrita",
+      "cristal",
+      "astrolabio",
+      "neris-acao"
+    ],
+    "poderes": [
+      "astrolabio",
+      "neris-acao",
+      "grimorio-circuito",
+      "selo",
+      "lanterna-arcana",
+      "caderno"
     ]
   }
 }

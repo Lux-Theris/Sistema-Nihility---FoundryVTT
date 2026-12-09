@@ -27,7 +27,7 @@
       <div class="mg-row">
         <div class="mg-nm"><b>{{name}}</b>{{#if description}}<small>{{description}}</small>{{/if}}<small class="mg-src">{{itemName}}</small></div>
         <span class="mg-badge tone-{{tone}}" title="{{hint}}{{#if note}}: {{note}}{{/if}}">{{label}}</span>
-        {{#if canCast}}<button type="button" class="mg-btn cast" data-action="magicCastCircuit" data-item="{{itemId}}" data-uid="{{uid}}">Lançar</button>{{/if}}
+        {{#if canCast}}<button type="button" class="mg-btn cast" data-action="magicCastCircuit" data-item="{{itemId}}" data-uid="{{uid}}">{{castLabel}}</button>{{/if}}
         <button type="button" class="mg-btn" data-action="magicOpenCircuit" data-item="{{itemId}}" data-uid="{{uid}}">Abrir</button>
         <button type="button" class="mg-btn" data-action="magicDeleteCircuit" data-item="{{itemId}}" data-uid="{{uid}}" aria-label="Apagar {{name}}">✕</button>
       </div>

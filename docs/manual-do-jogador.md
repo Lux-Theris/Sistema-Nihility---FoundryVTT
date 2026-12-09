@@ -21,6 +21,9 @@ Nihility é um sistema modular de RPG. Este livro apresenta suas regras, exemplo
 - [11. Ambiente, Estruturas e Antimagia](#11-ambiente-estruturas-e-antimagia)
 - [12. Naves, veículos e tripulação](#12-naves-veículos-e-tripulação)
 - [13. Comunicação e PAD](#13-comunicação-e-pad)
+- [14. Magia, runas e grimórios](#14-magia-runas-e-grimórios)
+- [15. Placas, programas e Invasão](#15-placas-programas-e-invasão)
+- [16. Poderes, espaço e tempo](#16-poderes-espaço-e-tempo)
 - [Apêndice A. A ficha no Foundry](#apêndice-a-a-ficha-no-foundry)
 - [Apêndice B. Dúvidas durante a sessão](#apêndice-b-dúvidas-durante-a-sessão)
 - [Apêndice C. Glossário](#apêndice-c-glossário)
@@ -483,11 +486,13 @@ Subir de nível aperfeiçoa uma Skill dentro de sua categoria. A evolução pode
 
 ![Ciclo de níveis de Habilidade](img/ciclo-nivel-skill-livro.svg)
 
-Cada nível segue um ciclo fixo e previsível: **2 níveis de Poder** (+10% no efeito cada) e depois **2 níveis de Desconto** (−20% no Custo cada), repetindo. Tudo é multiplicativo:
+O ciclo padrão alterna **2 níveis de Poder**, **2 níveis de Desconto** e, para uma Skill que tenha probabilidades, **1 nível de Chance**. Uma Skill sem probabilidades usa apenas Poder e Desconto.
 
-- Poder multiplica o dano e as quantidades dos Efeitos;
-- o Custo nunca cai abaixo de 10% do original, e uma Skill que custa alguma coisa custa no mínimo 1;
-- quando um nível de Desconto chegaria com o Custo já no piso, ele vira um nível de Poder — nenhum nível é desperdiçado.
+- Poder multiplica o dano e as quantidades pertinentes dos Efeitos por 1,10 a cada avanço.
+- Desconto multiplica o Custo por 0,80 a cada avanço, até o piso de 10% do original, respeitando o mínimo 1 para um custo positivo.
+- Chance distribui 10 pontos percentuais entre probabilidades elegíveis que ainda podem melhorar. O anúncio informa onde os pontos entraram.
+
+Ao alcançar o piso de Custo e completar as probabilidades, a Skill chega ao **nível máximo**. O próximo passo é a Evolução. Desconto e Chance podem converter seus avanços entre si enquanto houver o que desenvolver. Uma Skill sem custo nem probabilidades ganha Poder a cada nível. Resistências e Maestrias seguem suas regras próprias.
 
 O Custo escrito na Skill é sempre o do nível 1; o desconto é aplicado na hora de usar.
 
@@ -668,6 +673,30 @@ Se a mesa usa Inventário, pilhas e contêineres ocupam slots. Carga depende da 
 Doran separa o dinheiro para suprimentos enquanto Lia negocia a passagem. Registre o que cada um carrega e o que foi transferido a outra pessoa.
 
 As moedas são definidas pela campanha. O padrão usa Ouro, Prata e Cobre: 1 Ouro vale 10 Prata ou 100 Cobre. Conversões preservam o restante em moedas de menor valor. Recursos disponíveis e preço não são concedidos automaticamente por este manual.
+
+### Maestria de arma e ataque desarmado
+
+O tipo de uma arma relaciona seu uso à **Maestria** apropriada. Uma Maestria é uma Skill passiva que melhora o dano dos ataques que cobre. Na configuração padrão, cada nível acrescenta 5%, até o nível 10. A mesa pode usar grupos amplos ou subtipos detalhados. Entre as Maestrias que cobrem um ataque, vale a melhor.
+
+Uma Maestria evoluída usa a regra própria de bônus. Ela acompanha outro caminho de progressão que o ciclo comum de Poder e Desconto. O uso pode gerar prática e XP pertinente. A sugestão de aprender uma Maestria depende da aprovação do Mestre.
+
+O **Ataque desarmado** usa a linha própria na ficha. A base padrão é 1d4, com Força e o elemento configurado nas Regras desta mesa. Itens equipados podem reforçá-lo. Skills de dano também podem ser configuradas como **Golpe de arma** e receber a Maestria correspondente. Um golpe que exige arma depende do tipo equipado.
+
+### Conjuntos de equipamento
+
+Peças de um conjunto podem liberar bônus por quantidade equipada ou instalada. Confira na ficha quantas peças estão contando e quais faixas estão ativas. Duas cópias da mesma peça contam como uma. Uma peça suprimida pode deixar de contar. As faixas alcançadas acumulam seus bônus.
+
+### Lojas, trocas e depósitos
+
+![Cora e Ícaro conferem suprimentos antes de uma expedição.](img/loja-expedicao.png)
+
+Uma loja apresenta estoque, preço e formas de negociação. Uma compra pode ser automática ou precisar da resposta do Mestre. Máquinas de venda usam a mesma lógica de compra e entregam o produto no Inventário.
+
+Em **Trocar com…**, escolha o personagem próximo e proponha itens e moedas. Os dois participantes precisam aceitar a oferta atual. Alterar a oferta pede nova confirmação. Confira o que está entregando e recebendo antes de aceitar.
+
+Pilhas no mapa guardam objetos que podem ser recolhidos. Corpos saqueáveis e depósitos usam janelas semelhantes. Aproxime-se do ponto e selecione o que deseja pegar. Num depósito de entregas, você vê os itens destinados ao seu personagem.
+
+Com **Compras** no PAD, procure produtos, confira carrinho, destino e prazo. A compra depende de rede e energia. Produtos físicos podem chegar a um depósito ou ao destino de nave permitido. Acompanhe **Entregas** e vá ao depósito quando o item estiver disponível para retirada.
 
 ### No Foundry — Itens, inventário e moedas
 
@@ -856,6 +885,20 @@ Elementos têm vantagem ou desvantagem uns contra os outros, numa tabela do Mest
 - **uma Estrutura** de um elemento (Parede de Gelo).
 
 Num golpe com vários elementos, cada parte usa a sua vantagem. Dano Absoluto ignora a tabela.
+
+### Reações elementais e superfícies
+
+Uma Condição pode fazer o alvo carregar um elemento. Ao receber um golpe de outro elemento, ele pode provocar uma reação configurada pela campanha. Observe o nome apresentado no resultado e as mudanças que o Mestre descreve. Uma reação pode mudar o dano, consumir a marca anterior, propagar o efeito ou deixar uma superfície.
+
+Uma superfície permanece numa área do mapa e pode afetar quem a atravessa. Identifique o terreno antes de se mover e considere como os elementos do grupo interagem com ele. Efeitos periódicos e dano Absoluto possuem tratamento próprio.
+
+### Dano e efeitos no mesmo uso
+
+Uma Skill de Dano pode também aplicar efeitos de apoio ou controle. Declare os destinatários de cada parte conforme a Habilidade. A aplicação de um dano confirmado no chat e a resolução de seus outros efeitos podem ocorrer em momentos diferentes.
+
+**Drenar Vida** recupera conforme a perda efetiva pertinente do alvo. **Purificar** remove Condições elegíveis pelo nível e pode reduzir irradiação. **Reviver** exige um alvo morto válido. Para alguém Caído e vivo, procure a cura apropriada à situação.
+
+**Refletir** pode devolver ao atacante uma parte do dano que chegou à Vida, conforme o efeito. Uma sequência de **Golpes** resolve suas ocorrências e pode distribuir impactos entre alvos quando configurada para isso. Confira cada resultado antes de passar à próxima ação.
 
 ### Dano Absoluto
 
@@ -1131,6 +1174,12 @@ Um lugar (ou um Token, como um reator vazando) pode ter um **nível de radiaçã
 
 Fora de combate, o Mestre pode "passar o tempo" e aplicar várias rodadas de uma vez. Para se curar de vez da irradiação, fale com o Mestre.
 
+### Tecnologia, PEM e armadilhas
+
+Um equipamento ou poder pode ser mágico, tecnológico, tecnomágico ou analógico. **PEM** e **Interferência** afetam tecnologia conforme suas regras. **Antimagia** afeta o que é mágico. Uma fonte tecnomágica pode enfrentar as duas proteções.
+
+Armadilhas podem ocupar uma área e disparar ao entrar nela. Pergunte o que o personagem consegue perceber, examine indícios e descreva a abordagem antes de atravessar. Voo, altura e a natureza da armadilha podem participar da resolução.
+
 ### No Foundry — Posicionar uma Estrutura
 
 ![Estruturas no mapa](img/estruturas-livro.svg)
@@ -1220,6 +1269,20 @@ Com o Inventário ligado, a aba **Sistemas** mostra o **Porão** da Nave (em Ve�
 
 Uma arma marcada como **lançador** (Usa munição) só dispara com **Munição** compatível no Porão: o tipo tem que ser aceito pelo lançador (Torpedo, Mina…) e, às vezes, o lançador precisa ter um Porte mínimo. Ao disparar, escolhe-se a munição (se houver mais de uma); rola-se a **fórmula da munição**, com os elementos e o Dano Absoluto dela, a Penetração dela soma à do lançador, e gasta **1 da pilha**. Sem munição compatível, o lançador não dispara.
 
+### Sensores e contatos
+
+![Ícaro e Cora confrontam um contato de sensor com o que veem pela janela.](img/ponte-sensores.png)
+
+Uma nave com Sensor usa alcance, modo e Resolução para perceber outras naves. O modo passivo reduz o alcance e a precisão da leitura, com outro perfil de consumo e assinatura. Disparos, energia utilizada e camuflagem podem mudar a facilidade de detecção.
+
+Na aba **Sensores**, consulte os contatos e use **Escanear** para buscar informação sobre um alvo detectado. Um último contato marca onde o alvo foi visto. Procure uma leitura nova antes de tratar aquela posição como atual.
+
+### Acoplagem e abordagem
+
+Uma abordagem pode começar por acoplagem ou teleporte. A acoplagem precisa de naves próximas e de uma via válida, como trator ou escudo do alvo em zero, ou da liberação do Mestre. O teleporte depende de suas próprias proteções e condições de detecção.
+
+O **Grupo de abordagem** acompanha personagens e salas. **Sabotar**, **Desligar** e **Hackear** atuam sobre os módulos acessíveis. Uma ação de Invasão pode abrir o minigame antes de concluir o hack. Combine com o restante da tripulação quem ficará na nave e quem entrará no alvo.
+
 ### No Foundry — Operar a nave
 
 ![Grid de energia da Nave](img/nave-energia-livro.svg)
@@ -1282,6 +1345,177 @@ Três telas, que o Mestre pode ligar ou desligar uma a uma:
 > **Privacidade:** o Mestre recebe cópia de **todas** as conversas do PAD. Ele pode também falar como qualquer NPC. Mensagens do PAD não aparecem no chat normal do Foundry.
 
 ---
+
+## 14. Magia, runas e grimórios
+
+![Neris constrói um circuito enquanto Cora acompanha o desenho.](img/magia-grimorio.png)
+
+Neris conhece as runas que pretende usar, mas precisa decidir como ligá-las. Um elemento sem direção pode não atingir o alvo desejado. Uma instrução de repetição precisa dizer quando termina. Construir um feitiço exige transformar uma intenção em relações claras entre as runas.
+
+Este capítulo acompanha as campanhas que usam **Circuitos mágicos**. **Desgaste mental** e **Afinidade elemental** são opções próprias da mesa.
+
+### Uma Skill e um feitiço construído
+
+Uma Skill é uma capacidade que o personagem possui e aperfeiçoa. Um circuito desenhado reúne runas e conexões para executar um feitiço. Aprender a construir esse desenho abre outro caminho para agir com magia. Seu grimório guarda os circuitos que você criou, incluindo aqueles que ainda estão sendo discutidos com o Mestre.
+
+O desenho que você monta no editor representa esse trabalho do personagem. Diga primeiro o que deseja fazer, para quem, a que distância e por quanto tempo. Depois escolha as runas que conhece. Neris pode querer erguer uma proteção diante de um aliado. Ela precisa expressar no circuito a proteção, seu destinatário e os valores envolvidos.
+
+### Runas, ligações e números
+
+As runas têm funções diferentes. Algumas organizam o fluxo, outras definem elementos, formas, efeitos ou estruturas. **Ignição** inicia a leitura do circuito. As ligações mostram como as instruções se relacionam. Uma runa solta pode aparecer no desenho sem fazer parte do caminho que começa na Ignição.
+
+**Número** fornece um valor a outra runa. **Repetir** expressa repetição dentro dos limites do desenho. A posição de um símbolo na página ajuda você a organizar a leitura. Para mudar o funcionamento, altere as runas, suas ligações ou os parâmetros.
+
+Os glifos pertencem ao alfabeto da campanha. O mesmo efeito pode ser representado por outro símbolo em outro mundo. Use o nome e o significado apresentados na sua mesa para aprender as runas.
+
+### Do esboço ao lançamento
+
+1. Descreva o resultado que quer alcançar.
+2. Monte o circuito com as runas conhecidas pelo personagem.
+3. Grave o desenho no grimório e envie ao Mestre.
+4. Leia a resposta. O Mestre pode aprovar, pedir uma mudança ou recusar.
+5. Com o circuito aprovado, escolha o alvo e lance quando a situação permitir.
+
+Alterar uma runa, ligação ou número cria uma nova versão para aprovação. Renomear o feitiço ou reorganizar a posição das runas preserva seu funcionamento. Confira o estado exibido antes de tentar lançar.
+
+**Infundir** permite investir Mana no circuito. O gasto segue as opções de investimento da campanha. Considere também alcance, supressão, Preparo e Recarga. Um desenho aprovado ainda depende das condições em que você tenta executá-lo.
+
+### O esforço de manter a magia
+
+Com **Desgaste mental** ligado, executar e sustentar certas capacidades cansa a mente. Você percebe sinais como pressão nas têmporas e dor de cabeça. A Magia efetiva pode cair à medida que o desgaste aumenta. Manter efeitos ativos continua exigindo esforço ao longo das rodadas.
+
+Um circuito construído pode exigir mais esforço que uma capacidade pronta de tamanho semelhante. Observe os sinais do personagem e converse com o Mestre antes de insistir numa execução difícil. No limite, novas tentativas podem ser bloqueadas e o Mestre resolve o estado do personagem.
+
+O tempo de jogo permite recuperação gradual. O descanso também recupera a mente conforme o sistema da mesa. Compare os efeitos ativos e os recursos disponíveis antes de voltar à ação.
+
+### Afinidade elemental
+
+![Um cristal permite investigar a afinidade de Cora.](img/afinidade-cristal.png)
+
+Afinidade é a relação do personagem com cada elemento. Uma medição feita com um **Cristal de análise** ou uma Habilidade de **Analisar afinidade** revela informações que o personagem passa a conhecer. A aba Magia mostra a última medida conhecida, com sua data. Uma medida antiga pode merecer nova investigação.
+
+Os efeitos dessa relação sobre o gasto de Mana são resolvidos pelo sistema. Acompanhe os recursos da ficha e as informações que a análise revelou. A afinidade pessoal e a vantagem de um elemento contra outro são regras distintas que podem participar da mesma campanha.
+
+### No Foundry — Criar e lançar um circuito
+
+Abra a aba **Magia** do personagem. Consulte as runas conhecidas e os grimórios disponíveis. O Mestre concede novas runas ao personagem.
+
+No editor, **Círculo** e **Lista** mostram o mesmo circuito. No Círculo, escolha runas da paleta e use a ferramenta de ligação para conectá-las. Na Lista, organize as instruções sob a Ignição. Confira os nós soltos e os campos da runa selecionada.
+
+Preencha o nome e a intenção, use **Gravar no grimório** e **Enviar ao Mestre**. Se receber **Pediu mudança**, leia a nota e revise o desenho. **Aprovado** libera o lançamento daquela versão. Use **Infundir** se quiser definir o investimento e clique **Lançar**. O chat mostra o círculo e o resultado público do lançamento.
+
+Um Item Geral pode ser configurado como **Grimório**. A aba própria desse Item reúne os desenhos guardados. Se houver mais de um grimório, escolha onde salvar.
+
+## 15. Placas, programas e Invasão
+
+![Cora conecta uma placa a um terminal enquanto Ícaro vigia a passagem.](img/invasao-terminal.png)
+
+Cora precisa abrir a comporta antes de investigar a sala. Seu aparelho aceita o programa apropriado, mas a Reserva é curta. Ícaro pode procurar uma célula de energia enquanto ela tenta superar o Firewall. Em outra campanha, Neris enfrentaria um selo com um foco arcano e um feitiço de quebra.
+
+### Placa, programa e Reserva
+
+Uma **placa** hospeda programas. Cada programa ocupa encaixes e pode conceder uma Habilidade ou oferecer bônus. A placa precisa estar equipada, ou fazer parte de um implante instalado, para funcionar no personagem.
+
+| Natureza | Como paga o uso |
+|---|---|
+| Tecnológica | Gasta a Reserva da placa. Precisa de Reserva suficiente para o programa. |
+| Tecnomágica | Usa a Reserva disponível e pode completar o custo com Mana. |
+| Foco arcano | Usa Mana do personagem. |
+
+O custo por uso configurado no programa pode substituir o custo da Habilidade concedida. Uma Habilidade Ativa concedida por programa também tem manutenção. Leia a frase e as etiquetas da Habilidade para saber qual recurso ela usa.
+
+As formas de recarga dependem da placa. Descanso, célula de energia e ação de recarga só aparecem quando configurados. Uma placa desligada, danificada ou suprimida pode deixar seus programas indisponíveis. PEM e Antimagia agem conforme a natureza do equipamento.
+
+### Invasão tecnológica e arcana
+
+Invasão usa um programa ou feitiço de quebra para superar uma defesa. A versão tecnológica enfrenta **Firewall**. A mágica enfrenta **Proteção arcana**. O alvo precisa oferecer a natureza apropriada à tentativa, e a ferramenta precisa aceitar o programa.
+
+O nível da Habilidade é comparado à defesa para determinar a dificuldade. A Manipulação de Mana pode ampliar o tempo da tentativa mágica. O programa ou o Terminal define o desafio que aparece na tela.
+
+| Desafio | O que você faz |
+|---|---|
+| Sequência | Escolhe os códigos pedidos, alternando a linha e a coluna permitidas. |
+| Circuito | Resolve as conexões apresentadas para completar o caminho. |
+| Senha | Testa palavras e usa as pistas de semelhança para encontrar a correta. |
+| Rastreio | Trava o sinal dentro da faixa, buscando os acertos seguidos pedidos. |
+
+Leia as instruções e os recursos do desafio antes de começar a escolher. Tempo esgotado, tentativas esgotadas e desistência encerram a tentativa. O custo de uma tentativa iniciada foi gasto. No sucesso contra um personagem, os efeitos da Habilidade seguem o fluxo normal. No sucesso contra um Terminal ou Selo, acontece a operação configurada naquele ponto.
+
+Uma falha pode levar a alarme, retorno de dano ou bloqueio da ferramenta, conforme a decisão do Mestre. Planeje o que o grupo fará se a porta continuar fechada ou a vigia for alertada.
+
+### Terminais e Selos
+
+Um **Terminal** é um ponto tecnológico de interação no mapa. Um **Selo** é sua contraparte mágica. Podem controlar portas, luzes, armadilhas e outras informações da cena. Aproximar-se e localizar o ponto faz parte da tentativa.
+
+O alcance da Habilidade e a configuração do ponto determinam se ele aparece entre os alvos possíveis. O resultado depende do que aquele Terminal ou Selo controla. Uma porta aberta pode ser o objetivo inteiro da Invasão.
+
+### No Foundry — Instalar, recarregar e invadir
+
+Na aba Inventário, procure **Placas**. Arraste um Item de programa para a placa desejada. O sistema indica compatibilidade e encaixes livres. Confira a Reserva e use **Recarregar** para ver as opções disponíveis.
+
+As Habilidades concedidas aparecem na lista de Skills, com etiquetas sobre custo e estado da ferramenta. Abra também a aba **Invasão** para consultar seus programas. Use a Habilidade, escolha um alvo válido e conclua o Preparo, se houver. O desafio abre para quem iniciou a tentativa.
+
+Para consertar uma placa danificada, use **Consertar…**. Uma Habilidade marcada como **Engenharia** permite ao personagem solicitar esse reparo ao Mestre.
+
+## 16. Poderes, espaço e tempo
+
+![Neris sustenta uma passagem para a travessia de Ícaro.](img/portal-travessia.png)
+
+Algumas capacidades mudam o corpo que você usa, a origem de um efeito ou a relação entre dois lugares. Leia a descrição da Habilidade junto das regras deste capítulo. Os módulos escolhidos pela mesa determinam quais dessas possibilidades participam da campanha.
+
+### Formas e capacidades emprestadas
+
+Uma **Forma** transforma o personagem segundo um molde aprovado. O novo corpo traz seus Atributos, suas partes e capacidades corporais. A transformação usa uma Habilidade Ativa. Ao encerrá-la, ou quando a Forma chega a Vida 0, você retorna.
+
+A Mana gasta durante a transformação continua gasta. Dano que excede a Vida da Forma pode atingir o personagem ao retornar. Conferir apenas a Vida do novo corpo pode esconder o risco de continuar lutando.
+
+**Nomeação** cria um vínculo mediante aprovação do Mestre e pode ter um custo duradouro para quem nomeia. O **Corredor de alma** permite ao nomeado usar capacidades elegíveis de quem o nomeou. Um **Pacto** permite capacidades que o patrono liberou. O usuário paga com seus recursos, e a Recarga da Habilidade emprestada pode afetar também seu dono.
+
+**Analisar** investiga um alvo e pode enfrentar Ocultação. **Predação** depende de um alvo derrotado e de confirmação do Mestre. Use a informação ou a aquisição que o resultado realmente conceder para decidir o próximo passo do personagem.
+
+### Marcas, combinações e movimento
+
+Uma **Marca** pode servir de origem distante para uma Habilidade. Quando ela permite atingir um alvo fora do alcance direto, o sistema informa o custo ampliado antes da confirmação. Uma Marca perdida durante o Preparo pode comprometer o disparo.
+
+Uma Habilidade **Combinada** executa componentes no mesmo uso. Confira alvos, custos e efeitos de cada parte. Efeitos com **Só se…** dependem da situação do alvo no momento da aplicação. Uma Condição exigida precisa estar presente para que aquela parte funcione.
+
+Empurrar e puxar podem causar impacto contra obstáculos. Voo e escavação usam a altura e os sentidos da campanha. Perder a capacidade de voar em altitude deixa uma consequência para resolver com o Mestre.
+
+### Saltar, Trocar e Portal
+
+| Poder espacial | Uso |
+|---|---|
+| Saltar | Leva o usuário a um destino permitido pela Habilidade. |
+| Trocar | Permuta posições conforme o modo escolhido. |
+| Portal | Liga duas pontas que permitem a travessia. |
+| Bolso dimensional | Guarda Itens Gerais em espaços próprios, sem o peso do conteúdo. |
+| Domínio | Delimita uma área e pode restringir a saída de quem está dentro. |
+
+**Âncora** pode impedir teleporte conforme o nível da proteção e da Habilidade. **Interdição** participa das operações espaciais de naves. Ao escolher um destino, confira alcance, Marca, cena e restrições locais.
+
+Um Bolso tem a capacidade descrita pela Habilidade. Um Domínio possui área e duração próprias. Combine com o Mestre o que você percebe ao entrar e quais possibilidades o personagem tem para escapar.
+
+### Ritmos do tempo
+
+![Pequenas peças permanecem suspensas durante a manipulação de Neris.](img/tempo-suspenso.png)
+
+Efeitos temporais podem acelerar, desacelerar ou parar um alvo. O ritmo altera os passos que o sistema processa para ele, incluindo manutenção e durações pertinentes. Parar alguém também pode deixar dano aguardando o retorno do tempo.
+
+**Reverter** usa registros anteriores do próprio personagem conforme a Habilidade. A ficha e os vínculos pertinentes precisam ser conferidos pelo Mestre. Descreva a intenção e aguarde a resolução antes de seguir a cena.
+
+### Sorte, Rerrolar e Dissipar
+
+**Sorte** participa das rolagens compatíveis da campanha. Uma Habilidade de **Rerrolar** permite refazer uma rolagem elegível, dentro de seu alcance e de suas restrições. Um dano já aplicado pode ter encerrado essa oportunidade. Declare o uso assim que identificar a rolagem que pretende mudar.
+
+**Dissipar** encerra efeitos mágicos elegíveis dentro do alcance de nível da Habilidade. Leia o escopo configurado para saber se ela afeta marcas, uma Condição ou outros efeitos mágicos.
+
+### No Foundry — Consultar os poderes especiais
+
+Use **Pedir forma…** na ficha da Habilidade de Forma para propor o molde. Para capacidades emprestadas, procure a seção do vínculo na lista de Habilidades. O Mestre configura Pactos e responde aos pedidos de Nomeação.
+
+Ao usar um poder espacial, siga o seletor de destino e os pontos pedidos no mapa. Um Bolso aparece como contêiner no Inventário. Guarde e retire itens por esse contêiner.
+
+Use as opções da Habilidade temporal para definir o ritmo. Para Rerrolar, escolha a rolagem elegível apresentada pelo sistema. Consulte a janela **Efeitos** para acompanhar o que continua ativo.
 
 ## Apêndice A. A ficha no Foundry
 
@@ -1425,3 +1659,21 @@ Blocos vazios ficam escondidos (Títulos, Itens, Economia…). Clique **mostrar*
 | **Pedido de Skill** | Skill montada por você e enviada ao Mestre; só vira Skill (e só gasta o ponto) quando ele aprova. |
 | **Custo sugerido** | Custo calculado pelo que a Skill faz, mostrado ao lado do Custo como referência. |
 | **Glossário** | A janela com todos os termos, com busca e links (Menu › Fichas › Glossário). Esta tabela é o resumo; a janela tem os termos do seu mundo. |
+| Circuito | Feitiço construído com runas, ligações e parâmetros. |
+| Runa | Símbolo com uma função aprendida pelo personagem. |
+| Grimório | Item que guarda circuitos. |
+| Infundir | Investir Mana no lançamento de um circuito. |
+| Afinidade elemental | Relação pessoal com cada elemento, investigada por análise. |
+| Desgaste mental | Esforço que pode reduzir a Magia efetiva e limitar novos usos. |
+| Placa | Equipamento que hospeda programas. |
+| Reserva | Recurso próprio de uma placa para alimentar programas. |
+| Invasão | Tentativa de superar uma defesa tecnológica ou arcana. |
+| Firewall | Defesa contra Invasão tecnológica. |
+| Proteção arcana | Defesa contra Invasão mágica. |
+| Terminal ou Selo | Ponto do mapa com uma operação que pode ser liberada por Invasão. |
+| Maestria | Skill passiva que aperfeiçoa ataques de um tipo de arma. |
+| Conjunto | Peças de equipamento que liberam bônus por quantidade. |
+| Forma | Transformação mantida por uma Habilidade Ativa. |
+| Portal | Duas pontas ligadas para travessia. |
+| Domínio | Área que pode restringir a saída e possuir ritmo temporal próprio. |
+| Bolso dimensional | Contêiner com espaços próprios para Itens Gerais. |

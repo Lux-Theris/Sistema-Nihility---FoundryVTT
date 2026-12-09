@@ -5,6 +5,10 @@
  * `core/compendium.js` cria no Compêndio de Skills as que faltarem.
  */
 export const CORE_SKILL_DEFS = {
+  enchantment: {
+    name: "Encantamento",
+    description: "<p>Permite gravar um circuito aprovado com Fixação em uma arma para acrescentar dano elemental.</p>"
+  },
   manaManipulation: {
     name: "Manipulação de {E}",
     description:

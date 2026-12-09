@@ -9,6 +9,7 @@
 import { compileCircuit } from "./circuit-compiler.js";
 import { circuitComplexity } from "./circuit-complexity.js";
 import { attachedNumbers, flowOrder, ignitionNodes, subAsCircuit } from "./circuit-rules.js";
+import { isWeaponEnchantment } from "./weapon-enchantment-rules.js";
 
 /**
  * @param {object} circuit
@@ -33,7 +34,7 @@ export function validateCircuit(circuit, catalog, ctx = {}) {
     checkGraph(view, errors, warnings, `Sub-círculo "${sub.name || sub.uid}": `);
   }
 
-  if (compiled.mechanic.effectType !== "none" && !compiled.errors.some(e => e.code === "manyForms") && !hasForm(circuit, catalog)) {
+  if (!isWeaponEnchantment(circuit) && compiled.mechanic.effectType !== "none" && !compiled.errors.some(e => e.code === "manyForms") && !hasForm(circuit, catalog)) {
     errors.push({ code: "noTarget", message: "Falta o alvo: ponha uma Forma (Projétil, Esfera, Cone, Linha, Zona ou Em si)." });
   }
 

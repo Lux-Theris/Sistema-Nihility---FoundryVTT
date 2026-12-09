@@ -46,7 +46,7 @@ def package(tag):
             assert 'mestre' not in name.lower() and (not name.endswith('.json') or name.endswith('vinhetas-editoriais.json'))
             if name.endswith(('.md', '.svg', '.txt', '.json')):
                 text = z.read(name).decode('utf-8').casefold()
-                assert not any(word in text for word in ['apoteose', 'faísca', 'circuitos mágicos', 'armazenamento na alma', 'qualidade da alma', 'divindade']), name
+                assert not any(word in text for word in ['apoteose', 'faísca', 'armazenamento na alma', 'qualidade da alma', 'divindade']), name
 
     all_assets = public | assets(gm) | {'img/capa-mestre-elenco.png'}
     files = [player, gm] + [DOCS / p for p in all_assets]

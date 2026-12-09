@@ -22,6 +22,8 @@ export const APPROVAL_STATES = Object.freeze({
 export const MAX_CIRCUIT_NODES = 80;
 
 /** A impressão do circuito: a forma lógica (sem posição, sem uid, sem nome) em dois hashes de 32 bits. */
+import { isWeaponEnchantment } from "./weapon-enchantment-rules.js";
+
 export function circuitFingerprint(circuit) {
   const signature = circuitSignature(circuit);
   if (!signature) return "";
@@ -168,7 +170,7 @@ export function grimoireRemoved(list, uid) {
 /** A linha de um circuito do grimório com o estado dele no registro. */
 export function grimoireEntryView(entry, registry) {
   const state = approvalFor(registry, entry.circuit);
-  return { uid: entry.uid, name: entry.name || entry.circuit.name || "Sem nome", description: entry.description, status: state.status, label: state.label, tone: state.tone, hint: state.hint, note: state.note };
+  return { uid: entry.uid, castLabel: isWeaponEnchantment(entry.circuit) ? "Encantar" : "Lançar", name: entry.name || entry.circuit.name || "Sem nome", description: entry.description, status: state.status, label: state.label, tone: state.tone, hint: state.hint, note: state.note };
 }
 
 /** Runas usadas por circuitos que não existem mais no catálogo (para o Validar Mundo). */

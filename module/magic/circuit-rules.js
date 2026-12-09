@@ -38,14 +38,29 @@ export function findNode(circuit, uid) {
   return circuit?.nodes?.find(n => n.uid === uid) ?? null;
 }
 
+export const FIXATION_RUNE = "control:fixation";
+
+export function isCircuitRoot(rune) {
+  return rune === IGNITION_RUNE || rune === FIXATION_RUNE;
+}
+
 export function ignitionNodes(circuit) {
-  return (circuit?.nodes ?? []).filter(n => n.rune === IGNITION_RUNE);
+  return (circuit?.nodes ?? []).filter(n => isCircuitRoot(n.rune));
 }
 
 /** Põe uma runa no circuito. Uma segunda Ignição é recusada. */
 export function addNode(circuit, runeId, { params = {}, x = 0, y = 0, uid = defaultMakeUid() } = {}) {
   if (!runeId) return { circuit, error: "Escolha uma runa." };
-  if (runeId === IGNITION_RUNE && ignitionNodes(circuit).length) return { circuit, error: "O circuito já tem uma Ignição." };
+  const root = ignitionNodes(circuit)[0];
+  if (isCircuitRoot(runeId) && root) {
+    if (root.rune === runeId) {
+      const label = runeId === FIXATION_RUNE ? "Fixação" : "Ignição";
+      return { circuit, error: `O circuito já tem uma ${label}.` };
+    }
+    const next = clone(circuit);
+    findNode(next, root.uid).rune = runeId;
+    return { circuit: next, uid: root.uid };
+  }
   if (findNode(circuit, uid)) return { circuit, error: "Já existe um nó com esse identificador." };
   const next = clone(circuit);
   next.nodes.push({ uid, rune: runeId, params: clone(params), x, y });
@@ -56,7 +71,7 @@ export function addNode(circuit, runeId, { params = {}, x = 0, y = 0, uid = defa
 export function removeNode(circuit, uid) {
   const node = findNode(circuit, uid);
   if (!node) return { circuit, error: "Nó não encontrado." };
-  if (node.rune === IGNITION_RUNE) return { circuit, error: "A Ignição não pode ser tirada." };
+  if (isCircuitRoot(node.rune)) return { circuit, error: "A Ignição não pode ser tirada." };
   const next = clone(circuit);
   next.nodes = next.nodes.filter(n => n.uid !== uid);
   next.edges = next.edges.filter(e => e.from !== uid && e.to !== uid);
@@ -107,7 +122,7 @@ export function connect(circuit, from, to) {
   if (!a || !b) return { circuit, error: "Nó não encontrado." };
   if (from === to) return { circuit, error: "Uma runa não liga em si mesma." };
   if (circuit.edges.some(e => (e.from === from && e.to === to) || (e.from === to && e.to === from))) return { circuit, error: "Essas runas já estão ligadas." };
-  if (b.rune === IGNITION_RUNE) return { circuit, error: "Nada entra na Ignição: ela é o começo." };
+  if (isCircuitRoot(b.rune)) return { circuit, error: "Nada entra na Ignição: ela é o começo." };
   const numberLink = a.rune === NUMBER_RUNE || b.rune === NUMBER_RUNE;
   if (!numberLink && reaches(circuit, to, from)) return { circuit, error: "Essa ligação fecharia uma volta. Para repetir, use a runa Repetir." };
   const next = clone(circuit);

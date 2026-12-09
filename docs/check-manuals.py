@@ -15,11 +15,12 @@ for kind,prefix,box in [('Jogador','final-player','player'),('Mestre','final-gm'
     assert len(r.pages)>30 and len(r.outline)>=12
     assert ('1. Jogar Nihility' in text and 'No Foundry' in text) if kind=='Jogador' else ('O farol entre mundos' in text and 'No Foundry' in text)
     assert '\ufffd' not in text
+    assert '\x00' not in text,'Há símbolos sem glifo no PDF'
     normalized=re.sub(r'\s+',' ',text).casefold()
     source=(ROOT/'docs'/f'manual-do-{kind.lower()}.md').read_text(encoding='utf-8').casefold()
     if kind=='Jogador':
         # A edição compartilhável preserva apenas o conhecimento básico da alma.
-        forbidden=['circuitos mágicos','armazenamento na alma','apoteose','faísca','divindade','qualidade da alma','skill-oceano-alma.png','titulos-divindade.png']
+        forbidden=['armazenamento na alma','apoteose','faísca','divindade','qualidade da alma','skill-oceano-alma.png','titulos-divindade.png']
         leaked=[term for term in forbidden if term in normalized or term in source]
         assert not leaked,leaked
         assert 'skills estão ligadas à alma' in normalized

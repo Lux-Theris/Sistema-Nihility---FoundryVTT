@@ -61,8 +61,8 @@ def main():
         ('Nível 1','É o ponto de partida da Skill.'),
         ('Níveis 2 e 3: Poder','Cada avanço multiplica o efeito por 1,10, no padrão da mesa.'),
         ('Níveis 4 e 5: Desconto','Cada avanço reduz em 20% o Custo que estava valendo.'),
-        ('O ciclo continua','Dois avanços de Poder, depois dois de Desconto. Os valores são configuráveis.')
-    ],'O piso padrão de Custo é 10% do original. Quando já está no piso, o avanço de Desconto vira Poder.')
+        ('Nível 6: Chance, se houver','Distribui 10 pontos entre probabilidades que podem melhorar. Sem chance, o ciclo volta ao Poder.')
+    ],'Com Custo no piso e chances completas, a Skill chega ao máximo e segue para Evolução. Uma Skill sem custo nem chance ganha Poder a cada nível.')
     steps('dano-por-elemento','Um golpe, dois elementos',[
         ('Dano inicial: 100','Fogo + Gelo: divida em duas partes de 50.'),
         ('A metade de Fogo','O alvo é imune a Fogo. Esta parte e os efeitos desse elemento não passam: sobra 0.'),

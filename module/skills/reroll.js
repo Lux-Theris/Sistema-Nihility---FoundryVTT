@@ -51,7 +51,7 @@ export function rerollInfoOf(message) {
     return { kind: "predation", actorUuid: flags.predation.predatorUuid, results: flags.predation.results };
   }
   const roll = message.rolls?.[0];
-  if (roll && damageCardRerollable(flags)) {
+  if (roll && !flags.weaponEnchantment && damageCardRerollable(flags)) {
     return { kind: "damage", actorUuid: "", formula: roll.formula, total: Number(flags.rerollRaw ?? roll.total) || 0 };
   }
   return null;

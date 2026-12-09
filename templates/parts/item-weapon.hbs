@@ -48,6 +48,7 @@
   <div class="sec">
     <div class="sec-head">Dano</div>
     <div class="sec-body g2">
+      {{#if weaponEnchantment}}<div class="fld span-all"><span class="fld-label">Encantamento</span><span>{{weaponEnchantment.name}} · {{weaponEnchantment.element}}</span></div>{{/if}}
       <label class="fld"><span class="fld-label">Fórmula de Dano</span><input class="mono" type="text" name="system.weapon.damageFormula" value="{{system.weapon.damageFormula}}" placeholder="1d8+2"/></label>
       <label class="fld"><span class="fld-label">Atributo de Escala <span class="help" title="Multiplica o dano por (Atributo.Total)² ÷ divisor, igual às Skills. Sem escala, a fórmula vale como escrita.">?</span></span>
         <select name="system.weapon.scalingAttribute">

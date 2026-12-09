@@ -10,6 +10,7 @@ import { getAntimagicReach,
   SYSTEM_ID,
   NIHILITY,
   getActiveDamageElements,
+  getDamageElement,
   getActiveCurrencies,
   getResistanceTargetOptions,
   getModuleSizePreset,
@@ -1265,6 +1266,13 @@ export class NihilityItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     context.weaponTypeOptions = [{ value: "", label: "— sem tipo —", selected: !weapon.weaponType }, ...weaponTypeChoices(weapon.weaponType ?? "").map(o => ({ ...o, selected: o.value === (weapon.weaponType ?? "") }))];
     // Modo da arma (J1): Dano ou Gravidade (empurra e puxa). Só se oferece com o recurso ligado (ou se já é de gravidade).
     context.weaponGravity = weapon.mode === "gravity";
+    const enchantment = this.item.system.weaponEnchantment;
+    if (isMagicCircuitsEnabled() && enchantment?.elementId) {
+      context.weaponEnchantment = {
+        name: enchantment.name,
+        element: getDamageElement(enchantment.elementId)?.label ?? enchantment.elementId
+      };
+    }
     context.weaponModeOn = isForcedMovementEnabled() || context.weaponGravity;
     context.weaponModeSeg = seg([["damage", "Dano"], ["gravity", "Gravidade (empurra e puxa)"]], weapon.mode === "gravity" ? "gravity" : "damage");
     const ammo = this.item.system.ammo ?? {};

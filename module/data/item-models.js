@@ -1244,6 +1244,12 @@ export class GenericItemDataModel extends foundry.abstract.TypeDataModel {
        * Sem nível nem Custo de Energia — arma não sobe de nível nem gasta Mana. Todo item criado
        * antes deste campo nasce `enabled: false`, então nada existente muda.
        */
+      weaponEnchantment: new fields.SchemaField({
+        name: new fields.StringField({ initial: "" }),
+        elementId: new fields.StringField({ initial: "" }),
+        formula: new fields.StringField({ initial: "" }),
+        power: new fields.NumberField({ initial: 1, min: 0 })
+      }),
       weapon: new fields.SchemaField({
         enabled: new fields.BooleanField({ required: false, initial: false }),
         damageFormula: new fields.StringField({ required: false, initial: "" }),

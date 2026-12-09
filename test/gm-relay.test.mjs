@@ -74,7 +74,7 @@ test("Relay: sucesso pode levar a referência do que o Mestre criou", () => {
   assert.deepEqual(normalizeRelayOutcome({ ok: false, reason: "x", value: 1 }), { ok: false, reason: "x" });
 });
 
-test("Relay: a lista de ações está congelada (52 nomes, sem repetição, em ordem)", () => {
+test("Relay: a lista de ações está congelada (53 nomes, sem repetição, em ordem)", () => {
   const expected = [
     "antimagicStructures", "applySkillEffects", "boardingAction", "boardingGroup", "boardingTeleport", "borrowedCooldown", "circuitGmCard", "circuitSubmit", "clearShieldLights", "createCharacter",
     "createStructure", "createSurface", "createZone", "cutBorrowLink", "damageStructure", "deviceRepair", "engageTractor",
@@ -82,11 +82,11 @@ test("Relay: a lista de ações está congelada (52 nomes, sem repetição, em o
     "regenerateSustainedShields", "registerCompendiumItem",
     "releaseSkillAnchors", "releaseTractor", "removeStructures", "removeZones", "rerollApply", "resistanceExposure",
     "resistanceXp", "setMovementDash", "setShieldLight", "shipDock", "shipLibrary", "shopBuy", "shopOrder", "shopSell", "shopTrade", "shopUndo", "skillUseXp", "soulXp", "spaceMove", "spaceRegion", "timePassedFor",
-    "timeSyncRequest", "transformActor"
+    "timeSyncRequest", "transformActor", "weaponEnchantment"
   ];
   assert.deepEqual([...RELAY_ACTION_NAMES], expected);
-  assert.equal(RELAY_ACTION_NAMES.length, 52);
-  assert.equal(new Set(RELAY_ACTION_NAMES).size, 52);
+  assert.equal(RELAY_ACTION_NAMES.length, 53);
+  assert.equal(new Set(RELAY_ACTION_NAMES).size, 53);
   assert.equal(Object.isFrozen(RELAY_ACTION_NAMES), true);
 });
 

@@ -34,8 +34,8 @@
       <span class="ce-of">de {{cast.info.current}} {{cast.info.energyLabel}}</span>
     </label>
     {{/if}}
-    {{#if isGm}}<label class="ce-free"><input type="checkbox" data-field="free" {{#if cast.free}}checked{{/if}}> Lançar sem custo (teste do Mestre)</label>{{/if}}
-    <button type="button" class="ce-btn cast" data-action="castCircuit" {{#unless cast.can}}disabled{{/unless}} title="{{cast.title}}">Lançar<span>{{cast.sub}}</span></button>
+    {{#if cast.showFree}}<label class="ce-free"><input type="checkbox" data-field="free" {{#if cast.free}}checked{{/if}}> Lançar sem custo (teste do Mestre)</label>{{/if}}
+    <button type="button" class="ce-btn cast" data-action="castCircuit" {{#unless cast.can}}disabled{{/unless}} title="{{cast.title}}">{{cast.label}}<span>{{cast.sub}}</span></button>
     <div class="ce-pair">
       <button type="button" class="ce-btn" data-action="saveCircuit">Gravar no grimório{{#if dirty}} •{{/if}}</button>
       <button type="button" class="ce-btn" data-action="sendToGm">Enviar ao Mestre</button>

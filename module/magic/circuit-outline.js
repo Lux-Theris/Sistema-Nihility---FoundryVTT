@@ -9,7 +9,7 @@
  * Toda função que muda o circuito devolve `{circuit, error}` (o mesmo circuito e um erro em pt-BR quando recusa).
  */
 import {
-  IGNITION_RUNE,
+  isCircuitRoot,
   NUMBER_RUNE,
   addNode,
   attachedNumbers,
@@ -135,7 +135,7 @@ export function buildOutline(circuit, catalog) {
       rune,
       depth,
       parentUid,
-      isIgnition: node.rune === IGNITION_RUNE,
+      isIgnition: isCircuitRoot(node.rune),
       params: node.params ?? {},
       number: numberView(node),
       numberLabel: NUMBER_SLOTS[rune?.kind] ?? null,
@@ -179,6 +179,7 @@ export function addBelow(circuit, parentUid, runeId, { makeUid = defaultMakeUid,
     if (attachedNumbers(circuit, parentUid).length) return { circuit, error: "Essa runa já tem um Número." };
   }
   const added = addNode(circuit, runeId, { params, x, y, uid: makeUid() });
+  if (isCircuitRoot(runeId)) return added;
   if (added.error) return { circuit, error: added.error };
   const linked = connect(added.circuit, parentUid, added.uid);
   if (linked.error) return { circuit, error: linked.error };
@@ -200,7 +201,7 @@ export function setNodeNumber(circuit, uid, value, { makeUid = defaultMakeUid } 
 export function removeKeepChildren(circuit, uid) {
   const node = findNode(circuit, uid);
   if (!node) return { circuit, error: "Runa não encontrada." };
-  if (node.rune === IGNITION_RUNE) return { circuit, error: "A Ignição não pode ser tirada." };
+  if (isCircuitRoot(node.rune)) return { circuit, error: "A Ignição não pode ser tirada." };
   const isNumber = node.rune === NUMBER_RUNE;
   const parents = isNumber ? [] : circuit.edges.filter(e => e.to === uid && findNode(circuit, e.from)?.rune !== NUMBER_RUNE).map(e => e.from);
   const kids = isNumber ? [] : flowChildren(circuit, uid).map(k => k.uid);
@@ -224,7 +225,7 @@ export function moveUnder(circuit, uid, newParentUid) {
   const node = findNode(circuit, uid);
   const parent = findNode(circuit, newParentUid);
   if (!node || !parent) return { circuit, error: "Runa não encontrada." };
-  if (node.rune === IGNITION_RUNE) return { circuit, error: "A Ignição não se move." };
+  if (isCircuitRoot(node.rune)) return { circuit, error: "A Ignição não se move." };
   if (node.rune === NUMBER_RUNE || parent.rune === NUMBER_RUNE) return { circuit, error: "Um Número fica na runa a que pertence." };
   if (uid === newParentUid) return { circuit, error: "Uma runa não liga em si mesma." };
   let next = clone(circuit);
@@ -251,7 +252,7 @@ export const LAYOUT = Object.freeze({ firstRing: 140, ringStep: 95, numberOffset
  * @returns {object} o circuito (o mesmo objeto, se nada faltava)
  */
 export function autoLayout(circuit) {
-  const missing = (circuit.nodes ?? []).filter(n => n.rune !== IGNITION_RUNE && !hasPosition(n));
+  const missing = (circuit.nodes ?? []).filter(n => !isCircuitRoot(n.rune) && !hasPosition(n));
   if (!missing.length) return circuit;
   const next = clone(circuit);
   const start = ignitionNodes(next)[0];
@@ -282,7 +283,7 @@ export function autoLayout(circuit) {
 
   const place = (node, a0, a1) => {
     const meta = info.get(node.uid);
-    if (node.rune !== IGNITION_RUNE && !hasPosition(node)) {
+    if (!isCircuitRoot(node.rune) && !hasPosition(node)) {
       const angle = (a0 + a1) / 2;
       const radius = LAYOUT.firstRing + (meta.depth - 1) * LAYOUT.ringStep;
       node.x = Math.round(Math.cos(angle) * radius);

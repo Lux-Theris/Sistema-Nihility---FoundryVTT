@@ -359,9 +359,9 @@ export async function rerollApplyAsGm(payload, user) {
       if (info.kind !== "initiative") return refuse(RELAY_REASONS.invalid);
       const combat = game.combats.get(info.combatId);
       const total = Number(payload.total);
-      if (combat?.combatants.has(info.combatantId) && Number.isFinite(total) && payload.combatantId === info.combatantId) {
-        await combat.setInitiative(info.combatantId, total);
-      }
+      // Combate acabou ou o combatente saiu: recusa, para o jogador não gastar o rerrolar sem efeito.
+      if (!(combat?.combatants.has(info.combatantId) && Number.isFinite(total) && payload.combatantId === info.combatantId)) return refuse(RELAY_REASONS.invalid);
+      await combat.setInitiative(info.combatantId, total);
       await mark();
       return;
     }

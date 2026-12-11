@@ -219,7 +219,7 @@ export async function approveShipRepairRoll(message, modifier = 0) {
   if (!req || req.status !== "pending") return;
 
   const engineer = repairEngineer(req);
-  if (!engineer) return;
+  if (!engineer) return ui.notifications.warn("O engenheiro deste pedido não existe mais: o reparo não pode ser rolado.");
 
   await rollAttribute(engineer, "dexterity", {
     extraFlat: modifier,
@@ -243,9 +243,9 @@ export async function restoreShipRepairTarget(message) {
   if (!req || req.status !== "rolled") return;
 
   const ship = game.actors.get(req.shipId);
-  if (!ship) return;
+  if (!ship) return ui.notifications.warn("A nave deste pedido não existe mais.");
   const resolved = resolveRepairTarget(ship, req.targetId);
-  if (!resolved) return;
+  if (!resolved) return ui.notifications.warn("O Módulo a reparar não existe mais nesta nave.");
 
   // Engenharia restaura mais: a fórmula extra guardada no pedido soma no 2d6.
   const base = NIHILITY.REPAIR_ROLL_FORMULA ?? "0";

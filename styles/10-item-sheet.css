@@ -166,6 +166,7 @@
   line-height: 1.4;
 }
 .nihility-sheet.item-sheet .strip.info { background: rgba(110, 231, 255, 0.07); border: 1px solid rgba(110, 231, 255, 0.25); color: var(--nihility-text-dim); }
+.nihility-sheet.item-sheet .strip.warn { background: rgba(255, 184, 77, 0.08); border: 1px solid rgba(255, 184, 77, 0.4); color: #ffcf8a; }
 .nihility-sheet.item-sheet .strip.gold { background: rgba(232, 193, 112, 0.07); border: 1px solid rgba(232, 193, 112, 0.3); color: var(--nihility-gold); }
 .nihility-sheet.item-sheet .strip.dim { background: rgba(31, 35, 51, 0.6); border: 1px solid rgba(58, 65, 102, 0.5); color: var(--nihility-text-dim); }
 .nihility-sheet.item-sheet .strip.split { justify-content: space-between; }
@@ -688,3 +689,6 @@
 .surface-section .hint-inline { color: var(--nihility-text-dim, #aab0c8); }
 .surface-section input[type="number"] { width: 4.5em; }
 .surface-section .surface-nature { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
+
+/* Abas que não cabem na largura padrão da janela quebram de linha em vez de ficarem cortadas e inalcançáveis ("Enquanto equipado" vivia cortada em 560 px). */
+.nihility-sheet.item-sheet .sheet-tabs { flex-wrap: wrap; row-gap: 2px; }

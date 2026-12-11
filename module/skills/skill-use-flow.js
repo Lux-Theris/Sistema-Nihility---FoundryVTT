@@ -21,6 +21,7 @@ import { analysisBlockReason } from "./analysis.js";
 import { predationBlockReason } from "./predation.js";
 import { skillOnlyIfBlock, reportOnlyIfRefusal } from "./skill-only-if.js";
 import { pickInvasionTarget } from "../invasion/terminal.js";
+import { planDevicePayment } from "../economy/devices.js";
 
 /**
  * "Usar Habilidade" — o MESMO caminho para a ficha de Personagem, a de Nave/Veículo e a hotbar.
@@ -116,7 +117,11 @@ export async function useSkillFlow(actor, itemId, { event = null, pickTarget, bo
     && !mech.variableMana && manaInvested == null && !(Number(mech.prepTurns) > 0)) {
     // Compara com o que sai (com a afinidade), mas o aviso mostra o custo cheio: o jogador não vê a afinidade.
     const full = effectiveSkillCost(mech.cost, mech);
-    const needed = affinityPaid(actor, mech, full);
+    // Skill de programa paga da Reserva da placa: só a Mana que a Reserva não cobre (tecnomagia) entra na conta.
+    // O plano já avisa (sem Reserva, placa desligada…) e então não há mais nada a avisar aqui.
+    const device = planDevicePayment(actor, skill, full);
+    if (device && !device.ok) return;
+    const needed = device ? device.manaCost : affinityPaid(actor, mech, full);
     if (needed > 0 && currentEnergyValue(actor) < needed) {
       await warnInsufficientEnergy(actor, subSkillIndex != null ? `${skill.name} — ${mech.name}` : skill.name, full);
       return;

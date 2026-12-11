@@ -231,11 +231,19 @@ export class NihilityPadApp extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!body || !this.activeThread) return;
     input.value = "";
 
+    let sent = true;
     if (this.activeThread.type === "group") {
-      await sendGroupMessage(this.actor, this.activeThread.groupId, body);
+      sent = (await sendGroupMessage(this.actor, this.activeThread.groupId, body)) !== false;
     } else {
       const recipient = fromUuidSync(this.activeThread.actorUuid);
       if (recipient) await sendDirectMessage(this.actor, recipient, body);
+      else sent = false;
+    }
+    if (!sent) {
+      // Não some com o que a pessoa escreveu: devolve o texto ao campo e diz por que não foi.
+      input.value = body;
+      ui.notifications.warn("Não deu para enviar: o contato ou o grupo não existe mais.");
+      return;
     }
     this.render();
   }

@@ -80,7 +80,7 @@ export async function sendDirectMessage(senderActor, recipientActor, body) {
 
 export async function sendGroupMessage(senderActor, groupId, body) {
   const group = await getGroup(groupId);
-  if (!group) return;
+  if (!group) return false;
   const memberActors = group.memberActorUuids.map(uuid => fromUuidSync(uuid)).filter(Boolean);
   const whisper = Array.from(new Set([...gmUserIds(), ...memberActors.flatMap(owningUserIds)]));
   await createPadMessage({

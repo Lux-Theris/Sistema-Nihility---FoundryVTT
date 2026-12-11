@@ -18,6 +18,7 @@
     </div>
   </div>
   <div class="strip info">Os bônus passivos (atributo, Vida/Mana, "Quando → Então") e a Habilidade que o programa concede ficam na aba "{{#if system.implant.enabled}}Enquanto instalado{{else}}Enquanto equipado{{/if}}": valem enquanto o programa está numa placa que funciona. Sem Habilidade, é um programa passivo.</div>
+  {{#unless system.grantsSkill.name}}<div class="strip warn"><span>{{#if system.program.invasion.enabled}}Este programa está marcado como software de Invasão, mas <b>ainda não concede nenhuma Habilidade</b>: sem ela, nada aparece na lista de Skills de quem o instala. {{else}}Este programa <b>não concede Habilidade</b>: é passivo e nenhuma Skill aparece na lista de quem o instala. {{/if}}Crie a Habilidade na aba "{{#if system.implant.enabled}}Enquanto instalado{{else}}Enquanto equipado{{/if}}".</span></div>{{/unless}}
   <div class="sec">
     <details class="adv" data-adv-key="invasion" {{#if programInvasionFold.open}}open{{/if}}>
       {{> nihility.advSummary fold=programInvasionFold}}

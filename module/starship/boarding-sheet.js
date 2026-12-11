@@ -125,7 +125,11 @@ export async function onTeleportBoard(event, target) {
     ],
     rejectClose: false
   });
-  if (!result?.targetShipUuid || !result.actorUuids.length) return;
+  if (result && (!result.targetShipUuid || !result.actorUuids.length)) {
+    ui.notifications.warn("Escolha a nave alvo e marque pelo menos um tripulante para o teleporte.");
+    return;
+  }
+  if (!result) return;
   await askBoarding("boardingTeleport", { moduleUuid: module.uuid, ...result }, { success: "Abordagem por teleporte feita." });
 }
 

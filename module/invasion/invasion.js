@@ -263,7 +263,7 @@ async function runPenalty(message, id) {
     if (!locked) return ui.notifications.warn(`${escapeHtml(card.hostName)} não pode ser travada agora (já está danificada ou saiu da ficha).`);
   } else if (id === "short") {
     const hit = await shortCircuit(invader, card.hostRef);
-    if (!hit) return;
+    if (!hit) return ui.notifications.warn("Não deu para dar curto: a placa saiu da ficha ou \"Placas e programas\" está desligado.");
   }
   await markDone(message, id);
 }

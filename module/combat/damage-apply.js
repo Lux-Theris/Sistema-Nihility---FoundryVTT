@@ -646,7 +646,10 @@ async function applyMany(message, indices, factor) {
     return;
   }
   list = list.filter(i => entries[i] && !entries[i].applied);
-  if (!list.length) return;
+  if (!list.length) {
+    ui.notifications.info("Todos os alvos deste golpe já foram aplicados.");
+    return;
+  }
   for (const i of list) entries[i].applied = await applyHit(entries[i], factor, { where: { messageId: message.id, index: i } });
   await message.setFlag(SYSTEM_ID, "damageApplyMany", { ...many, entries });
 }

@@ -64,7 +64,10 @@ function programNature(host, programItem) {
  * @returns {Promise<boolean>}
  */
 export async function installProgram(actor, hostRef, item) {
-  if (!isDevicesEnabled()) return false;
+  if (!isDevicesEnabled()) {
+    ui.notifications.warn('"Placas e programas" está desligado nas Regras da Mesa (Módulos do Sistema): o programa não foi instalado.');
+    return false;
+  }
   const host = findDeviceHost(actor, hostRef);
   const device = deviceOf(host);
   if (!device) {
@@ -101,7 +104,12 @@ export async function installProgram(actor, hostRef, item) {
     if (quantity > 1) await item.update({ "system.quantity": quantity - 1 });
     else await item.delete();
   }
-  ui.notifications.info(`${item.name} instalado em ${host.name}.`);
+  if (item.system.grantsSkill?.name?.trim()) ui.notifications.info(`${item.name} instalado em ${host.name}.`);
+  else {
+    // Sem Habilidade Concedida o programa é passivo: instala, mas nada aparece na lista de Skills.
+    const why = program?.invasion?.enabled ? "É um software de Invasão, mas sem Habilidade ele não tem o que usar. " : "";
+    ui.notifications.warn(`${item.name} instalado em ${host.name}, mas não concede Habilidade (programa passivo), então nenhuma Skill aparece. ${why}Defina a Habilidade na aba "Enquanto equipado" do programa.`);
+  }
   return true;
 }
 
@@ -367,7 +375,8 @@ export async function shortCircuit(actor, hostRef, { roll = null } = {}) {
       "system.device.offRounds": OFF_OUT_OF_COMBAT_ROUNDS
     });
   }
-  if (Object.keys(update).length) await host.update(update);
+  const unchanged = !Object.keys(update).length;
+  if (!unchanged) await host.update(update);
   // Implante/prótese: o Item com `implant.enabled` ou a placa que já está instalada numa Parte do Corpo.
   const wears = Boolean(host.isMod || host.system.implant?.enabled);
   let damage = null;
@@ -381,7 +390,7 @@ export async function shortCircuit(actor, hostRef, { roll = null } = {}) {
       title: `Curto · ${host.name} de ${actor.name}`,
       tone: result.state === "off" ? "warn" : "bad",
       lines: [
-        [`d100 ${d100}`, `${result.severity}: ${result.state === "off" ? "desligou até o fim do combate (fora dele, 3 rodadas)" : "danificada até ser consertada"}`],
+        [`d100 ${d100}`, `${result.severity}: ${unchanged ? "a placa já estava danificada, nada mudou" : result.state === "off" ? "desligou até o fim do combate (fora dele, 3 rodadas)" : "danificada até ser consertada"}`],
         ...(stopped.length ? [["Programas parados", stopped.join(", ")]] : []),
         ...(damage !== null ? [["Dano Elétrico em quem veste", String(damage)]] : [])
       ]

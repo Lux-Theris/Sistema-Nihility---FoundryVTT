@@ -108,9 +108,17 @@ function lastReadMap(actor) {
   return actor.getFlag(SYSTEM_ID, "padLastRead") ?? {};
 }
 
+/**
+ * O threadId tem pontos ("Actor.X::Actor.Y") e o Foundry expande chave com ponto em objeto aninhado:
+ * a leitura nunca achava o valor e cada render regravava o flag, num loop de renderização do PAD.
+ */
+function readKey(threadId) {
+  return String(threadId).replaceAll(".", "~");
+}
+
 /** Quantas mensagens desta conversa chegaram depois da última leitura — as próprias nunca contam. */
 export function getUnreadCount(actor, threadId) {
-  const since = Number(lastReadMap(actor)[threadId]) || 0;
+  const since = Number(lastReadMap(actor)[readKey(threadId)]) || 0;
   return getThreadMessages(threadId).filter(m => m.createdAt > since && m.senderActorUuid !== actor.uuid).length;
 }
 
@@ -125,8 +133,8 @@ export async function markThreadRead(actor, threadId) {
   if (!threadId) return;
   const current = lastReadMap(actor);
   // Não grava se nada mudaria — abrir a mesma conversa duas vezes não deve gerar update.
-  if (getUnreadCount(actor, threadId) === 0 && current[threadId]) return;
-  await actor.setFlag(SYSTEM_ID, "padLastRead", { ...current, [threadId]: Date.now() });
+  if (getUnreadCount(actor, threadId) === 0 && current[readKey(threadId)]) return;
+  await actor.setFlag(SYSTEM_ID, "padLastRead", { ...current, [readKey(threadId)]: Date.now() });
 }
 
 /**

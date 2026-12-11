@@ -109,3 +109,15 @@ Corrigidos (todos de 1 a 2 linhas, sem mudar regra):
 Não corrigidos (baixa gravidade ou decisão de projeto; lista completa nos relatórios dos agentes): hotkey de Nomear com bloco desligado, "Passar tempo" com radiação desligada, Painel do combate com Token de outra cena, aba só-Mestre sem explicação, entre outros.
 
 `check.mjs` passa (1170/1170). Versão 1.138.1, nada commitado.
+
+## Rodada 3: Lojas, Naves/Abordagem, Placas/PAD (1.138.2)
+
+Três agentes Sonnet clicando, com Mestre e jogador em Chromes separados.
+
+**Corrigido:** o PAD entrava em loop de renderização (~35 por segundo) ao abrir uma conversa. A chave `padLastRead` usava o `threadId` ("Actor.X::Actor.Y"), e o Foundry expande pontos em objetos aninhados. A leitura nunca achava o valor e cada render regravava o flag. Agora a chave troca "." por "~" (`readKey` em `pad/pad-messaging.js`). Conferido ao vivo: três chamadas seguidas geram 1 update só. Flags aninhados antigos ficam inertes.
+
+**Lojas (jornada C):** compra, venda, avaliação, Desfazer, multiplicador, recusas (saldo, estoque, loja escondida) funcionaram. Menores, sem correção: banner "Venda feita" fica na Vitrine do jogador depois do Desfazer; "Reabastecer agora" diz "reabasteceu" sem itens para repor; Vitrine aberta não avisa que a loja foi escondida.
+
+**Naves (D):** Acoplar, grupo de abordagem, Desligar e recusa de teleporte funcionaram. Sabotar não deixa card nem aviso; botão "Abordar por teleporte" desabilitado parece ativo; sensores só detectam na cena que o Mestre designado está vendo (limite do ambiente). Não testados: dano em cascata, reparo com Engenharia, visão do jogador.
+
+**Placas (E):** Reserva (10→7→4→1, 4ª recusada), recarga por Célula, Curto/Conserto e travamento da Skill funcionaram. Motivo da recusa só no tooltip; Curto repetido numa placa desligada não avisa. Não testados: Tempo/Espaço, mensagem ao Mestre no PAD, recarga por descanso/ação, reparo pelo jogador.
